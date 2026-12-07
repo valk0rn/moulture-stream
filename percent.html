@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Процент сбора — OBS виджет</title>
+  <style>
+    @font-face {
+      font-family: 'Pilar';
+      src: url("data:font/woff2;base64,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") format('woff2');
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .widget-wrap {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4%;
+      opacity: 0;
+      transition: opacity 0.15s ease-out;
+    }
+
+    .widget-wrap.ready {
+      opacity: 1;
+    }
+
+    @keyframes gentleBreath {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.05);
+      }
+    }
+
+    .percent-value {
+      display: inline-block;
+      white-space: nowrap;
+      font-family: 'Pilar', sans-serif;
+      font-weight: 400;
+      line-height: 0.95;
+      letter-spacing: -0.015em;
+      color: #f2f2f5;
+      font-variant-numeric: tabular-nums;
+      text-shadow: none;
+      user-select: none;
+      transform-origin: center center;
+      will-change: transform;
+      animation: gentleBreath 4.2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+  <main id="widgetWrap" class="widget-wrap">
+    <div id="percentValue" class="percent-value">25,56%</div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbyo35I9YpgR0VXRgtMg4sfD-wVFiAwoDp8pl3iwzYzEQ_eGON6tAKGv051uEhp8sEEQug/exec';
+      const FALLBACK_API_URL = 'https://script.google.com/macros/s/AKfycbyo35I9YpgR0VXRgtMg4sfD-wVFiAwoDp8pl3iwzYzEQ_eGON6tAKGv051uEhp8sEEQug/exec';
+      const params = new URLSearchParams(window.location.search);
+      const API_URL = (params.get('api') || DEFAULT_API_URL).trim();
+      const GOAL_ID = (params.get('goal') || 'japan').trim();
+
+      const DEFAULT_STATE = {
+        currentAmount: 196854,
+        targetAmount: 770000,
+        percent: 25.5654
+      };
+
+      const STORAGE_KEY = 'moulture_sborjapan_cache_v1_' + GOAL_ID;
+
+      // Optional URL customizations for OBS: ?color=ffffff&shadow=0&anim=0&bg=00ff00
+      const el = document.getElementById('percentValue');
+      const wrap = document.getElementById('widgetWrap');
+
+      const customColor = params.get('color');
+      if (customColor && /^[0-9a-fA-F]{3,8}$/.test(customColor)) {
+        el.style.color = '#' + customColor;
+      }
+      if (params.get('shadow') === '0') {
+        el.style.textShadow = 'none';
+      }
+      const customBg = params.get('bg');
+      if (customBg && /^[0-9a-fA-F]{3,8}$/.test(customBg)) {
+        document.documentElement.style.background = '#' + customBg;
+        document.body.style.background = '#' + customBg;
+      }
+
+      const animateEnabled = false;
+
+      let appState = Object.assign({}, DEFAULT_STATE);
+      let currentDisplayedRaw = 0;
+      let lastKnownAmount = null;
+      let lockedText = '25,56%';
+      let animFrameId = null;
+
+      function safeGet(key) {
+        try { return localStorage.getItem(key); } catch (_) { return null; }
+      }
+
+      function computePercent(stateObj) {
+        let raw = 0;
+        if (stateObj && typeof stateObj.percent === 'number' && !Number.isNaN(stateObj.percent)) {
+          raw = Math.max(0, stateObj.percent);
+        } else if (stateObj && typeof stateObj.currentAmount === 'number') {
+          const safeTarget = Number(stateObj.targetAmount) > 0 ? Number(stateObj.targetAmount) : 1;
+          raw = (Math.max(0, stateObj.currentAmount) / safeTarget) * 100;
+        }
+        const truncated = Math.floor(raw * 100) / 100;
+        return {
+          raw,
+          display: truncated.toFixed(2).replace('.', ',') + '%'
+        };
+      }
+
+      function formatAnimatedPercent(val, padTwo) {
+        const truncated = Math.floor(Math.max(0, val) * 100) / 100;
+        const parts = truncated.toFixed(2).split('.');
+        const intPart = padTwo ? parts[0].padStart(2, '0') : parts[0];
+        return `${intPart},${parts[1]}%`;
+      }
+
+      function fitToBox() {
+        const maxW = wrap.clientWidth * 0.46;
+        const maxH = wrap.clientHeight * 0.43;
+        if (maxW <= 0 || maxH <= 0) return;
+
+        const prev = el.textContent;
+        el.textContent = lockedText || prev;
+        const refSize = 100;
+        el.style.fontSize = refSize + 'px';
+        const rect = el.getBoundingClientRect();
+        el.textContent = prev;
+
+        if (rect.width > 0 && rect.height > 0) {
+          const scale = Math.min(maxW / rect.width, maxH / rect.height);
+          el.style.fontSize = (refSize * scale) + 'px';
+        }
+      }
+
+      function animateValue(fromRaw, toRaw, finalDisplay, durationMs) {
+        if (animFrameId !== null) {
+          cancelAnimationFrame(animFrameId);
+          animFrameId = null;
+        }
+        lockedText = finalDisplay;
+        fitToBox();
+
+        if (!animateEnabled || durationMs <= 0 || Math.abs(toRaw - fromRaw) < 0.005) {
+          currentDisplayedRaw = toRaw;
+          el.textContent = finalDisplay;
+          return;
+        }
+
+        const padTwo = toRaw >= 10;
+        let startTime = null;
+
+        function step(ts) {
+          if (startTime === null) startTime = ts;
+          const elapsed = ts - startTime;
+          if (elapsed < durationMs) {
+            const t = elapsed / durationMs;
+            const eased = 1 - Math.pow(1 - t, 3.2);
+            const cur = fromRaw + (toRaw - fromRaw) * eased;
+            currentDisplayedRaw = cur;
+            el.textContent = formatAnimatedPercent(cur, padTwo);
+            animFrameId = requestAnimationFrame(step);
+          } else {
+            currentDisplayedRaw = toRaw;
+            el.textContent = finalDisplay;
+            fitToBox();
+            animFrameId = null;
+          }
+        }
+
+        animFrameId = requestAnimationFrame(step);
+      }
+
+      function safeSet(key, val) {
+        try { localStorage.setItem(key, val); } catch (_) {}
+      }
+
+      function fetchJsonp(url, timeoutMs) {
+        return new Promise((resolve, reject) => {
+          const cbName = '__mltrCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+          const script = document.createElement('script');
+          let done = false;
+          const cleanup = () => {
+            if (script.parentNode) script.parentNode.removeChild(script);
+            try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+          };
+          const timer = setTimeout(() => {
+            if (done) return;
+            done = true;
+            cleanup();
+            reject(new Error('JSONP timeout'));
+          }, timeoutMs || 12000);
+          window[cbName] = (data) => {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            cleanup();
+            resolve(data);
+          };
+          script.onerror = () => {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            cleanup();
+            reject(new Error('JSONP load error'));
+          };
+          const sep = url.includes('?') ? '&' : '?';
+          script.src = url + sep + 'callback=' + encodeURIComponent(cbName);
+          script.async = true;
+          document.head.appendChild(script);
+        });
+      }
+
+      async function fetchLatestData() {
+        const sep = API_URL.includes('?') ? '&' : '?';
+        const endpoint = API_URL + sep + 'action=goalStatus&goal=' + encodeURIComponent(GOAL_ID) + '&t=' + Date.now();
+        let data = null;
+        try {
+          data = await fetchJsonp(endpoint, 12000);
+        } catch (_) {
+          try {
+            const res = await fetch(endpoint, { mode: 'cors', credentials: 'omit', redirect: 'follow' });
+            if (res.ok) data = await res.json();
+          } catch (_) {}
+        }
+        if (data && data.ok !== false) {
+          appState = Object.assign({}, DEFAULT_STATE, data);
+          safeSet(STORAGE_KEY, JSON.stringify(appState));
+          return;
+        }
+
+        const localRaw = safeGet(STORAGE_KEY);
+        if (localRaw) {
+          try { appState = Object.assign({}, DEFAULT_STATE, JSON.parse(localRaw)); } catch (_) {}
+        }
+      }
+
+      function hydrateFromCache() {
+        const localRaw = safeGet(STORAGE_KEY);
+        if (localRaw) {
+          try { appState = Object.assign({}, DEFAULT_STATE, JSON.parse(localRaw)); } catch (_) {}
+        }
+      }
+
+      async function refreshInBackground() {
+        await fetchLatestData();
+        const pct = computePercent(appState);
+        if (pct.display !== lastKnownAmount) {
+          lastKnownAmount = pct.display;
+          animateValue(currentDisplayedRaw, pct.raw, pct.display, 1400);
+        }
+      }
+
+      async function boot() {
+        hydrateFromCache();
+        await Promise.race([
+          document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve(),
+          new Promise((r) => setTimeout(r, 200))
+        ]);
+        const pct = computePercent(appState);
+        lastKnownAmount = pct.display;
+        lockedText = pct.display;
+        fitToBox();
+        wrap.classList.add('ready');
+        animateValue(0, pct.raw, pct.display, 2600);
+        refreshInBackground();
+      }
+
+      // Poll every 15s (even in background so scene switch is already up to date)
+      setInterval(function () {
+        refreshInBackground();
+      }, 15000);
+
+      // Instant display when OBS switches back to the scene + background refresh
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') {
+          const pct = computePercent(appState);
+          lastKnownAmount = pct.display;
+          animateValue(pct.raw, pct.raw, pct.display, 0);
+          refreshInBackground();
+        }
+      });
+
+      window.addEventListener('resize', fitToBox);
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(fitToBox).observe(wrap);
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
