@@ -82,9 +82,73 @@
       top: 0;
       bottom: 0;
       width: 0%;
-      background: #009975;
+      background: linear-gradient(180deg, #008264 0%, #009975 50%, #008868 100%);
+      overflow: hidden;
+      box-shadow: inset -2px 0 6px rgba(155, 255, 230, 0.36);
       transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: width;
+    }
+
+    .bar-wave-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .bar-wave-back {
+      fill: url(#barWaveBackGrad);
+      filter: blur(2.2px);
+    }
+
+    .bar-wave-front {
+      fill: url(#barWaveFrontGrad);
+      filter: blur(2.2px);
+    }
+
+    .bar-wave-bubbles {
+      fill: rgba(215, 255, 244, 0.78);
+      filter: blur(0.95px);
+    }
+
+
+    .bar-gold-flash {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0;
+      background:
+        radial-gradient(ellipse 60% 140% at 22% 50%, rgba(254, 240, 138, 0.92) 0%, rgba(245, 158, 11, 0.55) 48%, transparent 78%),
+        radial-gradient(ellipse 55% 140% at 78% 50%, rgba(251, 146, 60, 0.88) 0%, rgba(234, 88, 12, 0.45) 52%, transparent 80%),
+        linear-gradient(105deg, rgba(234, 88, 12, 0.72) 0%, rgba(250, 204, 21, 0.92) 34%, rgba(255, 251, 205, 0.95) 52%, rgba(249, 115, 22, 0.85) 74%, rgba(250, 204, 21, 0.78) 100%);
+      background-size: 220% 100%;
+      box-shadow: inset 0 0 12px rgba(254, 240, 138, 0.85);
+      will-change: opacity, background-position;
+    }
+
+    .bar-gold-flash.active {
+      animation: barGoldBurst 2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes barGoldBurst {
+      0%   { opacity: 0; background-position: 0% 50%; }
+      14%  { opacity: 1; background-position: 28% 50%; }
+      45%  { opacity: 0.94; background-position: 72% 50%; }
+      74%  { opacity: 0.65; background-position: 100% 50%; }
+      100% { opacity: 0; background-position: 120% 50%; }
+    }
+
+    .bar-spark-svg {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bar-gold-flash.active { animation: none; opacity: 0; }
     }
 
     .bar-label {
@@ -250,7 +314,7 @@
     <div class="widget-inner">
       <div class="widget-title">Поддержка программы суммарно со всех платформ</div>
       <div class="bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="47">
-        <div id="barFill" class="bar-fill"></div>
+        <div id="barFill" class="bar-fill"><svg id="barWaveSvg" class="bar-wave-svg" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="barWaveBackGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="rgba(0, 74, 55, 0.68)"/><stop offset="50%" stop-color="rgba(0, 108, 82, 0.52)"/><stop offset="100%" stop-color="rgba(0, 68, 50, 0.68)"/></linearGradient><linearGradient id="barWaveFrontGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="rgba(42, 232, 184, 0.68)"/><stop offset="50%" stop-color="rgba(135, 255, 226, 0.78)"/><stop offset="100%" stop-color="rgba(24, 214, 168, 0.64)"/></linearGradient></defs><path id="barWaveBack" class="bar-wave-back" d=""></path><path id="barWaveFront" class="bar-wave-front" d=""></path><g id="barWaveBubbles" class="bar-wave-bubbles"></g></svg><div id="barGoldFlash" class="bar-gold-flash" aria-hidden="true"></div><svg id="barSparkSvg" class="bar-spark-svg" viewBox="0 0 380 30" preserveAspectRatio="none" aria-hidden="true"></svg></div>
         <div id="barLabel" class="bar-label">47 325 ₽ (47%)</div>
       </div>
       <div class="ticker-wrap">
@@ -478,7 +542,104 @@
         }
         displayItem({ type: 'just_now', data: donation }, true);
         playDonateSound();
+        triggerBarGoldBurst();
         scheduleNextTick();
+      }
+
+
+      // 2-second golden/yellow/orange flash & sparkling burst inside the thermometer frame on "Только что!"
+      let goldBurstRaf = null;
+      let goldFlashTimer = null;
+      function triggerBarGoldBurst() {
+        const flashEl = document.getElementById('barGoldFlash');
+        const sparkSvg = document.getElementById('barSparkSvg');
+        const fillEl = document.getElementById('barFill');
+        if (!flashEl || !sparkSvg || !fillEl) return;
+
+        flashEl.classList.remove('active');
+        void flashEl.offsetWidth;
+        flashEl.classList.add('active');
+        clearTimeout(goldFlashTimer);
+        goldFlashTimer = setTimeout(() => flashEl.classList.remove('active'), 2050);
+
+        const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (prefersReduced) return;
+
+        if (goldBurstRaf) cancelAnimationFrame(goldBurstRaf);
+        while (sparkSvg.firstChild) sparkSvg.removeChild(sparkSvg.firstChild);
+
+        const w = Math.max(12, Math.round(fillEl.clientWidth));
+        const h = 30;
+        sparkSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+        const NS = 'http://www.w3.org/2000/svg';
+        const colors = ['#fffbeb', '#fef08a', '#fde047', '#fbbf24', '#fb923c', '#f97316'];
+        const sparks = [];
+        for (let i = 0; i < 30; i++) {
+          const isStar = i % 3 === 0;
+          const el = document.createElementNS(NS, isStar ? 'path' : 'circle');
+          const col = colors[i % colors.length];
+          el.setAttribute('fill', col);
+          el.setAttribute('opacity', '0');
+          sparkSvg.appendChild(el);
+          sparks.push({
+            el,
+            isStar,
+            x0: Math.random() * w,
+            y0: 3 + Math.random() * (h - 6),
+            vx: (Math.random() - 0.35) * 46,
+            vy: (Math.random() - 0.55) * 18,
+            size: isStar ? (2.6 + Math.random() * 3.6) : (1.0 + Math.random() * 2.1),
+            delay: Math.random() * 0.42,
+            life: 0.75 + Math.random() * 1.15,
+            twinkleFreq: 10 + Math.random() * 14,
+            twinklePhase: Math.random() * Math.PI * 2
+          });
+        }
+
+        const t0 = performance.now();
+        function animateSparks(now) {
+          const elapsed = (now - t0) / 1000;
+          if (elapsed >= 2.05) {
+            while (sparkSvg.firstChild) sparkSvg.removeChild(sparkSvg.firstChild);
+            goldBurstRaf = null;
+            return;
+          }
+          for (let i = 0; i < sparks.length; i++) {
+            const s = sparks[i];
+            const age = elapsed - s.delay;
+            if (age < 0 || age > s.life) {
+              s.el.setAttribute('opacity', '0');
+              continue;
+            }
+            const p = age / s.life;
+            const x = s.x0 + s.vx * age;
+            const y = s.y0 + s.vy * age;
+            const env = Math.sin(p * Math.PI);
+            const twinkle = 0.55 + 0.45 * Math.sin(age * s.twinkleFreq + s.twinklePhase);
+            const op = Math.min(1, env * twinkle * 1.15);
+            if (s.isStar) {
+              const r = s.size * (0.65 + 0.55 * twinkle);
+              const ir = r * 0.28;
+              const d = `M ${x.toFixed(1)} ${(y - r).toFixed(1)} `
+                + `L ${(x + ir).toFixed(1)} ${(y - ir).toFixed(1)} `
+                + `L ${(x + r).toFixed(1)} ${y.toFixed(1)} `
+                + `L ${(x + ir).toFixed(1)} ${(y + ir).toFixed(1)} `
+                + `L ${x.toFixed(1)} ${(y + r).toFixed(1)} `
+                + `L ${(x - ir).toFixed(1)} ${(y + ir).toFixed(1)} `
+                + `L ${(x - r).toFixed(1)} ${y.toFixed(1)} `
+                + `L ${(x - ir).toFixed(1)} ${(y - ir).toFixed(1)} Z`;
+              s.el.setAttribute('d', d);
+            } else {
+              s.el.setAttribute('cx', x.toFixed(1));
+              s.el.setAttribute('cy', y.toFixed(1));
+              s.el.setAttribute('r', (s.size * (0.7 + 0.4 * env)).toFixed(2));
+            }
+            s.el.setAttribute('opacity', op.toFixed(3));
+          }
+          goldBurstRaf = requestAnimationFrame(animateSparks);
+        }
+        goldBurstRaf = requestAnimationFrame(animateSparks);
       }
 
       function scheduleNextTick() {
@@ -662,6 +823,165 @@
         }
       });
     })();
+  
+    (function initAperiodicWaveRibbon() {
+      const fillEl = document.getElementById('barFill');
+      const svgEl = document.getElementById('barWaveSvg');
+      const backPath = document.getElementById('barWaveBack');
+      const frontPath = document.getElementById('barWaveFront');
+      const bubblesGroup = document.getElementById('barWaveBubbles');
+      if (!fillEl || !svgEl || !backPath || !frontPath) return;
+
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const startTs = performance.now();
+
+      function buildRibbon(w, h, t, c) {
+        const step = 4;
+        const topPts = [];
+        const botPts = [];
+        const midY = h / 2;
+        for (let x = 0; x <= w + step; x += step) {
+          const cx = Math.min(x, w);
+          const wx = cx
+            + c.warp1 * Math.sin(cx * 0.0093 + t * c.ww1 + c.wp1)
+            + c.warp2 * Math.cos(cx * 0.0167 - t * c.ww2 + c.wp2);
+
+          const ampEnv = 0.36 + 0.64 * (0.5 + 0.5 * Math.sin(cx * 0.0079 - t * c.aeW + c.aeP + 0.7 * Math.cos(cx * 0.0131 + t * 0.14)));
+
+          const cy = midY + ampEnv * (
+            c.a1 * Math.sin(wx * c.k1 - t * c.w1 + c.p1)
+            + c.a2 * Math.sin(wx * c.k2 + t * c.w2 + c.p2)
+            + c.a3 * Math.cos(wx * c.k3 - t * c.w3 + c.p3)
+          );
+
+          const tMix = 0.5
+            + 0.30 * Math.sin(wx * c.tk1 - t * c.tw1 + c.tp1)
+            + 0.14 * Math.cos(wx * c.tk2 + t * c.tw2 + c.tp2)
+            + 0.06 * Math.sin(cx * c.tk3 - t * c.tw3);
+          const normT = Math.max(0, Math.min(1, tMix));
+          const liveSwell = 0.52 + 0.48 * (0.5 + 0.5 * Math.sin(t * c.sw + cx * c.sk + c.sp));
+          const halfR = c.minR + (c.maxR - c.minR) * Math.pow(normT, 1.85) * liveSwell;
+
+          const yT = Math.max(0.5, Math.min(h - 0.5, cy - halfR));
+          const yB = Math.max(0.5, Math.min(h - 0.5, cy + halfR));
+          topPts.push(`${cx} ${yT.toFixed(2)}`);
+          botPts.push(`${cx} ${yB.toFixed(2)}`);
+          if (cx >= w) break;
+        }
+        return 'M ' + topPts.join(' L ') + ' L ' + botPts.reverse().join(' L ') + ' Z';
+      }
+
+      const backCfg = {
+        warp1: 42, warp2: 24, ww1: 0.19, ww2: 0.13, wp1: 1.4, wp2: 0.6,
+        aeW: 0.17, aeP: 2.3, a1: 5.4, a2: 2.9, a3: 1.6,
+        k1: 0.031, k2: 0.019, k3: 0.051, w1: -0.29, w2: 0.19, w3: -0.41,
+        p1: 1.9, p2: 0.5, p3: 2.8, tk1: 0.024, tk2: 0.041, tk3: 0.013,
+        tw1: -0.22, tw2: 0.16, tw3: 0.11, tp1: 2.1, tp2: 0.9,
+        sw: 0.27, sk: 0.0095, sp: 0.7, minR: 0.35, maxR: 9.2
+      };
+
+      const frontCfg = {
+        warp1: 46, warp2: 26, ww1: -0.22, ww2: 0.16, wp1: 0.3, wp2: 2.1,
+        aeW: -0.21, aeP: 0.5, a1: 6.2, a2: 3.1, a3: 1.8,
+        k1: 0.037, k2: 0.023, k3: 0.061, w1: 0.43, w2: 0.26, w3: 0.33,
+        p1: 0.0, p2: 1.4, p3: 0.9, tk1: 0.029, tk2: 0.049, tk3: 0.015,
+        tw1: 0.31, tw2: -0.21, tw3: 0.14, tp1: 0.4, tp2: 1.8,
+        sw: 0.34, sk: 0.0115, sp: 2.4, minR: 0.35, maxR: 10.8
+      };
+
+      // Occasional soft sparkling champagne bubbles drifting gently over the waves
+      const NS = 'http://www.w3.org/2000/svg';
+      const bubbles = [];
+      if (bubblesGroup && !prefersReduced) {
+        for (let i = 0; i < 8; i++) {
+          const el = document.createElementNS(NS, 'circle');
+          el.setAttribute('opacity', '0');
+          bubblesGroup.appendChild(el);
+          bubbles.push({
+            el,
+            active: false,
+            nextSpawn: 0.6 + i * 1.15 + Math.random() * 1.8,
+            born: 0,
+            dur: 3.5,
+            x0: 0,
+            vx: 26,
+            y0: 26,
+            vy: -5,
+            r: 1.8,
+            wobbleAmp: 2,
+            wobbleFreq: 2,
+            wobblePhase: 0,
+            maxOp: 0.7
+          });
+        }
+      }
+
+      function updateBubbles(w, h, t) {
+        if (!bubbles.length || w < 24) return;
+        for (let i = 0; i < bubbles.length; i++) {
+          const b = bubbles[i];
+          if (!b.active) {
+            if (t >= b.nextSpawn) {
+              const rises = Math.random() < 0.5;
+              b.active = true;
+              b.born = t;
+              b.dur = 3.2 + Math.random() * 4.2;
+              b.x0 = Math.random() * Math.max(10, w * 0.72);
+              b.vx = rises ? (10 + Math.random() * 18) : (16 + Math.random() * 24);
+              b.y0 = rises ? (h - 2 - Math.random() * 10) : (5 + Math.random() * (h - 10));
+              b.vy = rises ? -(3.6 + Math.random() * 4.8) : ((Math.random() - 0.5) * 1.8);
+              b.ay = rises ? -(0.5 + Math.random() * 1.1) : 0;
+              b.r = 1.1 + Math.random() * 2.1;
+              b.wobbleAmp = 1.2 + Math.random() * 2.8;
+              b.wobbleFreq = 1.3 + Math.random() * 1.9;
+              b.wobblePhase = Math.random() * Math.PI * 2;
+              b.wobbleFreq2 = 0.7 + Math.random() * 1.1;
+              b.maxOp = 0.42 + Math.random() * 0.44;
+              b.el.setAttribute('r', b.r.toFixed(2));
+            }
+            continue;
+          }
+          const age = t - b.born;
+          const p = age / b.dur;
+          if (p >= 1) {
+            b.active = false;
+            b.el.setAttribute('opacity', '0');
+            b.nextSpawn = t + 1.4 + Math.random() * 4.6;
+            continue;
+          }
+          const x = b.x0 + b.vx * age;
+          const sway = Math.sin(age * b.wobbleFreq + b.wobblePhase) * b.wobbleAmp
+            + Math.cos(age * b.wobbleFreq2 + b.wobblePhase * 0.6) * (b.wobbleAmp * 0.45);
+          const y = b.y0 + b.vy * age + 0.5 * (b.ay || 0) * age * age + sway;
+          if (x > w - 2 || y < 1.5 || y > h - 1.5) {
+            b.active = false;
+            b.el.setAttribute('opacity', '0');
+            b.nextSpawn = t + 1.2 + Math.random() * 4.2;
+            continue;
+          }
+          const fade = Math.sin(p * Math.PI);
+          b.el.setAttribute('cx', x.toFixed(1));
+          b.el.setAttribute('cy', y.toFixed(1));
+          b.el.setAttribute('opacity', (b.maxOp * fade).toFixed(3));
+        }
+      }
+
+      function draw(now) {
+        const w = Math.max(1, Math.round(fillEl.clientWidth));
+        const h = 30;
+        if (svgEl.getAttribute('viewBox') !== `0 0 ${w} ${h}`) {
+          svgEl.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        }
+        const t = prefersReduced ? 0 : (now - startTs) / 1000;
+        backPath.setAttribute('d', buildRibbon(w, h, t, backCfg));
+        frontPath.setAttribute('d', buildRibbon(w, h, t, frontCfg));
+        updateBubbles(w, h, t);
+        if (!prefersReduced) requestAnimationFrame(draw);
+      }
+
+      requestAnimationFrame(draw);
+    })();
+
   </script>
 </body>
 </html>
