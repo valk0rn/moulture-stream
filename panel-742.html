@@ -1725,6 +1725,10 @@ transition-duration: 0.01ms !important;
 animation-duration: 0.01ms !important;
 }
 }
+html { overflow-y: scroll; scrollbar-gutter: stable; }
+.container { width: 100%; }
+#questionsSection, #financeSection, #creditsSection, #quizSection { width: 100%; }
+.header-inner { min-height: 60px; }
 </style>
 </head>
 <body>
@@ -2651,8 +2655,7 @@ animation-duration: 0.01ms !important;
                 <h2>База вопросов</h2>
               </div>
               <div class="qz-btn-grid">
-                <button type="button" class="btn btn-primary qz-btn-full" id="qzBtnPullAniList">Подтянуть +12 из AniList</button>
-                <button type="button" class="btn qz-btn-full" id="qzBtnImportJson">Загрузить слепой JSON-пакет</button>
+                <button type="button" class="btn btn-primary qz-btn-full" id="qzBtnImportJson">Загрузить слепой JSON-пакет</button>
                 <button type="button" class="btn qz-btn-full" id="qzBtnSync">Обновить статус из таблицы</button>
               </div>
               <input type="file" id="qzJsonFileInput" accept=".json">
@@ -3982,6 +3985,20 @@ animation-duration: 0.01ms !important;
       'use strict';
 
       const DEFAULT_DATA = {"version":1,"updatedAt":"","boostyTotalPaid":0,"settings":{"baseFontSize":34,"baseLineHeight":61,"topPadding":170,"columns":3,"longRowsPerCol":10,"shortRowsPerCol":10},"blocks":[{"id":"multuristy","title":"Мультуристы и мультуристки","caption":"«Мультуристы и мультуристки» — спасибо за огромную поддержку!","captionColor":"#13f8ff","start":9.85,"fadeIn":1.15,"fadeOutStart":21.85,"fadeOut":0.7,"glowColor":"#3b28ff","glowSecondary":"#1e10a8","names":[]},{"id":"multiplex","title":"Мультиплекс","caption":"«Мультиплекс» — спасибо за большую поддержку!","captionColor":"#f3ff07","start":29.65,"fadeIn":1.3,"fadeOutStart":42.75,"fadeOut":1.0,"glowColor":"#ffdf1a","glowSecondary":"#b88a00","names":[]},{"id":"multprivet","title":"Мульт-привет","caption":"«Мульт-привет» — спасибо за поддержку!","captionColor":"#53ff78","start":49.75,"fadeIn":0.95,"fadeOutStart":58.85,"fadeOut":0.6,"glowColor":"#18d42c","glowSecondary":"#0b7a17","names":[]},{"id":"japan","title":"Участники сбора на съёмки в Японии","caption":"Специальная благодарность участникам сбора на съёмки в Японии","captionColor":"#ffffff","start":63.35,"fadeIn":1.7,"fadeOutStart":73.6,"fadeOut":1.25,"glowColor":"#ff0e3b","glowSecondary":"#9c001f","names":[]}],"foreverSponsors":{"tier":"multuristy","names":[]},"bookRaffle":{"names":[],"meta":{}}};
+      let currentData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      let currentFileSha = null;
+      let activePreviewIdx = 0;
+      let activePreviewPage = 0;
+      let activeShortBlockIdx = 0;
+      let activeShortPageIdx = 0;
+      let hasAttemptedAutoLoad = false;
+
+      const SWATCH_COLORS = {
+        multuristy: '#2563eb',
+        multiplex: '#eab308',
+        multprivet: '#22c55e',
+        japan: '#ec4899'
+      };
       const FALLBACK_PALETTE = ['#2563eb', '#eab308', '#22c55e', '#ec4899'];
 
       const SHORT_PREVIEW_THEMES = {
@@ -5240,7 +5257,7 @@ animation-duration: 0.01ms !important;
         const ids = [
           'qzBtnNext', 'qzBtnTimerToggle', 'qzBtnTimerRestart', 'qzBtnReveal', 'qzBtnStandby',
           'qzBtnScoreBoth', 'qzBtnScoreNone', 'qzBtnScoreValera', 'qzBtnScoreAlex',
-          'qzBtnPullAniList', 'qzBtnImportJson', 'qzBtnSync', 'qzBtnSaveSettings',
+          'qzBtnImportJson', 'qzBtnSync', 'qzBtnSaveSettings',
           'qzBtnToggleSound', 'qzBtnResetScores', 'qzBtnResetUsed'
         ];
         ids.forEach(id => {
@@ -5368,222 +5385,6 @@ animation-duration: 0.01ms !important;
         }
       }
 
-      /* Живой генератор 12 вопросов из AniList API */
-      function shuffle(arr) {
-        const a = arr.slice();
-        for (let i = a.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [a[i], a[j]] = [a[j], a[i]];
-        }
-        return a;
-      }
-
-      function formatAnimeOption(m) {
-        const romaji = (m.title && m.title.romaji) ? m.title.romaji.trim() : '';
-        const eng = (m.title && m.title.english) ? m.title.english.trim() : '';
-        if (eng && romaji && eng.toLowerCase() !== romaji.toLowerCase()) {
-          return `${romaji} || ${eng}`;
-        }
-        return romaji || eng || 'Без названия';
-      }
-
-      function shortTitle(m) {
-        return (m.title && (m.title.romaji || m.title.english)) || 'Тайтл';
-      }
-
-      function buildAniListQuestions(mediaList) {
-        const generated = [];
-        const usedMediaIds = new Set();
-
-        function pickFour(filterFn, validatorFn) {
-          const candidates = shuffle(mediaList.filter(m => !usedMediaIds.has(m.id) && filterFn(m)));
-          for (let attempt = 0; attempt < 60 && candidates.length >= 4; attempt++) {
-            const sample = shuffle(candidates).slice(0, 4);
-            if (validatorFn(sample)) {
-              sample.forEach(m => usedMediaIds.add(m.id));
-              return sample;
-            }
-          }
-          return null;
-        }
-
-        // 3 вопроса: Какое аниме вышло раньше остальных?
-        for (let k = 0; k < 3; k++) {
-          const four = pickFour(
-            m => m.startDate && m.startDate.year >= 1978 && m.startDate.year <= 2026,
-            s => {
-              const years = s.map(x => x.startDate.year);
-              const minY = Math.min(...years);
-              return years.filter(y => y === minY).length === 1 && (Math.max(...years) - minY) >= 2;
-            }
-          );
-          if (four) {
-            const minY = Math.min(...four.map(x => x.startDate.year));
-            const correctIdx = four.findIndex(x => x.startDate.year === minY) + 1;
-            const summary = four.map(x => `${shortTitle(x)} (${x.startDate.year})`).join(' · ');
-            generated.push({
-              id: `al_year_${four.map(x => x.id).sort().join('_')}`,
-              category: 'ХРОНОЛОГИЯ',
-              question: 'Какое из этих аниме вышло раньше остальных?',
-              options: four.map(formatAnimeOption),
-              correct: correctIdx,
-              explanation: `Премьеры по базе AniList: ${summary}.`,
-              source: 'AniList'
-            });
-          }
-        }
-
-        // 3 вопроса: У какого тайтла выше оценка на AniList?
-        for (let k = 0; k < 3; k++) {
-          const four = pickFour(
-            m => m.averageScore && m.averageScore >= 55,
-            s => {
-              const sorted = s.map(x => x.averageScore).sort((a, b) => b - a);
-              return (sorted[0] - sorted[1]) >= 3;
-            }
-          );
-          if (four) {
-            const maxScore = Math.max(...four.map(x => x.averageScore));
-            const correctIdx = four.findIndex(x => x.averageScore === maxScore) + 1;
-            const summary = four.map(x => `${shortTitle(x)} — ${x.averageScore}%`).join(' · ');
-            generated.push({
-              id: `al_score_${four.map(x => x.id).sort().join('_')}`,
-              category: 'ВКУС ПРОТИВ РЕЙТИНГА',
-              question: 'У какого из этих тайтлов самая высокая средняя оценка на AniList?',
-              options: four.map(formatAnimeOption),
-              correct: correctIdx,
-              explanation: `Оценки зрителей на AniList: ${summary}.`,
-              source: 'AniList'
-            });
-          }
-        }
-
-        // 3 вопроса: В каком телесериале больше всего эпизодов?
-        for (let k = 0; k < 3; k++) {
-          const four = pickFour(
-            m => m.format === 'TV' && m.episodes && m.episodes >= 6 && m.episodes <= 300,
-            s => {
-              const sorted = s.map(x => x.episodes).sort((a, b) => b - a);
-              return (sorted[0] - sorted[1]) >= 2;
-            }
-          );
-          if (four) {
-            const maxEp = Math.max(...four.map(x => x.episodes));
-            const correctIdx = four.findIndex(x => x.episodes === maxEp) + 1;
-            const summary = four.map(x => `${shortTitle(x)} — ${x.episodes} эп.`).join(' · ');
-            generated.push({
-              id: `al_ep_${four.map(x => x.id).sort().join('_')}`,
-              category: 'ЦИФРЫ И ФАКТЫ',
-              question: 'В каком из этих телесериалов больше всего эпизодов?',
-              options: four.map(formatAnimeOption),
-              correct: correctIdx,
-              explanation: `Число серий в базе AniList: ${summary}.`,
-              source: 'AniList'
-            });
-          }
-        }
-
-        // 3 вопроса: Какой тайтл сняла указанная студия?
-        let withStudio = shuffle(mediaList.filter(
-          m => !usedMediaIds.has(m.id) && m.studios && m.studios.nodes && m.studios.nodes.length > 0
-        ));
-        const usedStudios = new Set();
-        for (let k = 0; k < 3 && withStudio.length >= 4; k++) {
-          const targetIdx = withStudio.findIndex(m => !usedStudios.has(m.studios.nodes[0].name));
-          if (targetIdx === -1) break;
-          const target = withStudio.splice(targetIdx, 1)[0];
-          const targetStudio = target.studios.nodes[0].name;
-          const others = shuffle(withStudio.filter(
-            m => !m.studios.nodes.some(st => st.name === targetStudio)
-          )).slice(0, 3);
-          if (others.length === 3) {
-            usedStudios.add(targetStudio);
-            const takenIds = new Set([target.id, ...others.map(o => o.id)]);
-            withStudio = withStudio.filter(m => !takenIds.has(m.id));
-            takenIds.forEach(id => usedMediaIds.add(id));
-
-            const four = shuffle([target, ...others]);
-            const correctIdx = four.findIndex(x => x.id === target.id) + 1;
-            const summary = four.map(x => `${shortTitle(x)} — ${x.studios.nodes[0].name}`).join(' · ');
-            generated.push({
-              id: `al_studio_${target.id}_${others.map(x => x.id).sort().join('_')}`,
-              category: 'СТУДИЙНЫЙ ПОЧЕРК',
-              question: `Какой из этих тайтлов сняла студия ${targetStudio}?`,
-              options: four.map(formatAnimeOption),
-              correct: correctIdx,
-              explanation: `Основные студии: ${summary}.`,
-              source: 'AniList'
-            });
-          }
-        }
-
-        return generated;
-      }
-
-      async function pullAniList() {
-        if (!ctrl.apiUrl) {
-          logMsg('Сначала подключи ссылку Google Apps Script.');
-          return;
-        }
-        logMsg('Запрашиваю 100 тайтлов из AniList для сборки 12 вопросов...');
-        try {
-          const sortMode = Math.random() > 0.4 ? 'POPULARITY_DESC' : 'SCORE_DESC';
-          const page1 = Math.floor(Math.random() * 26) + 1;
-          let page2 = Math.floor(Math.random() * 26) + 1;
-          if (page2 === page1) page2 = (page1 % 26) + 1;
-
-          const query = `
-            query ($p1: Int, $p2: Int, $sort: [MediaSort]) {
-              p1: Page(page: $p1, perPage: 50) {
-                media(type: ANIME, sort: $sort, isAdult: false, format_in: [TV, MOVIE, OVA]) {
-                  id
-                  title { romaji english }
-                  startDate { year }
-                  averageScore
-                  episodes
-                  format
-                  studios(isMain: true) { nodes { name } }
-                }
-              }
-              p2: Page(page: $p2, perPage: 50) {
-                media(type: ANIME, sort: $sort, isAdult: false, format_in: [TV, MOVIE, OVA]) {
-                  id
-                  title { romaji english }
-                  startDate { year }
-                  averageScore
-                  episodes
-                  format
-                  studios(isMain: true) { nodes { name } }
-                }
-              }
-            }
-          `;
-          const res = await fetch('https://graphql.anilist.co', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify({ query, variables: { p1: page1, p2: page2, sort: [sortMode] } })
-          });
-          const json = await res.json();
-          const raw1 = (json.data && json.data.p1 && json.data.p1.media) || [];
-          const raw2 = (json.data && json.data.p2 && json.data.p2.media) || [];
-          const uniqueMap = new Map();
-          [...raw1, ...raw2].forEach(m => {
-            if (m && m.id && !uniqueMap.has(m.id)) uniqueMap.set(m.id, m);
-          });
-          const list = Array.from(uniqueMap.values());
-
-          const newQs = buildAniListQuestions(list);
-          if (!newQs.length) throw new Error('Не удалось собрать вопросы, попробуй еще раз.');
-
-          const resp = await apiPost({ action: 'addQuestions', questions: newQs });
-          if (resp) {
-            logMsg(`AniList: собрано ${newQs.length}, добавлено в таблицу ${resp.added} новых вопросов. Всего в колоде: ${resp.live.stats.unused}.`);
-          }
-        } catch (err) {
-          logMsg('Ошибка AniList: ' + err.message);
-        }
-      }
-
       function handleJsonFile(file) {
         if (!file) return;
         const reader = new FileReader();
@@ -5664,7 +5465,6 @@ animation-duration: 0.01ms !important;
       $('qzBtnAlexMinus').addEventListener('click', () => apiPost({ action: 'applyScore', delta_valera: 0, delta_alex: -1 }));
       $('qzBtnAlexPlus').addEventListener('click', () => apiPost({ action: 'applyScore', delta_valera: 0, delta_alex: 1 }));
 
-      $('qzBtnPullAniList').addEventListener('click', pullAniList);
       $('qzBtnImportJson').addEventListener('click', () => $('qzJsonFileInput').click());
       $('qzJsonFileInput').addEventListener('change', (e) => handleJsonFile(e.target.files[0]));
       $('qzBtnSync').addEventListener('click', apiSync);
