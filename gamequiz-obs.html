@@ -681,7 +681,7 @@
   <div class="stage">
     <header class="topbar">
       <div class="brand-pill">
-        <div class="brand-title">Игроквиз • <span id="seasonLabel">Игровой сезон</span></div>
+        <div class="brand-title">Квиз<span id="seasonSep" style="display:none;"> • </span><span id="seasonLabel"></span></div>
       </div>
 
       <div class="scoreboard">
@@ -759,7 +759,7 @@
       errorCount: 0,
       live: {
         version: 0,
-        season_name: 'Игровой сезон',
+        season_name: '',
         score_valera: 0,
         score_alex: 0,
         timer_seconds: 25,
@@ -1171,7 +1171,9 @@
 
     function renderStaticState() {
       const l = obs.live;
-      $('seasonLabel').textContent = l.season_name || 'Игровой сезон';
+      const sName = String(l.season_name || '').trim();
+      $('seasonLabel').textContent = sName;
+      $('seasonSep').style.display = sName ? '' : 'none';
       $('scoreValera').textContent = l.score_valera || 0;
       $('scoreAlex').textContent = l.score_alex || 0;
       $('vbPillValera').classList.toggle('active', Boolean(l.vabank_valera));

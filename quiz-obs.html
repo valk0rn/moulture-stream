@@ -703,7 +703,7 @@
   <div class="stage">
     <header class="topbar">
       <div class="brand-pill">
-        <div class="brand-title">Викторина • <span id="seasonLabel">Зимний кубок</span></div>
+        <div class="brand-title">Викторина<span id="seasonSep" style="display:none;"> • </span><span id="seasonLabel"></span></div>
       </div>
 
       <div class="scoreboard">
@@ -781,7 +781,7 @@
       errorCount: 0,
       live: {
         version: 0,
-        season_name: 'Зимний кубок',
+        season_name: '',
         score_valera: 0,
         score_alex: 0,
         timer_seconds: 25,
@@ -1185,7 +1185,9 @@
 
     function renderStaticState() {
       const l = obs.live;
-      $('seasonLabel').textContent = l.season_name || 'Зимний кубок';
+      const sName = String(l.season_name || '').trim();
+      $('seasonLabel').textContent = sName;
+      $('seasonSep').style.display = sName ? '' : 'none';
       $('scoreValera').textContent = l.score_valera || 0;
       $('scoreAlex').textContent = l.score_alex || 0;
       $('vbPillValera').classList.toggle('active', Boolean(l.vabank_valera));
