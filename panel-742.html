@@ -1729,6 +1729,22 @@ html { overflow-y: scroll; scrollbar-gutter: stable; }
 .container { width: 100%; }
 #questionsSection, #financeSection, #creditsSection, .quiz-module, #gamequizSection { width: 100%; }
 .header-inner { min-height: 60px; }
+
+body { transition: background-color 220ms var(--ease); }
+body.is-gamequiz {
+  --bg: #3f0164;
+  --surface: #4d0878;
+  --surface-subtle: #31014f;
+  --surface-hover: #5c0e8f;
+  background-image: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(255, 70, 222, 0.16), transparent 65%);
+}
+body.is-gamequiz .site-header {
+  background: rgba(63, 1, 100, 0.92);
+}
+#gamequizSection {
+  --qz-alex: #ff46de;
+  --qz-valera: #9f41ff;
+}
 </style>
 </head>
 <body>
@@ -3569,6 +3585,7 @@ html { overflow-y: scroll; scrollbar-gutter: stable; }
         document.getElementById('creditsSection').classList.toggle('hidden', !isC);
         document.getElementById('quizSection').classList.toggle('hidden', !isZ);
         document.getElementById('gamequizSection').classList.toggle('hidden', !isG);
+        document.body.classList.toggle('is-gamequiz', isG);
         document.getElementById('qAutoPollWrap').classList.toggle('hidden', !isQ);
         document.getElementById('modePill').classList.toggle('hidden', isC || isZ || isG);
         document.getElementById('refreshBtn').classList.toggle('hidden', isC || isZ || isG);
@@ -3890,6 +3907,7 @@ html { overflow-y: scroll; scrollbar-gutter: stable; }
         try { localStorage.removeItem(CONN_KEY); localStorage.removeItem(DATA_CACHE_KEY); } catch (_) {}
         state.password = '';
         document.getElementById('passwordInput').value = '';
+        document.body.classList.remove('is-gamequiz');
         document.getElementById('dashView').classList.add('hidden');
         document.getElementById('loginView').classList.remove('hidden');
       });

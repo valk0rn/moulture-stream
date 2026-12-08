@@ -32,12 +32,12 @@
       --hairline: rgba(240, 243, 248, 0.16);
       --text: #f2f5fa;
       --text-muted: #c6d1e3;
-      --accent: #6b5dd7;
-      --accent-border: rgba(107, 93, 215, 0.85);
-      --valera-score: #ab7e48;
-      --alex-score: #049b7d;
-      --green: #38b778;
-      --green-soft: rgba(56, 183, 120, 0.18);
+      --accent: #9f41ff;
+      --accent-border: rgba(159, 65, 255, 0.85);
+      --valera-score: #9f41ff;
+      --alex-score: #ff46de;
+      --green: #9f41ff;
+      --green-soft: rgba(159, 65, 255, 0.24);
       --red: #ff2424;
       --red-soft: rgba(255, 36, 36, 0.16);
       --radius: 0;
@@ -109,7 +109,7 @@
     }
 
     .brand-title #seasonLabel {
-      color: #a99ef5;
+      color: #ff46de;
       font-weight: 700;
     }
 
@@ -392,7 +392,7 @@
     .standby-meta {
       margin-top: 0.8vh;
       font-size: clamp(24px, 2.1vw, 42px);
-      color: var(--accent);
+      color: #ff46de;
       padding: 0.8vh 1.4vw;
       background: transparent;
       border: none;
@@ -405,7 +405,7 @@
     }
 
     .standby-meta.major-tom {
-      color: var(--accent);
+      color: #ff46de;
       font-size: clamp(24px, 2.1vw, 42px);
     }
 
@@ -572,7 +572,7 @@
 
     .option-card.correct .option-num {
       background: var(--green);
-      color: #0b1610;
+      color: #ffffff;
       border-right-color: var(--green);
       text-shadow: none;
     }
@@ -703,7 +703,7 @@
   <div class="stage">
     <header class="topbar">
       <div class="brand-pill">
-        <div class="brand-title">Викторина • <span id="seasonLabel">Зимний кубок</span></div>
+        <div class="brand-title">Викторина • <span id="seasonLabel">Игровой сезон</span></div>
       </div>
 
       <div class="scoreboard">
@@ -781,7 +781,7 @@
       errorCount: 0,
       live: {
         version: 0,
-        season_name: 'Зимний кубок',
+        season_name: 'Игровой сезон',
         score_valera: 0,
         score_alex: 0,
         timer_seconds: 25,
@@ -817,12 +817,12 @@
         .replace(/"/g, '&quot;');
     }
 
-    /* Плавный градиент таймера и цифр: от базового #6b5dd7 к ярко-красному #ff2424 */
+    /* Плавный градиент таймера и цифр: от базового #9f41ff к ярко-красному #ff2424 */
     function timerBarColorAt(t) {
       const p = Math.max(0, Math.min(1, t));
-      const h = 246.9 + (360 - 246.9) * p;
-      const s = 60.4 + (100 - 60.4) * p;
-      const l = 60.4 + (57.1 - 60.4) * p;
+      const h = 269.7 + (360 - 269.7) * p;
+      const s = 100;
+      const l = 62.7 + (57.1 - 62.7) * p;
       return `hsl(${h.toFixed(1)}, ${s.toFixed(1)}%, ${l.toFixed(1)}%)`;
     }
 
@@ -1185,7 +1185,7 @@
 
     function renderStaticState() {
       const l = obs.live;
-      $('seasonLabel').textContent = l.season_name || 'Зимний кубок';
+      $('seasonLabel').textContent = l.season_name || 'Игровой сезон';
       $('scoreValera').textContent = l.score_valera || 0;
       $('scoreAlex').textContent = l.score_alex || 0;
       $('vbPillValera').classList.toggle('active', Boolean(l.vabank_valera));
