@@ -352,6 +352,11 @@
         ] : [],
         topDonors: IS_PREVIEW ? [
           { donor: 'Warlock', count: 1178, total: 183000 }
+        ] : [],
+        topMonthDonors: IS_PREVIEW ? [
+          { donor: 'Warlock', count: 14, total: 25000 },
+          { donor: 'Иван', count: 9, total: 14500 },
+          { donor: 'Мария', count: 6, total: 9800 }
         ] : []
       };
 
@@ -449,16 +454,19 @@
       function buildRotationItems() {
         const recent = Array.isArray(widgetState.recentDonations) ? widgetState.recentDonations.slice(0, 5) : [];
         const tops = Array.isArray(widgetState.topDonors) ? widgetState.topDonors.slice(0, 5) : [];
-        const list = [];
+        const monthTops = Array.isArray(widgetState.topMonthDonors) ? widgetState.topMonthDonors.slice(0, 3) : [];
+        const base = [];
 
         let rIdx = 0;
         let tIdx = 0;
         while (rIdx < recent.length || tIdx < tops.length) {
-          if (rIdx < recent.length) list.push({ type: 'recent', data: recent[rIdx++] });
-          if (rIdx < recent.length) list.push({ type: 'recent', data: recent[rIdx++] });
-          if (tIdx < tops.length) list.push({ type: 'top', data: tops[tIdx++] });
+          if (rIdx < recent.length) base.push({ type: 'recent', data: recent[rIdx++] });
+          if (rIdx < recent.length) base.push({ type: 'recent', data: recent[rIdx++] });
+          if (tIdx < tops.length) base.push({ type: 'top', data: tops[tIdx++] });
         }
-        return list;
+        if (!monthTops.length) return base;
+        if (!base.length) return [{ type: 'month_top', data: monthTops }];
+        return base.concat(base, [{ type: 'month_top', data: monthTops }]);
       }
 
       function shortPlatformCode(platName) {
@@ -473,6 +481,15 @@
 
       function renderItemHtml(item, compactPlatform) {
         if (!item) return '';
+        if (item.type === 'month_top') {
+          const names = (Array.isArray(item.data) ? item.data : [])
+            .slice(0, 3)
+            .map(d => (typeof d === 'string' ? d : (d && d.donor ? String(d.donor).trim() : '')))
+            .filter(Boolean);
+          if (!names.length) return '';
+          return `<span class="t-lavender">Топ-донатеры месяца:</span>` +
+                 `<span class="t-name">${esc(names.join(', '))}</span>`;
+        }
         if (item.type === 'top') {
           const d = item.data;
           const totalNum = Number(d.total);
@@ -502,7 +519,7 @@
         const isJustNow = Boolean(item && item.type === 'just_now');
         el.classList.toggle('is-just-now', isJustNow);
         el.innerHTML = renderItemHtml(item, false);
-        if (item && item.type !== 'top' && wrap && wrap.clientWidth > 0) {
+        if (item && item.type !== 'top' && item.type !== 'month_top' && wrap && wrap.clientWidth > 0) {
           const nameEl = el.querySelector('.t-name');
           const scaleFactor = isJustNow ? 1.1 : 1;
           const overflows = (el.scrollWidth * scaleFactor) > wrap.clientWidth || (nameEl && nameEl.scrollWidth > nameEl.clientWidth);
