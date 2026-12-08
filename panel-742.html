@@ -52,8 +52,6 @@ font-family: var(--font-body);
 font-size: var(--text-body);
 line-height: 1.5;
 background-color: var(--bg);
-background-image:
-radial-gradient(ellipse 80% 45% at 50% -10%, rgba(0, 139, 104, 0.12), transparent 65%);
 color: var(--text);
 min-height: 100vh;
 -webkit-font-smoothing: antialiased;
@@ -183,9 +181,10 @@ margin-top: 20px;
 position: sticky;
 top: 0;
 z-index: 40;
-background: rgba(7, 1, 43, 0.9);
+background-color: rgba(7, 1, 43, 0.9);
 backdrop-filter: blur(12px);
 border-bottom: 1px solid var(--border);
+transition: background-color 420ms var(--ease);
 }
 .header-inner {
 max-width: 1220px;
@@ -1730,16 +1729,34 @@ html { overflow-y: scroll; scrollbar-gutter: stable; }
 #questionsSection, #financeSection, #creditsSection, .quiz-module, #gamequizSection { width: 100%; }
 .header-inner { min-height: 60px; }
 
-body { transition: background-color 220ms var(--ease); }
-body.is-gamequiz {
-  --bg: #12001d;
-  --surface: #1b022b;
-  --surface-subtle: #0d0016;
-  --surface-hover: #25053a;
-  background-image: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(255, 70, 222, 0.06), transparent 65%);
+body { transition: background-color 420ms var(--ease); }
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  transition: opacity 420ms var(--ease);
 }
+body::before {
+  background: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(0, 139, 104, 0.12), transparent 65%);
+  opacity: 1;
+}
+body::after {
+  background: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(255, 70, 222, 0.08), transparent 65%);
+  opacity: 0;
+}
+body.is-gamequiz {
+  --bg: #180026;
+  --surface: #220336;
+  --surface-subtle: #11001d;
+  --surface-hover: #2d0647;
+}
+body.is-gamequiz::before { opacity: 0; }
+body.is-gamequiz::after { opacity: 1; }
 body.is-gamequiz .site-header {
-  background: rgba(18, 0, 29, 0.94);
+  background-color: rgba(24, 0, 38, 0.93);
 }
 #gamequizSection {
   --qz-alex: #ff46de;
