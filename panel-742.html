@@ -1294,13 +1294,13 @@ color: var(--muted);
 @media (prefers-reduced-motion: reduce) {
 #creditsSection .cr-short-preview-aura { animation: none; }
 }
-#quizSection {
+.quiz-module {
 --qz-alex: #049b7d;
 --qz-valera: #ab7e48;
 --qz-red: #ff2424;
 --qz-red-soft: rgba(255, 36, 36, 0.16);
 }
-#quizSection .qz-page-head {
+.quiz-module .qz-page-head {
 display: flex;
 align-items: center;
 justify-content: space-between;
@@ -1308,18 +1308,18 @@ gap: 16px;
 flex-wrap: wrap;
 margin-bottom: 20px;
 }
-#quizSection .qz-head-left {
+.quiz-module .qz-head-left {
 display: flex;
 flex-direction: column;
 gap: 4px;
 }
-#quizSection .qz-head-right {
+.quiz-module .qz-head-right {
 display: flex;
 align-items: center;
 gap: 16px;
 flex-wrap: wrap;
 }
-#quizSection .qz-scoreboard {
+.quiz-module .qz-scoreboard {
 display: flex;
 align-items: center;
 gap: 12px;
@@ -1329,29 +1329,29 @@ background: var(--surface);
 border: 1px solid var(--border);
 border-radius: 10px;
 }
-#quizSection .qz-scoreboard .qz-name {
+.quiz-module .qz-scoreboard .qz-name {
 font-size: var(--text-sm);
 font-weight: 700;
 color: var(--muted);
 }
-#quizSection .qz-scoreboard .qz-a {
+.quiz-module .qz-scoreboard .qz-a {
 color: var(--qz-alex);
 font-size: 1.5rem;
 font-weight: 700;
 line-height: 1;
 }
-#quizSection .qz-scoreboard .qz-v {
+.quiz-module .qz-scoreboard .qz-v {
 color: var(--qz-valera);
 font-size: 1.5rem;
 font-weight: 700;
 line-height: 1;
 }
-#quizSection .qz-scoreboard .qz-sep {
+.quiz-module .qz-scoreboard .qz-sep {
 color: var(--border-strong);
 font-size: 1.15rem;
 font-weight: 700;
 }
-#quizSection .qz-conn-badge {
+.quiz-module .qz-conn-badge {
 display: inline-flex;
 align-items: center;
 gap: 8px;
@@ -1363,7 +1363,7 @@ background: var(--surface);
 border: 1px solid var(--border);
 border-radius: 8px;
 }
-#quizSection .qz-conn-badge::before {
+.quiz-module .qz-conn-badge::before {
 content: "";
 width: 8px;
 height: 8px;
@@ -1371,37 +1371,37 @@ border-radius: 50%;
 background: var(--border-strong);
 flex-shrink: 0;
 }
-#quizSection .qz-conn-badge.online {
+.quiz-module .qz-conn-badge.online {
 color: var(--emerald);
 border-color: rgba(110, 231, 183, 0.35);
 }
-#quizSection .qz-conn-badge.online::before {
+.quiz-module .qz-conn-badge.online::before {
 background: var(--emerald);
 }
-#quizSection .qz-conn-badge.error {
+.quiz-module .qz-conn-badge.error {
 color: #fecdd3;
 border-color: rgba(251, 113, 133, 0.4);
 }
-#quizSection .qz-conn-badge.error::before {
+.quiz-module .qz-conn-badge.error::before {
 background: var(--rose);
 }
-#quizSection .qz-workspace {
+.quiz-module .qz-workspace {
 display: grid;
 grid-template-columns: 1.25fr 0.75fr;
 gap: 18px;
 align-items: start;
 }
 @media (max-width: 920px) {
-#quizSection .qz-workspace {
+.quiz-module .qz-workspace {
 grid-template-columns: 1fr;
 }
 }
-#quizSection .qz-col {
+.quiz-module .qz-col {
 display: flex;
 flex-direction: column;
 gap: 18px;
 }
-#quizSection .qz-pane {
+.quiz-module .qz-pane {
 background: var(--surface);
 border: 1px solid var(--border);
 border-radius: 12px;
@@ -1410,25 +1410,25 @@ display: flex;
 flex-direction: column;
 gap: 16px;
 }
-#quizSection .qz-pane-head {
+.quiz-module .qz-pane-head {
 display: flex;
 align-items: baseline;
 justify-content: space-between;
 gap: 12px;
 flex-wrap: wrap;
 }
-#quizSection .qz-pane-head h2 {
+.quiz-module .qz-pane-head h2 {
 font-size: var(--text-heading);
 font-weight: 700;
 letter-spacing: -0.015em;
 color: var(--text);
 }
-#quizSection .qz-pane-meta {
+.quiz-module .qz-pane-meta {
 font-size: var(--text-sm);
 color: var(--muted);
 font-variant-numeric: tabular-nums;
 }
-#quizSection .qz-monitor {
+.quiz-module .qz-monitor {
 background: var(--surface-subtle);
 border: 1px solid var(--border);
 border-left: 3px solid var(--accent);
@@ -1438,45 +1438,45 @@ display: flex;
 flex-direction: column;
 gap: 14px;
 }
-#quizSection .qz-monitor-top {
+.quiz-module .qz-monitor-top {
 display: flex;
 align-items: center;
 justify-content: space-between;
 gap: 12px;
 flex-wrap: wrap;
 }
-#quizSection .qz-monitor-state {
+.quiz-module .qz-monitor-state {
 font-size: var(--text-sm);
 font-weight: 700;
 color: var(--sky);
 }
-#quizSection .qz-preview-timer {
+.quiz-module .qz-preview-timer {
 font-size: 1.45rem;
 font-weight: 700;
 color: var(--text);
 font-variant-numeric: tabular-nums;
 line-height: 1;
 }
-#quizSection .qz-preview-timer.danger {
+.quiz-module .qz-preview-timer.danger {
 color: var(--rose);
 }
-#quizSection .qz-preview-q {
+.quiz-module .qz-preview-q {
 font-size: var(--text-heading);
 font-weight: 700;
 line-height: 1.35;
 color: var(--text);
 }
-#quizSection .qz-preview-opts {
+.quiz-module .qz-preview-opts {
 display: grid;
 grid-template-columns: 1fr 1fr;
 gap: 10px;
 }
 @media (max-width: 600px) {
-#quizSection .qz-preview-opts {
+.quiz-module .qz-preview-opts {
 grid-template-columns: 1fr;
 }
 }
-#quizSection .qz-preview-opt {
+.quiz-module .qz-preview-opt {
 background: var(--surface);
 border: 1px solid var(--border);
 border-radius: 8px;
@@ -1485,43 +1485,43 @@ font-size: var(--text-body);
 line-height: 1.35;
 color: var(--text);
 }
-#quizSection .qz-preview-opt strong {
+.quiz-module .qz-preview-opt strong {
 color: var(--emerald);
 margin-right: 6px;
 }
-#quizSection .qz-preview-opt.correct {
+.quiz-module .qz-preview-opt.correct {
 background: var(--emerald-soft);
 border-color: var(--emerald);
 }
-#quizSection .qz-preview-exp {
+.quiz-module .qz-preview-exp {
 font-size: var(--text-body);
 color: var(--muted);
 border-left: 3px solid var(--emerald);
 padding-left: 12px;
 line-height: 1.45;
 }
-#quizSection .qz-btn-grid {
+.quiz-module .qz-btn-grid {
 display: grid;
 grid-template-columns: 1fr 1fr;
 gap: 10px;
 }
-#quizSection .qz-btn-full {
+.quiz-module .qz-btn-full {
 grid-column: 1 / -1;
 }
-#quizSection .btn:disabled {
+.quiz-module .btn:disabled {
 opacity: 0.45;
 cursor: not-allowed;
 }
-#quizSection .qz-btn-green {
+.quiz-module .qz-btn-green {
 background: var(--emerald-soft);
 color: var(--emerald);
 border-color: rgba(110, 231, 183, 0.42);
 }
-#quizSection .qz-btn-green:hover:not(:disabled) {
+.quiz-module .qz-btn-green:hover:not(:disabled) {
 background: rgba(0, 139, 104, 0.34);
 border-color: var(--emerald);
 }
-#quizSection .qz-toggle-chip {
+.quiz-module .qz-toggle-chip {
 display: flex;
 align-items: center;
 justify-content: space-between;
@@ -1537,26 +1537,26 @@ cursor: pointer;
 user-select: none;
 transition: background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease);
 }
-#quizSection .qz-toggle-chip::after {
+.quiz-module .qz-toggle-chip::after {
 content: "Выкл";
 font-size: var(--text-sm);
 font-weight: 700;
 color: var(--muted);
 }
-#quizSection .qz-toggle-chip:hover {
+.quiz-module .qz-toggle-chip:hover {
 border-color: rgba(255, 255, 255, 0.32);
 color: var(--text);
 }
-#quizSection .qz-toggle-chip.active {
+.quiz-module .qz-toggle-chip.active {
 background: var(--qz-red-soft);
 border-color: var(--qz-red);
 color: #fecdd3;
 }
-#quizSection .qz-toggle-chip.active::after {
+.quiz-module .qz-toggle-chip.active::after {
 content: "Активен";
 color: #ff6b6b;
 }
-#quizSection .qz-manual-row {
+.quiz-module .qz-manual-row {
 display: flex;
 align-items: center;
 justify-content: space-between;
@@ -1565,7 +1565,7 @@ padding-top: 10px;
 border-top: 1px solid var(--border);
 flex-wrap: wrap;
 }
-#quizSection .qz-manual-group {
+.quiz-module .qz-manual-group {
 display: flex;
 align-items: center;
 gap: 8px;
@@ -1573,36 +1573,36 @@ font-size: var(--text-body);
 font-weight: 700;
 color: var(--muted);
 }
-#quizSection .qz-dot-a {
+.quiz-module .qz-dot-a {
 width: 10px;
 height: 10px;
 border-radius: 3px;
 background: var(--qz-alex);
 display: inline-block;
 }
-#quizSection .qz-dot-v {
+.quiz-module .qz-dot-v {
 width: 10px;
 height: 10px;
 border-radius: 3px;
 background: var(--qz-valera);
 display: inline-block;
 }
-#quizSection .qz-mini-btn {
+.quiz-module .qz-mini-btn {
 width: 34px;
 height: 32px;
 padding: 0;
 font-size: 1rem;
 line-height: 1;
 }
-#quizSection .qz-field {
+.quiz-module .qz-field {
 display: flex;
 flex-direction: column;
 gap: 6px;
 }
-#quizSection .qz-field label {
+.quiz-module .qz-field label {
 margin-bottom: 0;
 }
-#quizSection .qz-log-box {
+.quiz-module .qz-log-box {
 font-size: var(--text-sm);
 line-height: 1.45;
 color: var(--muted);
@@ -1613,12 +1613,12 @@ border-radius: 8px;
 padding: 10px 12px;
 min-height: 44px;
 }
-#quizSection .qz-hotkeys {
+.quiz-module .qz-hotkeys {
 font-size: var(--text-sm);
 color: var(--muted);
 line-height: 1.65;
 }
-#quizSection .qz-kbd {
+.quiz-module .qz-kbd {
 display: inline-block;
 padding: 1px 7px;
 border-radius: 5px;
@@ -1629,7 +1629,7 @@ font-size: var(--text-sm);
 font-weight: 700;
 margin: 0 2px;
 }
-#quizSection input[type="file"] {
+.quiz-module input[type="file"] {
 display: none;
 }
 .login-box {
@@ -1680,23 +1680,23 @@ textarea:focus-visible,
 outline: 2px solid var(--emerald);
 outline-offset: 2px;
 }
-#quizSection .qz-monitor {
+.quiz-module .qz-monitor {
 border: none;
 border-left: 3px solid var(--accent);
 border-radius: 8px;
 }
-#quizSection .qz-log-box {
+.quiz-module .qz-log-box {
 border: none;
 border-left: 3px solid var(--accent);
 border-radius: 6px;
 }
-#quizSection .qz-conn-badge {
+.quiz-module .qz-conn-badge {
 padding: 0;
 background: transparent;
 border: none;
 border-radius: 0;
 }
-#quizSection .qz-page-head h1 {
+.quiz-module .qz-page-head h1 {
 font-family: var(--font-display);
 font-size: clamp(1.35rem, 2.2vw, 1.75rem);
 letter-spacing: -0.03em;
@@ -1712,8 +1712,8 @@ box-shadow: 0 4px 14px rgba(0, 139, 104, 0.28);
 .site-nav .nav-link { font-size: var(--text-sm); padding: 6px 0; }
 .header-right { width: 100%; justify-content: flex-start; }
 .container { padding: 18px 14px 48px; }
-#quizSection .qz-pane { padding: 16px; }
-#quizSection .qz-btn-grid { grid-template-columns: 1fr; }
+.quiz-module .qz-pane { padding: 16px; }
+.quiz-module .qz-btn-grid { grid-template-columns: 1fr; }
 #creditsSection .cr-import-cell,
 #creditsSection .cr-block-panel,
 #creditsSection .cr-forever-panel,
@@ -1727,7 +1727,7 @@ animation-duration: 0.01ms !important;
 }
 html { overflow-y: scroll; scrollbar-gutter: stable; }
 .container { width: 100%; }
-#questionsSection, #financeSection, #creditsSection, #quizSection { width: 100%; }
+#questionsSection, #financeSection, #creditsSection, .quiz-module, #gamequizSection { width: 100%; }
 .header-inner { min-height: 60px; }
 </style>
 </head>
@@ -1768,6 +1768,7 @@ html { overflow-y: scroll; scrollbar-gutter: stable; }
           <nav class="site-nav" aria-label="Разделы сайта">
             <button type="button" class="nav-link current" data-section="questions">Вопросы эфира</button>
             <button type="button" class="nav-link" data-section="quiz">Викторина</button>
+            <button type="button" class="nav-link" data-section="gamequiz">Игроквиз</button>
             <button type="button" class="nav-link" data-section="credits">Титры/розыгрыш</button>
             <button type="button" class="nav-link" data-section="finance">Финансы</button>
           </nav>
@@ -2568,7 +2569,7 @@ html { overflow-y: scroll; scrollbar-gutter: stable; }
         </section>
       </div><!-- /#creditsSection -->
 
-      <div id="quizSection" class="hidden">
+      <div id="quizSection" class="quiz-module hidden">
         <div class="qz-page-head">
           <div class="qz-head-left">
             <h1>Викторина!</h1>
@@ -2705,6 +2706,144 @@ html { overflow-y: scroll; scrollbar-gutter: stable; }
           </aside>
         </div>
       </div><!-- /#quizSection -->
+
+      <div id="gamequizSection" class="quiz-module hidden">
+        <div class="qz-page-head">
+          <div class="qz-head-left">
+            <h1>Игроквиз</h1>
+            <div class="topbar-sub" id="gqSeasonSubtitle">Игровой сезон · игровой экран OBS (gamequiz-obs.html)</div>
+          </div>
+          <div class="qz-head-right">
+            <div class="qz-scoreboard">
+              <span class="qz-name">Алекс</span>
+              <span class="qz-a" id="gqScoreAlex">0</span>
+              <span class="qz-sep">:</span>
+              <span class="qz-v" id="gqScoreValera">0</span>
+              <span class="qz-name">Валерий</span>
+            </div>
+            <span class="qz-conn-badge" id="gqConnBadge">Не подключено</span>
+          </div>
+        </div>
+
+        <div class="qz-workspace">
+          <div class="qz-col">
+            <section class="qz-pane">
+              <div class="qz-pane-head">
+                <h2>Сейчас в кадре OBS</h2>
+                <span class="qz-pane-meta" id="gqBankCounter">Колода: —</span>
+              </div>
+              <div class="qz-monitor" id="gqPreviewBox">
+                <div class="qz-monitor-top">
+                  <span class="qz-monitor-state" id="gqPreviewStateBadge">Экран паузы</span>
+                  <span class="qz-preview-timer" id="gqPreviewTimer">25 с</span>
+                </div>
+                <div class="qz-preview-q" id="gqPreviewQuestion">Нажми «Следующий вопрос», чтобы вывести карточку в OBS.</div>
+                <div class="qz-preview-opts" id="gqPreviewOpts"></div>
+                <div class="qz-preview-exp" id="gqPreviewExp" style="display:none;"></div>
+              </div>
+            </section>
+
+            <section class="qz-pane">
+              <div class="qz-pane-head">
+                <h2>Управление раундом</h2>
+              </div>
+              <div class="qz-btn-grid">
+                <button type="button" class="btn btn-primary qz-btn-full" id="gqBtnNext">Следующий вопрос</button>
+                <button type="button" class="btn" id="gqBtnTimerToggle">Пауза / Старт таймера</button>
+                <button type="button" class="btn" id="gqBtnTimerRestart">Перезапустить таймер</button>
+                <button type="button" class="btn qz-btn-green qz-btn-full" id="gqBtnReveal">Показать ответ</button>
+                <button type="button" class="btn qz-btn-full" id="gqBtnStandby">Вернуть экран паузы</button>
+              </div>
+              <div class="qz-hotkeys">
+                Горячие клавиши: <span class="qz-kbd">Пробел</span> новый вопрос, <span class="qz-kbd">T</span> пауза таймера, <span class="qz-kbd">Enter</span> ответ, <span class="qz-kbd">H</span> экран паузы.
+              </div>
+            </section>
+
+            <section class="qz-pane">
+              <div class="qz-pane-head">
+                <h2>Очки раунда и Риск (+5 / −5)</h2>
+              </div>
+              <div class="qz-btn-grid">
+                <div class="qz-toggle-chip" id="gqVbAlex" role="switch" tabindex="0">Риск (+5 / −5): Алекс</div>
+                <div class="qz-toggle-chip" id="gqVbValera" role="switch" tabindex="0">Риск (+5 / −5): Валерий</div>
+                <button type="button" class="btn" id="gqBtnScoreBoth">Оба угадали (+1 / +1)</button>
+                <button type="button" class="btn" id="gqBtnScoreNone">Оба мимо (0 / 0)</button>
+                <button type="button" class="btn" id="gqBtnScoreAlex">Только Алекс (0 / +2)</button>
+                <button type="button" class="btn" id="gqBtnScoreValera">Только Валерий (+2 / 0)</button>
+              </div>
+              <div class="qz-manual-row">
+                <div class="qz-manual-group">
+                  <span class="qz-dot-a" aria-hidden="true"></span>
+                  <span>Алекс</span>
+                  <button type="button" class="btn qz-mini-btn" id="gqBtnAlexMinus">−</button>
+                  <button type="button" class="btn qz-mini-btn" id="gqBtnAlexPlus">+</button>
+                </div>
+                <div class="qz-manual-group">
+                  <span class="qz-dot-v" aria-hidden="true"></span>
+                  <span>Валерий</span>
+                  <button type="button" class="btn qz-mini-btn" id="gqBtnValMinus">−</button>
+                  <button type="button" class="btn qz-mini-btn" id="gqBtnValPlus">+</button>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <aside class="qz-col">
+            <section class="qz-pane">
+              <div class="qz-pane-head">
+                <h2>База вопросов</h2>
+              </div>
+              <div class="qz-btn-grid">
+                <button type="button" class="btn qz-btn-full" id="gqBtnImportJson">Загрузить новый JSON-пакет с вопросами</button>
+                <button type="button" class="btn qz-btn-full" id="gqBtnSync">Обновить статус из таблицы</button>
+              </div>
+              <input type="file" id="gqJsonFileInput" accept=".json">
+              <div class="qz-log-box" id="gqStatusLog">Подключи ссылку Google Apps Script ниже и нажми «Сохранить настройки».</div>
+            </section>
+
+            <section class="qz-pane">
+              <div class="qz-pane-head">
+                <h2>Ссылки для OBS и других ПК</h2>
+              </div>
+              <div class="qz-btn-grid">
+                <button type="button" class="btn qz-btn-full" id="gqBtnCopyObsLink">Скопировать ссылку для OBS</button>
+                <button type="button" class="btn qz-btn-full" id="gqBtnCopyControlLink">Скопировать ссылку на пульт</button>
+                <button type="button" class="btn qz-btn-full" id="gqBtnOpenObsTab">Открыть экран OBS в новой вкладке</button>
+              </div>
+            </section>
+
+            <section class="qz-pane">
+              <div class="qz-pane-head">
+                <h2>Облако и настройки</h2>
+              </div>
+              <div class="qz-field">
+                <label for="gqInputApiUrl">Ссылка Google Apps Script (Web App URL)</label>
+                <input type="text" id="gqInputApiUrl" placeholder="https://script.google.com/macros/s/.../exec">
+              </div>
+              <div class="qz-field">
+                <label for="gqInputPin">PIN-код (если задан в таблице)</label>
+                <input type="password" id="gqInputPin" placeholder="Необязательно">
+              </div>
+              <div class="qz-btn-grid">
+                <div class="qz-field">
+                  <label for="gqInputSeason">Название сезона</label>
+                  <input type="text" id="gqInputSeason" value="Игровой сезон">
+                </div>
+                <div class="qz-field">
+                  <label for="gqInputTimer">Таймер (сек)</label>
+                  <input type="number" id="gqInputTimer" value="25" min="5" max="180">
+                </div>
+              </div>
+              <div class="qz-btn-grid">
+                <button type="button" class="btn qz-btn-green" id="gqBtnSaveSettings">Сохранить настройки</button>
+                <button type="button" class="btn" id="gqBtnToggleSound">Звук в OBS: ВКЛ</button>
+                <button type="button" class="btn btn-danger" id="gqBtnResetScores">Сбросить счет</button>
+                <button type="button" class="btn btn-danger" id="gqBtnResetUsed">Вернуть сыгранные</button>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </div><!-- /#gamequizSection -->
     </main>
   </div>
 
@@ -3416,11 +3555,12 @@ html { overflow-y: scroll; scrollbar-gutter: stable; }
       }
 
       function switchSection(sec) {
-        state.activeSection = (sec === 'questions' || sec === 'finance' || sec === 'credits' || sec === 'quiz') ? sec : 'questions';
+        state.activeSection = (sec === 'questions' || sec === 'finance' || sec === 'credits' || sec === 'quiz' || sec === 'gamequiz') ? sec : 'questions';
         const isQ = state.activeSection === 'questions';
         const isF = state.activeSection === 'finance';
         const isC = state.activeSection === 'credits';
         const isZ = state.activeSection === 'quiz';
+        const isG = state.activeSection === 'gamequiz';
         document.querySelectorAll('.nav-link[data-section]').forEach(btn => {
           btn.classList.toggle('current', btn.dataset.section === state.activeSection);
         });
@@ -3428,9 +3568,10 @@ html { overflow-y: scroll; scrollbar-gutter: stable; }
         document.getElementById('questionsSection').classList.toggle('hidden', !isQ);
         document.getElementById('creditsSection').classList.toggle('hidden', !isC);
         document.getElementById('quizSection').classList.toggle('hidden', !isZ);
+        document.getElementById('gamequizSection').classList.toggle('hidden', !isG);
         document.getElementById('qAutoPollWrap').classList.toggle('hidden', !isQ);
-        document.getElementById('modePill').classList.toggle('hidden', isC || isZ);
-        document.getElementById('refreshBtn').classList.toggle('hidden', isC || isZ);
+        document.getElementById('modePill').classList.toggle('hidden', isC || isZ || isG);
+        document.getElementById('refreshBtn').classList.toggle('hidden', isC || isZ || isG);
         document.getElementById('exportCsvBtn').classList.toggle('hidden', !isF);
         document.getElementById('btn-download').classList.toggle('hidden', !isC);
         document.getElementById('btn-save').classList.toggle('hidden', !isC);
@@ -3440,7 +3581,9 @@ html { overflow-y: scroll; scrollbar-gutter: stable; }
             ? 'Титры и спонсоры — Мультур'
             : isZ
               ? 'Викторина! — Мультур'
-              : 'Мультур: Бухгалтерия';
+              : isG
+                ? 'Игроквиз — Мультур'
+                : 'Мультур: Бухгалтерия';
         try {
           if (window.location.hash !== '#' + state.activeSection) {
             history.replaceState(null, '', '#' + state.activeSection);
@@ -3457,6 +3600,9 @@ html { overflow-y: scroll; scrollbar-gutter: stable; }
         }
         if (isZ && window.__moultureQuiz && typeof window.__moultureQuiz.onShow === 'function') {
           window.__moultureQuiz.onShow();
+        }
+        if (isG && window.__moultureGameQuiz && typeof window.__moultureGameQuiz.onShow === 'function') {
+          window.__moultureGameQuiz.onShow();
         }
       }
 
@@ -3553,9 +3699,11 @@ html { overflow-y: scroll; scrollbar-gutter: stable; }
         renderAll();
         const hash = window.location.hash;
         const viewParam = new URLSearchParams(window.location.search).get('view');
-        const initialSec = (hash === '#quiz' || viewParam === 'quiz')
-          ? 'quiz'
-          : (hash === '#credits' || viewParam === 'credits')
+        const initialSec = (hash === '#gamequiz' || viewParam === 'gamequiz')
+          ? 'gamequiz'
+          : (hash === '#quiz' || viewParam === 'quiz')
+            ? 'quiz'
+            : (hash === '#credits' || viewParam === 'credits')
             ? 'credits'
             : (hash === '#finance' || viewParam === 'finance')
               ? 'finance'
@@ -5107,443 +5255,473 @@ html { overflow-y: scroll; scrollbar-gutter: stable; }
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'moulture_quiz_config_v2';
-      const OBS_FILENAME = 'quiz-obs.html';
       const CONTROL_FILENAME = 'panel-742.html';
 
-      const ctrl = {
-        apiUrl: '',
-        pin: '',
-        clockOffset: 0,
-        busy: false,
-        syncedOnce: false,
-        live: {
-          season_name: 'Зимний кубок',
-          score_valera: 0,
-          score_alex: 0,
-          timer_seconds: 25,
-          sound_on: true,
-          screen: 'standby',
-          question: null,
-          revealed: false,
-          vabank_valera: false,
-          vabank_alex: false,
-          timer_status: 'stopped',
-          timer_start_ts: 0,
-          timer_end_ts: 0,
-          timer_remaining: 25,
-          stats: { total: 0, used: 0, unused: 0 }
-        }
-      };
+      function createQuizController(opts) {
+        const P = opts.prefix;
+        const STORAGE_KEY = opts.storageKey;
+        const OBS_FILENAME = opts.obsFilename;
+        const DEFAULT_SEASON = opts.defaultSeason;
+        const SUBTITLE_SUFFIX = opts.subtitleSuffix;
 
-      const $ = (id) => document.getElementById(id);
-
-      function isQuizActive() {
-        const dash = $('dashView');
-        const sec = $('quizSection');
-        return Boolean(dash && sec && !dash.classList.contains('hidden') && !sec.classList.contains('hidden'));
-      }
-
-      function logMsg(msg) {
-        const el = $('qzStatusLog');
-        if (el) el.textContent = msg;
-      }
-
-      function setConn(mode, text) {
-        const el = $('qzConnBadge');
-        if (!el) return;
-        el.className = 'qz-conn-badge' + (mode ? ' ' + mode : '');
-        el.textContent = text;
-      }
-
-      function escapeHtml(str) {
-        return String(str || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      }
-
-      function loadLocalConfig() {
-        const params = new URLSearchParams(window.location.search);
-        const urlApi = (params.get('api') || '').trim();
-        const urlPin = (params.get('pin') || '').trim();
-
-        let saved = {};
-        try {
-          saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-        } catch (e) {}
-
-        ctrl.apiUrl = urlApi || (saved.apiUrl || '').trim();
-        ctrl.pin = urlPin || (saved.pin || '').trim();
-
-        if (urlApi) saveLocalConfig();
-
-        $('qzInputApiUrl').value = ctrl.apiUrl;
-        $('qzInputPin').value = ctrl.pin;
-      }
-
-      function saveLocalConfig() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          apiUrl: ctrl.apiUrl,
-          pin: ctrl.pin
-        }));
-      }
-
-      function applyServerData(data) {
-        if (data.server_now) {
-          ctrl.clockOffset = data.server_now - Date.now();
-        }
-        if (data.live) {
-          ctrl.live = data.live;
-          $('qzInputSeason').value = ctrl.live.season_name || 'Зимний кубок';
-          $('qzInputTimer').value = ctrl.live.timer_seconds || 25;
-        }
-        renderUI();
-      }
-
-      async function apiSync() {
-        if (!ctrl.apiUrl) {
-          setConn('', 'Не подключено');
-          renderUI();
-          return;
-        }
-        setConn('', 'Синхронизация...');
-        try {
-          const sep = ctrl.apiUrl.includes('?') ? '&' : '?';
-          const res = await fetch(`${ctrl.apiUrl}${sep}_=${Date.now()}`, { method: 'GET', redirect: 'follow' });
-          const data = await res.json();
-          if (!data.ok) throw new Error(data.error || 'Ошибка таблицы');
-          applyServerData(data);
-          setConn('online', 'Google Таблица');
-          const st = ctrl.live.stats || { total: 0, unused: 0 };
-          logMsg(`Подключено. Готово вопросов: ${st.unused} (всего в базе: ${st.total}).`);
-        } catch (err) {
-          setConn('error', 'Ошибка связи');
-          logMsg('Не удалось подключиться: ' + err.message);
-        }
-      }
-
-      async function apiPost(payload) {
-        if (!ctrl.apiUrl) {
-          logMsg('Сначала вставь ссылку Google Apps Script и нажми «Сохранить настройки».');
-          return null;
-        }
-        if (ctrl.busy) return null;
-        ctrl.busy = true;
-        setButtonsDisabled(true);
-        try {
-          const res = await fetch(ctrl.apiUrl, {
-            method: 'POST',
-            redirect: 'follow',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ ...payload, pin: ctrl.pin })
-          });
-          const data = await res.json();
-          if (!data.ok) throw new Error(data.error || 'Ошибка выполнения');
-          applyServerData(data);
-          setConn('online', 'Google Таблица');
-          return data;
-        } catch (err) {
-          logMsg('Ошибка: ' + err.message);
-          return null;
-        } finally {
-          ctrl.busy = false;
-          setButtonsDisabled(false);
-        }
-      }
-
-      function setButtonsDisabled(flag) {
-        const ids = [
-          'qzBtnNext', 'qzBtnTimerToggle', 'qzBtnTimerRestart', 'qzBtnReveal', 'qzBtnStandby',
-          'qzBtnScoreBoth', 'qzBtnScoreNone', 'qzBtnScoreValera', 'qzBtnScoreAlex',
-          'qzBtnImportJson', 'qzBtnSync', 'qzBtnSaveSettings',
-          'qzBtnToggleSound', 'qzBtnResetScores', 'qzBtnResetUsed'
-        ];
-        ids.forEach(id => {
-          const el = $(id);
-          if (el) el.disabled = flag;
-        });
-      }
-
-      function getPreDelaySec() {
-        const l = ctrl.live;
-        if (l.screen !== 'question' || l.revealed || l.timer_status !== 'running' || !l.timer_start_ts) {
-          return 0;
-        }
-        const now = Date.now() + ctrl.clockOffset;
-        return Math.max(0, Math.ceil((l.timer_start_ts - now) / 1000));
-      }
-
-      function getRemainingSec() {
-        const l = ctrl.live;
-        if (l.screen !== 'question') return Number(l.timer_seconds) || 25;
-        if (l.revealed) return 0;
-        if (l.timer_status === 'running' && l.timer_end_ts) {
-          const now = Date.now() + ctrl.clockOffset;
-          if (l.timer_start_ts && now < l.timer_start_ts) {
-            return Number(l.timer_seconds) || 25;
+        const ctrl = {
+          apiUrl: '',
+          pin: '',
+          clockOffset: 0,
+          busy: false,
+          syncedOnce: false,
+          live: {
+            season_name: DEFAULT_SEASON,
+            score_valera: 0,
+            score_alex: 0,
+            timer_seconds: 25,
+            sound_on: true,
+            screen: 'standby',
+            question: null,
+            revealed: false,
+            vabank_valera: false,
+            vabank_alex: false,
+            timer_status: 'stopped',
+            timer_start_ts: 0,
+            timer_end_ts: 0,
+            timer_remaining: 25,
+            stats: { total: 0, used: 0, unused: 0 }
           }
-          return Math.max(0, Math.ceil((l.timer_end_ts - now) / 1000));
-        }
-        return Math.max(0, Number(l.timer_remaining) || 0);
-      }
-
-      function renderTimer() {
-        const l = ctrl.live;
-        const tEl = $('qzPreviewTimer');
-        if (!tEl) return;
-        const preSec = getPreDelaySec();
-        if (preSec > 0) {
-          tEl.textContent = `Старт через ${preSec} с`;
-          tEl.classList.remove('danger');
-          return;
-        }
-        const rem = getRemainingSec();
-        if (l.screen === 'question' && !l.revealed && rem <= 0) {
-          tEl.textContent = 'КАРТОЧКИ В КАДР!';
-          tEl.classList.add('danger');
-        } else {
-          tEl.textContent = `${rem} с`;
-          tEl.classList.toggle('danger', l.screen === 'question' && !l.revealed && rem <= 5);
-        }
-      }
-
-      function renderUI() {
-        const l = ctrl.live;
-        $('qzSeasonSubtitle').textContent = `${l.season_name || 'Зимний кубок'} · управление экраном OBS из браузера`;
-        $('qzScoreValera').textContent = l.score_valera || 0;
-        $('qzScoreAlex').textContent = l.score_alex || 0;
-        const vRisk = Boolean(l.vabank_valera);
-        const aRisk = Boolean(l.vabank_alex);
-        $('qzVbValera').classList.toggle('active', vRisk);
-        $('qzVbAlex').classList.toggle('active', aRisk);
-
-        const fmtDelta = (n) => (n > 0 ? `+${n}` : (n < 0 ? `−${Math.abs(n)}` : '0'));
-        const calcPair = (vRight, aRight) => {
-          const dV = vRisk ? (vRight ? 5 : -5) : (vRight ? (aRight ? 1 : 2) : 0);
-          const dA = aRisk ? (aRight ? 5 : -5) : (aRight ? (vRight ? 1 : 2) : 0);
-          return `${fmtDelta(dV)} / ${fmtDelta(dA)}`;
         };
-        $('qzBtnScoreBoth').textContent = `Оба угадали (${calcPair(true, true)})`;
-        $('qzBtnScoreNone').textContent = `Оба мимо (${calcPair(false, false)})`;
-        $('qzBtnScoreValera').textContent = `Только Валерий (${calcPair(true, false)})`;
-        $('qzBtnScoreAlex').textContent = `Только Алекс (${calcPair(false, true)})`;
-        $('qzBtnToggleSound').textContent = 'Звук в OBS: ' + (l.sound_on ? 'ВКЛ' : 'ВЫКЛ');
 
-        const st = l.stats || { total: 0, used: 0, unused: 0 };
-        $('qzBankCounter').textContent = `В колоде: ${st.unused} · Сыграно: ${st.used}`;
+        const $ = (suffix) => document.getElementById(P + suffix);
 
-        const badge = $('qzPreviewStateBadge');
-        const qEl = $('qzPreviewQuestion');
-        const optsEl = $('qzPreviewOpts');
-        const expEl = $('qzPreviewExp');
-
-        if (l.screen !== 'question' || !l.question) {
-          badge.textContent = 'Экран паузы';
-          qEl.textContent = 'В OBS сейчас заставка «Викторина!». Нажми «Следующий вопрос» для старта раунда.';
-          optsEl.innerHTML = '';
-          expEl.style.display = 'none';
-        } else {
-          badge.textContent = `${l.question.category || 'ВИКТОРИНА'} · ${l.revealed ? 'Ответ открыт' : 'Ответ скрыт'}`;
-          qEl.textContent = l.question.question || '';
-          optsEl.innerHTML = '';
-          (l.question.options || []).forEach((raw, idx) => {
-            const num = idx + 1;
-            const clean = String(raw).replace(/\s*\|\|\s*/g, ' — ');
-            const div = document.createElement('div');
-            div.className = 'qz-preview-opt' + (l.revealed && num === Number(l.question.correct) ? ' correct' : '');
-            div.innerHTML = `<strong>${num}.</strong>${escapeHtml(clean)}`;
-            optsEl.appendChild(div);
-          });
-          if (l.revealed && l.question.explanation) {
-            expEl.textContent = l.question.explanation;
-            expEl.style.display = 'block';
-          } else {
-            expEl.style.display = 'none';
-          }
+        function isSectionActive() {
+          const dash = document.getElementById('dashView');
+          const sec = document.getElementById(opts.sectionId);
+          return Boolean(dash && sec && !dash.classList.contains('hidden') && !sec.classList.contains('hidden'));
         }
 
-        renderTimer();
-      }
-
-      function buildPageUrl(filename, hash) {
-        const current = new URL(window.location.href);
-        const dir = current.pathname.replace(/[^/]*$/, '');
-        const target = new URL(current.origin + dir + filename);
-        if (ctrl.apiUrl) target.searchParams.set('api', ctrl.apiUrl);
-        if (hash) target.hash = hash;
-        return target.toString();
-      }
-
-      async function copyToClipboard(text, successMsg) {
-        try {
-          await navigator.clipboard.writeText(text);
-          logMsg(successMsg);
-        } catch (e) {
-          logMsg('Ссылка: ' + text);
+        function logMsg(msg) {
+          const el = $('StatusLog');
+          if (el) el.textContent = msg;
         }
-      }
 
-      function handleJsonFile(file) {
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = async (e) => {
+        function setConn(mode, text) {
+          const el = $('ConnBadge');
+          if (!el) return;
+          el.className = 'qz-conn-badge' + (mode ? ' ' + mode : '');
+          el.textContent = text;
+        }
+
+        function escapeHtml(str) {
+          return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+        }
+
+        function loadLocalConfig() {
+          const params = new URLSearchParams(window.location.search);
+          const hash = window.location.hash;
+          const viewParam = params.get('view');
+          const matchesUrlTarget = (hash === opts.hash || viewParam === opts.viewName)
+            || (opts.viewName === 'quiz' && !hash && !viewParam);
+          const urlApi = matchesUrlTarget ? (params.get('api') || '').trim() : '';
+          const urlPin = matchesUrlTarget ? (params.get('pin') || '').trim() : '';
+
+          let saved = {};
           try {
-            const parsed = JSON.parse(e.target.result);
-            const list = Array.isArray(parsed) ? parsed : (parsed.questions || []);
-            if (!Array.isArray(list) || list.length === 0) {
-              throw new Error('Файл не содержит массива вопросов.');
-            }
-            logMsg('Отправляю JSON-пакет в таблицу вслепую...');
-            const resp = await apiPost({ action: 'addQuestions', questions: list });
-            if (resp) {
-              logMsg(`JSON-пакет загружен: добавлено ${resp.added} новых вопросов. Всего в колоде: ${resp.live.stats.unused}.`);
-            }
+            saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+          } catch (e) {}
+
+          ctrl.apiUrl = urlApi || (saved.apiUrl || '').trim();
+          ctrl.pin = urlPin || (saved.pin || '').trim();
+
+          if (urlApi) saveLocalConfig();
+
+          $('InputApiUrl').value = ctrl.apiUrl;
+          $('InputPin').value = ctrl.pin;
+        }
+
+        function saveLocalConfig() {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            apiUrl: ctrl.apiUrl,
+            pin: ctrl.pin
+          }));
+        }
+
+        function applyServerData(data) {
+          if (data.server_now) {
+            ctrl.clockOffset = data.server_now - Date.now();
+          }
+          if (data.live) {
+            ctrl.live = data.live;
+            $('InputSeason').value = ctrl.live.season_name || DEFAULT_SEASON;
+            $('InputTimer').value = ctrl.live.timer_seconds || 25;
+          }
+          renderUI();
+        }
+
+        async function apiSync() {
+          if (!ctrl.apiUrl) {
+            setConn('', 'Не подключено');
+            renderUI();
+            return;
+          }
+          setConn('', 'Синхронизация...');
+          try {
+            const sep = ctrl.apiUrl.includes('?') ? '&' : '?';
+            const res = await fetch(`${ctrl.apiUrl}${sep}_=${Date.now()}`, { method: 'GET', redirect: 'follow' });
+            const data = await res.json();
+            if (!data.ok) throw new Error(data.error || 'Ошибка таблицы');
+            applyServerData(data);
+            setConn('online', 'Google Таблица');
+            const st = ctrl.live.stats || { total: 0, unused: 0 };
+            logMsg(`Подключено. Готово вопросов: ${st.unused} (всего в базе: ${st.total}).`);
           } catch (err) {
-            logMsg('Ошибка JSON: ' + err.message);
+            setConn('error', 'Ошибка связи');
+            logMsg('Не удалось подключиться: ' + err.message);
+          }
+        }
+
+        async function apiPost(payload) {
+          if (!ctrl.apiUrl) {
+            logMsg('Сначала вставь ссылку Google Apps Script и нажми «Сохранить настройки».');
+            return null;
+          }
+          if (ctrl.busy) return null;
+          ctrl.busy = true;
+          setButtonsDisabled(true);
+          try {
+            const res = await fetch(ctrl.apiUrl, {
+              method: 'POST',
+              redirect: 'follow',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ ...payload, pin: ctrl.pin })
+            });
+            const data = await res.json();
+            if (!data.ok) throw new Error(data.error || 'Ошибка выполнения');
+            applyServerData(data);
+            setConn('online', 'Google Таблица');
+            return data;
+          } catch (err) {
+            logMsg('Ошибка: ' + err.message);
+            return null;
           } finally {
-            $('qzJsonFileInput').value = '';
+            ctrl.busy = false;
+            setButtonsDisabled(false);
+          }
+        }
+
+        function setButtonsDisabled(flag) {
+          const suffixes = [
+            'BtnNext', 'BtnTimerToggle', 'BtnTimerRestart', 'BtnReveal', 'BtnStandby',
+            'BtnScoreBoth', 'BtnScoreNone', 'BtnScoreValera', 'BtnScoreAlex',
+            'BtnImportJson', 'BtnSync', 'BtnSaveSettings',
+            'BtnToggleSound', 'BtnResetScores', 'BtnResetUsed'
+          ];
+          suffixes.forEach(s => {
+            const el = $(s);
+            if (el) el.disabled = flag;
+          });
+        }
+
+        function getPreDelaySec() {
+          const l = ctrl.live;
+          if (l.screen !== 'question' || l.revealed || l.timer_status !== 'running' || !l.timer_start_ts) {
+            return 0;
+          }
+          const now = Date.now() + ctrl.clockOffset;
+          return Math.max(0, Math.ceil((l.timer_start_ts - now) / 1000));
+        }
+
+        function getRemainingSec() {
+          const l = ctrl.live;
+          if (l.screen !== 'question') return Number(l.timer_seconds) || 25;
+          if (l.revealed) return 0;
+          if (l.timer_status === 'running' && l.timer_end_ts) {
+            const now = Date.now() + ctrl.clockOffset;
+            if (l.timer_start_ts && now < l.timer_start_ts) {
+              return Number(l.timer_seconds) || 25;
+            }
+            return Math.max(0, Math.ceil((l.timer_end_ts - now) / 1000));
+          }
+          return Math.max(0, Number(l.timer_remaining) || 0);
+        }
+
+        function renderTimer() {
+          const l = ctrl.live;
+          const tEl = $('PreviewTimer');
+          if (!tEl) return;
+          const preSec = getPreDelaySec();
+          if (preSec > 0) {
+            tEl.textContent = `Старт через ${preSec} с`;
+            tEl.classList.remove('danger');
+            return;
+          }
+          const rem = getRemainingSec();
+          if (l.screen === 'question' && !l.revealed && rem <= 0) {
+            tEl.textContent = 'КАРТОЧКИ В КАДР!';
+            tEl.classList.add('danger');
+          } else {
+            tEl.textContent = `${rem} с`;
+            tEl.classList.toggle('danger', l.screen === 'question' && !l.revealed && rem <= 5);
+          }
+        }
+
+        function renderUI() {
+          const l = ctrl.live;
+          $('SeasonSubtitle').textContent = `${l.season_name || DEFAULT_SEASON} · ${SUBTITLE_SUFFIX}`;
+          $('ScoreValera').textContent = l.score_valera || 0;
+          $('ScoreAlex').textContent = l.score_alex || 0;
+          const vRisk = Boolean(l.vabank_valera);
+          const aRisk = Boolean(l.vabank_alex);
+          $('VbValera').classList.toggle('active', vRisk);
+          $('VbAlex').classList.toggle('active', aRisk);
+
+          const fmtDelta = (n) => (n > 0 ? `+${n}` : (n < 0 ? `−${Math.abs(n)}` : '0'));
+          const calcPair = (vRight, aRight) => {
+            const dV = vRisk ? (vRight ? 5 : -5) : (vRight ? (aRight ? 1 : 2) : 0);
+            const dA = aRisk ? (aRight ? 5 : -5) : (aRight ? (vRight ? 1 : 2) : 0);
+            return `${fmtDelta(dV)} / ${fmtDelta(dA)}`;
+          };
+          $('BtnScoreBoth').textContent = `Оба угадали (${calcPair(true, true)})`;
+          $('BtnScoreNone').textContent = `Оба мимо (${calcPair(false, false)})`;
+          $('BtnScoreValera').textContent = `Только Валерий (${calcPair(true, false)})`;
+          $('BtnScoreAlex').textContent = `Только Алекс (${calcPair(false, true)})`;
+          $('BtnToggleSound').textContent = 'Звук в OBS: ' + (l.sound_on ? 'ВКЛ' : 'ВЫКЛ');
+
+          const st = l.stats || { total: 0, used: 0, unused: 0 };
+          $('BankCounter').textContent = `В колоде: ${st.unused} · Сыграно: ${st.used}`;
+
+          const badge = $('PreviewStateBadge');
+          const qEl = $('PreviewQuestion');
+          const optsEl = $('PreviewOpts');
+          const expEl = $('PreviewExp');
+
+          if (l.screen !== 'question' || !l.question) {
+            badge.textContent = 'Экран паузы';
+            qEl.textContent = 'В OBS сейчас заставка «Викторина!». Нажми «Следующий вопрос» для старта раунда.';
+            optsEl.innerHTML = '';
+            expEl.style.display = 'none';
+          } else {
+            badge.textContent = `${l.question.category || 'ВИКТОРИНА'} · ${l.revealed ? 'Ответ открыт' : 'Ответ скрыт'}`;
+            qEl.textContent = l.question.question || '';
+            optsEl.innerHTML = '';
+            (l.question.options || []).forEach((raw, idx) => {
+              const num = idx + 1;
+              const clean = String(raw).replace(/\s*\|\|\s*/g, ' — ');
+              const div = document.createElement('div');
+              div.className = 'qz-preview-opt' + (l.revealed && num === Number(l.question.correct) ? ' correct' : '');
+              div.innerHTML = `<strong>${num}.</strong>${escapeHtml(clean)}`;
+              optsEl.appendChild(div);
+            });
+            if (l.revealed && l.question.explanation) {
+              expEl.textContent = l.question.explanation;
+              expEl.style.display = 'block';
+            } else {
+              expEl.style.display = 'none';
+            }
+          }
+
+          renderTimer();
+        }
+
+        function buildPageUrl(filename, hash) {
+          const current = new URL(window.location.href);
+          const dir = current.pathname.replace(/[^/]*$/, '');
+          const target = new URL(current.origin + dir + filename);
+          if (ctrl.apiUrl) target.searchParams.set('api', ctrl.apiUrl);
+          if (hash) target.hash = hash;
+          return target.toString();
+        }
+
+        async function copyToClipboard(text, successMsg) {
+          try {
+            await navigator.clipboard.writeText(text);
+            logMsg(successMsg);
+          } catch (e) {
+            logMsg('Ссылка: ' + text);
+          }
+        }
+
+        function handleJsonFile(file) {
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = async (e) => {
+            try {
+              const parsed = JSON.parse(e.target.result);
+              const list = Array.isArray(parsed) ? parsed : (parsed.questions || []);
+              if (!Array.isArray(list) || list.length === 0) {
+                throw new Error('Файл не содержит массива вопросов.');
+              }
+              logMsg('Отправляю JSON-пакет в таблицу вслепую...');
+              const resp = await apiPost({ action: 'addQuestions', questions: list });
+              if (resp) {
+                logMsg(`JSON-пакет загружен: добавлено ${resp.added} новых вопросов. Всего в колоде: ${resp.live.stats.unused}.`);
+              }
+            } catch (err) {
+              logMsg('Ошибка JSON: ' + err.message);
+            } finally {
+              $('JsonFileInput').value = '';
+            }
+          };
+          reader.readAsText(file, 'utf-8');
+        }
+
+        $('BtnNext').addEventListener('click', async () => {
+          logMsg('Выбираю случайный вопрос для OBS...');
+          const r = await apiPost({ action: 'nextQuestion' });
+          if (r) logMsg('Вопрос отправлен в OBS. Отсчет начнется через 15 секунд.');
+        });
+
+        $('BtnTimerToggle').addEventListener('click', async () => {
+          const r = await apiPost({ action: 'timerToggle' });
+          if (r) logMsg(r.live.timer_status === 'running' ? 'Таймер запущен.' : 'Таймер на паузе.');
+        });
+
+        $('BtnTimerRestart').addEventListener('click', async () => {
+          const r = await apiPost({ action: 'timerRestart' });
+          if (r) logMsg('Таймер перезапущен заново.');
+        });
+
+        $('BtnReveal').addEventListener('click', async () => {
+          const r = await apiPost({ action: 'reveal' });
+          if (r) logMsg('Правильный ответ открыт в OBS и помечен сыгранным.');
+        });
+
+        $('BtnStandby').addEventListener('click', async () => {
+          const r = await apiPost({ action: 'standby' });
+          if (r) logMsg('На экране OBS возвращена заставка «Викторина!».');
+        });
+
+        $('VbValera').addEventListener('click', async () => {
+          const r = await apiPost({ action: 'setVabank', vabank_valera: !ctrl.live.vabank_valera });
+          if (r) logMsg('Риск (+5 / −5) для Валерия: ' + (r.live.vabank_valera ? 'ВКЛ.' : 'ВЫКЛ.'));
+        });
+
+        $('VbAlex').addEventListener('click', async () => {
+          const r = await apiPost({ action: 'setVabank', vabank_alex: !ctrl.live.vabank_alex });
+          if (r) logMsg('Риск (+5 / −5) для Алекса: ' + (r.live.vabank_alex ? 'ВКЛ.' : 'ВЫКЛ.'));
+        });
+
+        async function sendRoundScore(vRight, aRight) {
+          const r = await apiPost({ action: 'applyScore', mode: 'round', valera_right: vRight, alex_right: aRight });
+          if (r) {
+            const dv = r.delta_valera >= 0 ? '+' + r.delta_valera : r.delta_valera;
+            const da = r.delta_alex >= 0 ? '+' + r.delta_alex : r.delta_alex;
+            logMsg(`Очки начислены: Валерий ${dv}, Алекс ${da}.`);
+          }
+        }
+
+        $('BtnScoreBoth').addEventListener('click', () => sendRoundScore(true, true));
+        $('BtnScoreNone').addEventListener('click', () => sendRoundScore(false, false));
+        $('BtnScoreValera').addEventListener('click', () => sendRoundScore(true, false));
+        $('BtnScoreAlex').addEventListener('click', () => sendRoundScore(false, true));
+
+        $('BtnValMinus').addEventListener('click', () => apiPost({ action: 'applyScore', delta_valera: -1, delta_alex: 0 }));
+        $('BtnValPlus').addEventListener('click', () => apiPost({ action: 'applyScore', delta_valera: 1, delta_alex: 0 }));
+        $('BtnAlexMinus').addEventListener('click', () => apiPost({ action: 'applyScore', delta_valera: 0, delta_alex: -1 }));
+        $('BtnAlexPlus').addEventListener('click', () => apiPost({ action: 'applyScore', delta_valera: 0, delta_alex: 1 }));
+
+        $('BtnImportJson').addEventListener('click', () => $('JsonFileInput').click());
+        $('JsonFileInput').addEventListener('change', (e) => handleJsonFile(e.target.files[0]));
+        $('BtnSync').addEventListener('click', apiSync);
+
+        $('BtnSaveSettings').addEventListener('click', async () => {
+          ctrl.apiUrl = $('InputApiUrl').value.trim();
+          ctrl.pin = $('InputPin').value.trim();
+          saveLocalConfig();
+          const season = $('InputSeason').value.trim() || DEFAULT_SEASON;
+          const timerSec = Math.max(5, Number($('InputTimer').value) || 25);
+          const r = await apiPost({ action: 'saveSettings', season_name: season, timer_seconds: timerSec });
+          if (r) logMsg('Настройки сохранены и применены в OBS.');
+        });
+
+        $('BtnToggleSound').addEventListener('click', async () => {
+          const r = await apiPost({ action: 'saveSettings', sound_on: !ctrl.live.sound_on });
+          if (r) logMsg('Звук в OBS: ' + (r.live.sound_on ? 'ВКЛ' : 'ВЫКЛ'));
+        });
+
+        $('BtnCopyObsLink').addEventListener('click', () => {
+          copyToClipboard(buildPageUrl(OBS_FILENAME), `Ссылка для источника «Браузер» в OBS (${OBS_FILENAME}) скопирована.`);
+        });
+
+        $('BtnCopyControlLink').addEventListener('click', () => {
+          copyToClipboard(buildPageUrl(CONTROL_FILENAME, opts.hash), 'Ссылка на пульт управления скопирована (можно открыть с другого ПК или телефона).');
+        });
+
+        $('BtnOpenObsTab').addEventListener('click', () => {
+          window.open(buildPageUrl(OBS_FILENAME), '_blank');
+        });
+
+        $('BtnResetScores').addEventListener('click', async () => {
+          if (!confirm('Обнулить сезонный счет Валерия и Алекса?')) return;
+          const r = await apiPost({ action: 'resetScores' });
+          if (r) logMsg('Сезонный счет обнулен.');
+        });
+
+        $('BtnResetUsed').addEventListener('click', async () => {
+          if (!confirm('Вернуть все сыгранные вопросы обратно в колоду?')) return;
+          const r = await apiPost({ action: 'resetUsed' });
+          if (r) logMsg(`Все вопросы возвращены в колоду. Доступно: ${r.live.stats.unused}.`);
+        });
+
+        window.addEventListener('keydown', (e) => {
+          if (!isSectionActive()) return;
+          const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || ctrl.busy) return;
+
+          if (e.code === 'Space') {
+            e.preventDefault();
+            $('BtnNext').click();
+          } else if (e.code === 'Enter') {
+            e.preventDefault();
+            $('BtnReveal').click();
+          } else if (e.code === 'KeyT') {
+            e.preventDefault();
+            $('BtnTimerToggle').click();
+          } else if (e.code === 'KeyH') {
+            e.preventDefault();
+            $('BtnStandby').click();
+          }
+        });
+
+        loadLocalConfig();
+        renderUI();
+        setInterval(() => {
+          if (isSectionActive()) renderTimer();
+        }, 250);
+
+        return {
+          onShow() {
+            renderUI();
+            if (!ctrl.syncedOnce && ctrl.apiUrl) {
+              ctrl.syncedOnce = true;
+              apiSync();
+            }
           }
         };
-        reader.readAsText(file, 'utf-8');
       }
 
-      /* Обработчики кнопок */
-      $('qzBtnNext').addEventListener('click', async () => {
-        logMsg('Выбираю случайный вопрос для OBS...');
-        const r = await apiPost({ action: 'nextQuestion' });
-        if (r) logMsg('Вопрос отправлен в OBS. Отсчет начнется через 15 секунд.');
+      window.__moultureQuiz = createQuizController({
+        sectionId: 'quizSection',
+        prefix: 'qz',
+        storageKey: 'moulture_quiz_config_v2',
+        obsFilename: 'quiz-obs.html',
+        hash: '#quiz',
+        viewName: 'quiz',
+        defaultSeason: 'Зимний кубок',
+        subtitleSuffix: 'управление экраном OBS из браузера'
       });
 
-      $('qzBtnTimerToggle').addEventListener('click', async () => {
-        const r = await apiPost({ action: 'timerToggle' });
-        if (r) logMsg(r.live.timer_status === 'running' ? 'Таймер запущен.' : 'Таймер на паузе.');
+      window.__moultureGameQuiz = createQuizController({
+        sectionId: 'gamequizSection',
+        prefix: 'gq',
+        storageKey: 'moulture_gamequiz_config_v1',
+        obsFilename: 'gamequiz-obs.html',
+        hash: '#gamequiz',
+        viewName: 'gamequiz',
+        defaultSeason: 'Игровой сезон',
+        subtitleSuffix: 'игровой экран OBS (gamequiz-obs.html)'
       });
-
-      $('qzBtnTimerRestart').addEventListener('click', async () => {
-        const r = await apiPost({ action: 'timerRestart' });
-        if (r) logMsg('Таймер перезапущен заново.');
-      });
-
-      $('qzBtnReveal').addEventListener('click', async () => {
-        const r = await apiPost({ action: 'reveal' });
-        if (r) logMsg('Правильный ответ открыт в OBS и помечен сыгранным.');
-      });
-
-      $('qzBtnStandby').addEventListener('click', async () => {
-        const r = await apiPost({ action: 'standby' });
-        if (r) logMsg('На экране OBS возвращена заставка «Викторина!».');
-      });
-
-      $('qzVbValera').addEventListener('click', async () => {
-        const r = await apiPost({ action: 'setVabank', vabank_valera: !ctrl.live.vabank_valera });
-        if (r) logMsg('Риск (+5 / −5) для Валерия: ' + (r.live.vabank_valera ? 'ВКЛ.' : 'ВЫКЛ.'));
-      });
-
-      $('qzVbAlex').addEventListener('click', async () => {
-        const r = await apiPost({ action: 'setVabank', vabank_alex: !ctrl.live.vabank_alex });
-        if (r) logMsg('Риск (+5 / −5) для Алекса: ' + (r.live.vabank_alex ? 'ВКЛ.' : 'ВЫКЛ.'));
-      });
-
-      async function sendRoundScore(vRight, aRight) {
-        const r = await apiPost({ action: 'applyScore', mode: 'round', valera_right: vRight, alex_right: aRight });
-        if (r) {
-          const dv = r.delta_valera >= 0 ? '+' + r.delta_valera : r.delta_valera;
-          const da = r.delta_alex >= 0 ? '+' + r.delta_alex : r.delta_alex;
-          logMsg(`Очки начислены: Валерий ${dv}, Алекс ${da}.`);
-        }
-      }
-
-      $('qzBtnScoreBoth').addEventListener('click', () => sendRoundScore(true, true));
-      $('qzBtnScoreNone').addEventListener('click', () => sendRoundScore(false, false));
-      $('qzBtnScoreValera').addEventListener('click', () => sendRoundScore(true, false));
-      $('qzBtnScoreAlex').addEventListener('click', () => sendRoundScore(false, true));
-
-      $('qzBtnValMinus').addEventListener('click', () => apiPost({ action: 'applyScore', delta_valera: -1, delta_alex: 0 }));
-      $('qzBtnValPlus').addEventListener('click', () => apiPost({ action: 'applyScore', delta_valera: 1, delta_alex: 0 }));
-      $('qzBtnAlexMinus').addEventListener('click', () => apiPost({ action: 'applyScore', delta_valera: 0, delta_alex: -1 }));
-      $('qzBtnAlexPlus').addEventListener('click', () => apiPost({ action: 'applyScore', delta_valera: 0, delta_alex: 1 }));
-
-      $('qzBtnImportJson').addEventListener('click', () => $('qzJsonFileInput').click());
-      $('qzJsonFileInput').addEventListener('change', (e) => handleJsonFile(e.target.files[0]));
-      $('qzBtnSync').addEventListener('click', apiSync);
-
-      $('qzBtnSaveSettings').addEventListener('click', async () => {
-        ctrl.apiUrl = $('qzInputApiUrl').value.trim();
-        ctrl.pin = $('qzInputPin').value.trim();
-        saveLocalConfig();
-        const season = $('qzInputSeason').value.trim() || 'Зимний кубок';
-        const timerSec = Math.max(5, Number($('qzInputTimer').value) || 25);
-        const r = await apiPost({ action: 'saveSettings', season_name: season, timer_seconds: timerSec });
-        if (r) logMsg('Настройки сохранены и применены в OBS.');
-      });
-
-      $('qzBtnToggleSound').addEventListener('click', async () => {
-        const r = await apiPost({ action: 'saveSettings', sound_on: !ctrl.live.sound_on });
-        if (r) logMsg('Звук в OBS: ' + (r.live.sound_on ? 'ВКЛ' : 'ВЫКЛ'));
-      });
-
-      $('qzBtnCopyObsLink').addEventListener('click', () => {
-        copyToClipboard(buildPageUrl(OBS_FILENAME), `Ссылка для источника «Браузер» в OBS (${OBS_FILENAME}) скопирована.`);
-      });
-
-      $('qzBtnCopyControlLink').addEventListener('click', () => {
-        copyToClipboard(buildPageUrl(CONTROL_FILENAME, '#quiz'), 'Ссылка на пульт управления скопирована (можно открыть с другого ПК или телефона).');
-      });
-
-      $('qzBtnOpenObsTab').addEventListener('click', () => {
-        window.open(buildPageUrl(OBS_FILENAME), '_blank');
-      });
-
-      $('qzBtnResetScores').addEventListener('click', async () => {
-        if (!confirm('Обнулить сезонный счет Валерия и Алекса?')) return;
-        const r = await apiPost({ action: 'resetScores' });
-        if (r) logMsg('Сезонный счет обнулен.');
-      });
-
-      $('qzBtnResetUsed').addEventListener('click', async () => {
-        if (!confirm('Вернуть все сыгранные вопросы обратно в колоду?')) return;
-        const r = await apiPost({ action: 'resetUsed' });
-        if (r) logMsg(`Все вопросы возвращены в колоду. Доступно: ${r.live.stats.unused}.`);
-      });
-
-      /* Горячие клавиши работают строго когда открыта вкладка Викторины и фокус не в поле ввода */
-      window.addEventListener('keydown', (e) => {
-        if (!isQuizActive()) return;
-        const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || ctrl.busy) return;
-
-        if (e.code === 'Space') {
-          e.preventDefault();
-          $('qzBtnNext').click();
-        } else if (e.code === 'Enter') {
-          e.preventDefault();
-          $('qzBtnReveal').click();
-        } else if (e.code === 'KeyT') {
-          e.preventDefault();
-          $('qzBtnTimerToggle').click();
-        } else if (e.code === 'KeyH') {
-          e.preventDefault();
-          $('qzBtnStandby').click();
-        }
-      });
-
-      loadLocalConfig();
-      renderUI();
-      setInterval(() => {
-        if (isQuizActive()) renderTimer();
-      }, 250);
-
-      window.__moultureQuiz = {
-        onShow() {
-          renderUI();
-          if (!ctrl.syncedOnce && ctrl.apiUrl) {
-            ctrl.syncedOnce = true;
-            apiSync();
-          }
-        }
-      };
     })();
   </script>
 
