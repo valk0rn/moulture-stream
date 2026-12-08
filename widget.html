@@ -475,9 +475,14 @@
         if (!item) return '';
         if (item.type === 'top') {
           const d = item.data;
+          const totalNum = Number(d.total);
+          const totalHtml = Number.isFinite(totalNum) && totalNum > 0
+            ? `<span class="t-lavender">•</span><span class="t-amount">${esc(fmtRub(totalNum))}</span>`
+            : '';
           return `<span class="t-lavender">Топ-спонсор:</span>` +
                  `<span class="t-name">${esc(d.donor)}</span>` +
-                 `<span class="t-lavender">• ${esc(pluralDonations(d.count))}</span>`;
+                 `<span class="t-lavender">• ${esc(pluralDonations(d.count))}</span>` +
+                 totalHtml;
         }
         const d = item.data;
         const platName = String(d.platform || 'Boosty').trim();
