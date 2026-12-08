@@ -621,7 +621,9 @@
       width: 100%;
       background: var(--accent);
       border-radius: 0;
-      transition: width 60ms linear;
+      transform-origin: left center;
+      transform: scaleX(1);
+      will-change: transform;
     }
 
     .timer-digits {
@@ -637,7 +639,6 @@
       line-height: 1;
       text-shadow: var(--text-shadow);
       white-space: nowrap;
-      transition: left 60ms linear, transform 60ms linear;
       will-change: left, transform;
     }
 
@@ -753,6 +754,7 @@
     const obs = {
       apiUrl: '',
       clockOffset: 0,
+      clockSynced: false,
       connectedOnce: false,
       initialized: false,
       connError: '',
@@ -1286,9 +1288,10 @@
       const trackEl = $('timerTrack');
       const digitsEl = $('timerDigits');
 
-      fillEl.style.width = pct + '%';
-      digitsEl.style.left = pct + '%';
-      digitsEl.style.transform = `translateX(-${pct}%)`;
+      const ratio = pct / 100;
+      fillEl.style.transform = `scaleX(${ratio.toFixed(5)})`;
+      digitsEl.style.left = pct.toFixed(4) + '%';
+      digitsEl.style.transform = `translateX(-${pct.toFixed(4)}%)`;
       trackEl.classList.toggle('expired', timeUp);
 
       if (isQuestionActive && !inPreDelay) {
@@ -1410,13 +1413,22 @@
         return;
       }
       try {
+        const reqStart = Date.now();
         const data = await pollOnce();
+        const reqEnd = Date.now();
         if (data && data.ok && data.live) {
           obs.connectedOnce = true;
           obs.connError = '';
           obs.errorCount = 0;
           if (data.server_now) {
-            obs.clockOffset = data.server_now - Date.now();
+            const sampleOffset = data.server_now - (reqStart + reqEnd) / 2;
+            const timerRunning = obs.live.timer_status === 'running' && data.live.timer_status === 'running';
+            if (!obs.clockSynced) {
+              obs.clockOffset = sampleOffset;
+              obs.clockSynced = true;
+            } else if (!timerRunning) {
+              obs.clockOffset = obs.clockOffset * 0.8 + sampleOffset * 0.2;
+            }
           }
 
           const nextLive = data.live;
@@ -1463,10 +1475,18 @@
       setTimeout(pollLoop, nextDelay);
     }
 
+    function timerAnimationLoop() {
+      tickTimerVisual();
+      requestAnimationFrame(timerAnimationLoop);
+    }
+
+    ['pointerdown', 'keydown'].forEach((evt) => {
+      window.addEventListener(evt, () => { getAudioCtx(); }, { once: true, passive: true });
+    });
+
     resolveApiUrl();
     renderStaticState();
-    tickTimerVisual();
-    setInterval(tickTimerVisual, 50);
+    requestAnimationFrame(timerAnimationLoop);
     startStandbyIntroSequence();
     pollLoop();
   </script>
