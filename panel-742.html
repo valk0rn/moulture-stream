@@ -1732,18 +1732,47 @@ html { overflow-y: scroll; scrollbar-gutter: stable; }
 
 body { transition: background-color 220ms var(--ease); }
 body.is-gamequiz {
-  --bg: #3f0164;
-  --surface: #4d0878;
-  --surface-subtle: #31014f;
-  --surface-hover: #5c0e8f;
-  background-image: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(255, 70, 222, 0.16), transparent 65%);
+  --bg: #1e0030;
+  --surface: #2a0442;
+  --surface-subtle: #160024;
+  --surface-hover: #360754;
+  background-image: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(255, 70, 222, 0.10), transparent 65%);
 }
 body.is-gamequiz .site-header {
-  background: rgba(63, 1, 100, 0.92);
+  background: rgba(30, 0, 48, 0.92);
 }
 #gamequizSection {
   --qz-alex: #ff46de;
   --qz-valera: #9f41ff;
+}
+
+@media (min-width: 901px) {
+  .header-inner {
+    height: 64px;
+    min-height: 64px;
+    padding: 0 20px;
+    flex-wrap: nowrap;
+  }
+  .header-left {
+    flex-wrap: nowrap;
+    gap: 20px;
+    min-width: 0;
+  }
+  .site-nav {
+    flex-wrap: nowrap;
+    gap: 18px;
+  }
+  .site-nav .nav-link {
+    white-space: nowrap;
+  }
+  .header-right {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    height: 36px;
+  }
+  .status-meta {
+    white-space: nowrap;
+  }
 }
 </style>
 </head>
@@ -5281,6 +5310,7 @@ body.is-gamequiz .site-header {
         const OBS_FILENAME = opts.obsFilename;
         const DEFAULT_SEASON = opts.defaultSeason;
         const SUBTITLE_SUFFIX = opts.subtitleSuffix;
+        const STANDBY_TITLE = opts.standbyTitle || 'Викторина!';
 
         const ctrl = {
           apiUrl: '',
@@ -5516,7 +5546,7 @@ body.is-gamequiz .site-header {
 
           if (l.screen !== 'question' || !l.question) {
             badge.textContent = 'Экран паузы';
-            qEl.textContent = 'В OBS сейчас заставка «Викторина!». Нажми «Следующий вопрос» для старта раунда.';
+            qEl.textContent = `В OBS сейчас заставка «${STANDBY_TITLE}». Нажми «Следующий вопрос» для старта раунда.`;
             optsEl.innerHTML = '';
             expEl.style.display = 'none';
           } else {
@@ -5607,7 +5637,7 @@ body.is-gamequiz .site-header {
 
         $('BtnStandby').addEventListener('click', async () => {
           const r = await apiPost({ action: 'standby' });
-          if (r) logMsg('На экране OBS возвращена заставка «Викторина!».');
+          if (r) logMsg(`На экране OBS возвращена заставка «${STANDBY_TITLE}».`);
         });
 
         $('VbValera').addEventListener('click', async () => {
@@ -5727,7 +5757,8 @@ body.is-gamequiz .site-header {
         hash: '#quiz',
         viewName: 'quiz',
         defaultSeason: 'Зимний кубок',
-        subtitleSuffix: 'управление экраном OBS из браузера'
+        subtitleSuffix: 'управление экраном OBS из браузера',
+        standbyTitle: 'Викторина!'
       });
 
       window.__moultureGameQuiz = createQuizController({
@@ -5738,7 +5769,8 @@ body.is-gamequiz .site-header {
         hash: '#gamequiz',
         viewName: 'gamequiz',
         defaultSeason: 'Игровой сезон',
-        subtitleSuffix: 'игровой экран OBS (gamequiz-obs.html)'
+        subtitleSuffix: 'игровой экран OBS (gamequiz-obs.html)',
+        standbyTitle: 'Игроквиз'
       });
     })();
   </script>
