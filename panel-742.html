@@ -4836,7 +4836,7 @@ body.is-gamequiz .site-header {
         try {
           const headers = { 'Accept': 'application/vnd.github+json' };
           if (token) headers['Authorization'] = `Bearer ${token}`;
-          const res = await fetch(`https://api.github.com/repos/${repo}/contents/sponsors.json?ref=${encodeURIComponent(branch)}`, { headers });
+          const res = await fetch(`https://api.github.com/repos/${repo}/contents/sponsors.json?ref=${encodeURIComponent(branch)}`, { headers, cache: 'no-store' });
           if (!res.ok) {
             const errData = await res.json().catch(() => ({}));
             throw new Error(errData.message || `HTTP ${res.status}`);
@@ -4872,6 +4872,33 @@ body.is-gamequiz .site-header {
           return showStatus('Для сохранения укажите репозиторий и GitHub Token.', 'err');
         }
         saveAuthLocal();
+
+        // Синхронизируем все текстовые поля перед сохранением
+        (currentData.blocks || []).forEach((block, idx) => {
+          const ta = document.getElementById(`ta-${idx}`);
+          if (ta) block.names = parseLines(ta.value);
+        });
+        const japanInp = document.getElementById('japan-new-input');
+        if (japanInp && japanInp.value.trim()) {
+          const incomingJapan = japanInp.value.trim().split(',').map(s => s.trim()).filter(Boolean);
+          const japanBlk = (currentData.blocks || []).find(b => b.id === 'japan');
+          if (japanBlk && incomingJapan.length) {
+            japanBlk.names = dedupe([...(japanBlk.names || []), ...incomingJapan]);
+            japanInp.value = '';
+          }
+        }
+        if (taForever) {
+          const fStore = ensureForeverStore();
+          fStore.names = dedupe(parseLines(taForever.value));
+        }
+        if (taRaffle) {
+          const rStore = ensureRaffleStore();
+          rStore.names = dedupe(parseLines(taRaffle.value));
+        }
+        renderEditors();
+        renderPreviewTabs();
+        renderPreview();
+
         currentData.updatedAt = new Date().toISOString().slice(0, 10);
 
         showStatus('Сохраняю обновлённый sponsors.json в GitHub...', 'info');
@@ -4882,10 +4909,23 @@ body.is-gamequiz .site-header {
             'Content-Type': 'application/json'
           };
 
-          const getRes = await fetch(`https://api.github.com/repos/${repo}/contents/sponsors.json?ref=${encodeURIComponent(branch)}`, { headers });
+          const hadLoadedRemote = Boolean(currentFileSha);
+          const getRes = await fetch(`https://api.github.com/repos/${repo}/contents/sponsors.json?ref=${encodeURIComponent(branch)}`, { headers, cache: 'no-store' });
           if (getRes.ok) {
             const existing = await getRes.json();
             currentFileSha = existing.sha;
+            // Защита: если сохранили до загрузки sponsors.json с GitHub, не затираем пустым локальным блоком существующих участников сбора в Японии
+            if (!hadLoadedRemote && existing.content) {
+              try {
+                const remoteData = JSON.parse(decodeURIComponent(escape(atob(existing.content.replace(/\n/g, '')))));
+                const remoteJapan = (remoteData.blocks || []).find(b => b.id === 'japan');
+                const localJapan = (currentData.blocks || []).find(b => b.id === 'japan');
+                if (remoteJapan && Array.isArray(remoteJapan.names) && remoteJapan.names.length && localJapan && (!localJapan.names || !localJapan.names.length)) {
+                  localJapan.names = remoteJapan.names.slice();
+                  renderEditors();
+                }
+              } catch (_) {}
+            }
           }
 
           const jsonText = JSON.stringify(currentData, null, 2) + '\n';
@@ -5468,7 +5508,7 @@ body.is-gamequiz .site-header {
         };
 
         let sha = null;
-        const getRes = await fetch(`https://api.github.com/repos/${repo}/contents/raffle-state.json?ref=${encodeURIComponent(branch)}`, { headers });
+        const getRes = await fetch(`https://api.github.com/repos/${repo}/contents/raffle-state.json?ref=${encodeURIComponent(branch)}`, { headers, cache: 'no-store' });
         if (getRes.ok) {
           const ex = await getRes.json();
           sha = ex.sha;
