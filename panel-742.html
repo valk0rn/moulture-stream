@@ -1273,6 +1273,134 @@ gap: 12px;
 padding: 10px 22px;
 font-size: var(--text-body);
 }
+#creditsSection .cr-winners-box {
+margin-top: 8px;
+padding-top: 16px;
+border-top: 1px solid var(--border);
+display: flex;
+flex-direction: column;
+gap: 12px;
+}
+#creditsSection .cr-winners-head {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+justify-content: space-between;
+gap: 10px;
+}
+#creditsSection .cr-winners-title {
+font-size: var(--text-body);
+font-weight: 700;
+color: var(--text);
+display: inline-flex;
+align-items: center;
+gap: 10px;
+}
+#creditsSection .cr-winners-badge {
+font-size: var(--text-sm);
+font-weight: 400;
+color: var(--muted);
+}
+#creditsSection .cr-winners-form {
+display: grid;
+grid-template-columns: minmax(140px, 1.1fr) minmax(170px, 1.3fr) minmax(130px, 1fr) auto;
+gap: 8px;
+align-items: center;
+}
+@media (max-width: 820px) {
+#creditsSection .cr-winners-form {
+grid-template-columns: 1fr;
+}
+}
+#creditsSection .cr-winners-form input {
+height: 36px;
+padding: 0 11px;
+border-radius: 8px;
+border: 1px solid var(--border);
+background: var(--surface-subtle);
+color: var(--text);
+font-size: var(--text-sm);
+}
+#creditsSection .cr-winners-bulk {
+display: flex;
+flex-direction: column;
+gap: 8px;
+padding: 12px;
+border-radius: 10px;
+background: var(--surface-subtle);
+border: 1px solid var(--border);
+}
+#creditsSection .cr-winners-bulk.hidden { display: none; }
+#creditsSection .cr-winners-bulk textarea {
+min-height: 110px !important;
+font-size: var(--text-sm);
+}
+#creditsSection .cr-winners-bulk-hint {
+font-size: var(--text-sm);
+color: var(--muted);
+}
+#creditsSection .cr-winners-list {
+max-height: 220px;
+overflow-y: auto;
+display: flex;
+flex-direction: column;
+gap: 6px;
+padding-right: 4px;
+}
+#creditsSection .cr-winner-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 10px;
+padding: 7px 11px;
+border-radius: 8px;
+background: var(--surface-subtle);
+border: 1px solid rgba(255, 255, 255, 0.08);
+font-size: var(--text-sm);
+}
+#creditsSection .cr-winner-info {
+display: flex;
+flex-wrap: wrap;
+align-items: baseline;
+gap: 6px 10px;
+min-width: 0;
+}
+#creditsSection .cr-winner-nick {
+font-weight: 700;
+color: var(--text);
+}
+#creditsSection .cr-winner-email {
+color: var(--muted);
+}
+#creditsSection .cr-winner-note {
+color: var(--emerald);
+font-size: 0.78rem;
+}
+#creditsSection .cr-winner-del {
+background: transparent;
+border: none;
+color: var(--muted);
+cursor: pointer;
+font-size: 16px;
+line-height: 1;
+padding: 2px 6px;
+border-radius: 6px;
+flex-shrink: 0;
+}
+#creditsSection .cr-winner-del:hover {
+color: var(--rose);
+background: rgba(251, 113, 133, 0.14);
+}
+#creditsSection .cr-winners-empty {
+font-size: var(--text-sm);
+color: var(--muted);
+padding: 6px 2px;
+}
+#creditsSection .btn-save-winner {
+height: 36px;
+padding: 0 14px;
+font-size: var(--text-sm);
+}
 #creditsSection .btn-raffle.is-drawing {
 background: #d97706;
 border-color: #d97706;
@@ -2620,11 +2748,43 @@ body.is-gamequiz .site-header {
               <div class="cr-block-tools-left">
                 <button type="button" class="cr-text-action" id="btn-raffle-dedupe">Убрать дубли</button>
                 <button type="button" class="cr-text-action" id="btn-raffle-sort">По алфавиту</button>
+                <button type="button" class="cr-text-action" id="btn-raffle-filter-winners">Отсеять победителей</button>
                 <button type="button" class="cr-text-action" id="btn-raffle-reset">Сбросить розыгрыш</button>
               </div>
               <div class="cr-raffle-cta-group">
                 <span class="cr-raffle-status" id="raffle-status"></span>
+                <button type="button" class="btn btn-save-winner hidden" id="btn-raffle-record-winner">Записать в победители</button>
                 <button type="button" class="btn btn-primary btn-raffle" id="btn-raffle-draw">Определить победителя</button>
+              </div>
+            </div>
+
+            <div class="cr-winners-box">
+              <div class="cr-winners-head">
+                <div class="cr-winners-title">
+                  Уже выигрывали книги
+                  <span class="cr-winners-badge" id="bw-count">0 чел. · приватно в Google Таблице</span>
+                </div>
+                <button type="button" class="cr-text-action" id="btn-bw-toggle-bulk">Массовая вставка списка</button>
+              </div>
+
+              <div class="cr-winners-form">
+                <input type="text" id="bw-nick" placeholder="Ник победителя" />
+                <input type="email" id="bw-email" placeholder="Email (опционально)" />
+                <input type="text" id="bw-note" placeholder="Книга / заметка" />
+                <button type="button" class="btn" id="btn-bw-add">Добавить</button>
+              </div>
+
+              <div class="cr-winners-bulk hidden" id="bw-bulk-wrap">
+                <div class="cr-winners-bulk-hint">По одному человеку на строку: <code>Ник, email@site.ru</code>, <code>Ник — email@site.ru</code>, таблица из Excel/Sheets (через Tab), либо просто ник или email.</div>
+                <textarea id="ta-bw-bulk" placeholder="Иван Иванов, ivan@example.com&#10;AnimeFan&#10;user@mail.ru"></textarea>
+                <div class="cr-block-tools-left">
+                  <button type="button" class="btn btn-primary" id="btn-bw-bulk-save">Добавить список в базу</button>
+                  <button type="button" class="cr-text-action" id="btn-bw-bulk-cancel">Скрыть</button>
+                </div>
+              </div>
+
+              <div class="cr-winners-list" id="bw-list">
+                <div class="cr-winners-empty">Список пуст — пока никто не исключён.</div>
               </div>
             </div>
           </div>
@@ -2948,6 +3108,7 @@ body.is-gamequiz .site-header {
         withdrawals: [],
         goals: [fallbackGoal()],
         thermometer: null,
+        bookWinners: [],
         selectedGoalId: 'japan',
         activeSection: 'questions',
         qLimit: 50
@@ -3109,6 +3270,7 @@ body.is-gamequiz .site-header {
             withdrawals: state.withdrawals || [],
             goals: state.goals || [],
             thermometer: state.thermometer || null,
+            bookWinners: state.bookWinners || [],
             savedAt: Date.now()
           }));
         } catch (_) {}
@@ -3122,6 +3284,8 @@ body.is-gamequiz .site-header {
           state.withdrawals = Array.isArray(cached.withdrawals) ? cached.withdrawals : [];
           state.goals = (Array.isArray(cached.goals) && cached.goals.length) ? cached.goals : [fallbackGoal()];
           state.thermometer = cached.thermometer || null;
+          state.bookWinners = Array.isArray(cached.bookWinners) ? cached.bookWinners : [];
+          window.dispatchEvent(new CustomEvent('moulture:bookWinnersUpdated'));
           return true;
         } catch (_) {
           return false;
@@ -3142,6 +3306,10 @@ body.is-gamequiz .site-header {
         state.withdrawals = data.withdrawals || [];
         state.goals = (Array.isArray(data.goals) && data.goals.length) ? data.goals : [fallbackGoal()];
         if (data.thermometer) state.thermometer = data.thermometer;
+        if (Array.isArray(data.bookWinners)) {
+          state.bookWinners = data.bookWinners;
+          window.dispatchEvent(new CustomEvent('moulture:bookWinnersUpdated'));
+        }
         saveDataCache();
         const syncLabel = 'Обновлено в ' + new Date().toLocaleTimeString('ru-RU');
         document.getElementById('lastSyncText').textContent = syncLabel;
@@ -3169,12 +3337,50 @@ body.is-gamequiz .site-header {
         state.withdrawals = data.withdrawals || state.withdrawals;
         if (data.thermometer) state.thermometer = data.thermometer;
         if (Array.isArray(data.goals)) state.goals = data.goals;
+        if (Array.isArray(data.bookWinners)) {
+          state.bookWinners = data.bookWinners;
+          saveDataCache();
+          window.dispatchEvent(new CustomEvent('moulture:bookWinnersUpdated'));
+        }
         if (payload.action === 'saveGoalConfig' && data.id) {
           state.selectedGoalId = data.id;
         }
         document.getElementById('lastSyncText').textContent = 'Обновлено в ' + new Date().toLocaleTimeString('ru-RU');
         renderAll();
+        return data;
       }
+
+      window.__moultureBookWinners = {
+        getList: () => Array.isArray(state.bookWinners) ? state.bookWinners : [],
+        add: async (entries) => {
+          if (state.isDemo) {
+            const list = state.bookWinners || [];
+            let addedCount = 0;
+            (entries || []).forEach((it, idx) => {
+              const nick = String(it.nick || '').trim();
+              const email = String(it.email || '').trim().toLowerCase();
+              if (!nick && !email) return;
+              const dup = list.some(x => (email && x.email === email) || (nick && x.nick.toLowerCase() === nick.toLowerCase()));
+              if (!dup) {
+                list.unshift({ id: 'demo_bw_' + Date.now() + '_' + idx, nick, email, date: new Date().toISOString(), note: String(it.note || '').trim() });
+                addedCount++;
+              }
+            });
+            state.bookWinners = list;
+            window.dispatchEvent(new CustomEvent('moulture:bookWinnersUpdated'));
+            return { ok: true, addedCount, updatedCount: 0, skippedCount: (entries || []).length - addedCount, bookWinners: list };
+          }
+          return await apiPost({ action: 'addBookWinners', entries });
+        },
+        remove: async (id) => {
+          if (state.isDemo) {
+            state.bookWinners = (state.bookWinners || []).filter(x => x.id !== id);
+            window.dispatchEvent(new CustomEvent('moulture:bookWinnersUpdated'));
+            return { ok: true, bookWinners: state.bookWinners };
+          }
+          return await apiPost({ action: 'deleteBookWinner', id });
+        }
+      };
 
       function applyDemoMutation(p) {
         if (p.action === 'addDonation') {
@@ -4783,7 +4989,7 @@ body.is-gamequiz .site-header {
 
           if (userKey && lv !== 'follower') {
             if (name) {
-              allPaidBoostyEntries.push({ name, platform: 'boosty', tier: destId || 'sotka' });
+              allPaidBoostyEntries.push({ name, email: (cols[emailIdx] || '').trim().toLowerCase(), platform: 'boosty', tier: destId || 'sotka' });
             }
             // Сам Boosty в своём счётчике считает только подписки с активным автопродлением (end_date === '-')
             if (endVal === '-' || endVal === '') {
@@ -4840,6 +5046,7 @@ body.is-gamequiz .site-header {
         const statusIdx = header.findIndex(h => h.includes('статус патрона') || h.includes('patron status') || h === 'status');
         const chargeIdx = header.findIndex(h => h.includes('статус последнего списания') || h.includes('last charge status'));
         const freeIdx = header.findIndex(h => h.includes('бесплатное участие') || h.includes('free member'));
+        const emailIdx = header.findIndex(h => h === 'email' || h.includes('e-mail') || h.includes('почт') || h.includes('email'));
 
         if (nameIdx === -1) {
           return showStatus('В файле Patreon не найдена колонка «Имя» / Name. Проверьте, что выгрузка сделана из Relationship Manager.', 'err');
@@ -4874,13 +5081,13 @@ body.is-gamequiz .site-header {
           else if (tier.includes('привет') || tier.includes('privet')) destId = 'multprivet';
           else if (tier.includes('сотка') || tier.includes('базов') || tier.includes('free') || tier === '') {
             if (!tier.includes('free') && tier !== '') {
-              patreonPaidEntries.push({ name, platform: 'patreon', tier: 'sotka' });
+              patreonPaidEntries.push({ name, email: emailIdx !== -1 ? (cols[emailIdx] || '').trim().toLowerCase() : '', platform: 'patreon', tier: 'sotka' });
             }
             skipped++;
             continue;
           }
           else destId = 'multprivet';
-          patreonPaidEntries.push({ name, platform: 'patreon', tier: destId });
+          patreonPaidEntries.push({ name, email: emailIdx !== -1 ? (cols[emailIdx] || '').trim().toLowerCase() : '', platform: 'patreon', tier: destId });
 
           buckets[destId].push(name);
         }
@@ -5132,6 +5339,52 @@ body.is-gamequiz .site-header {
         return currentData.bookRaffle;
       }
 
+      // Приватный кэш email -> только в памяти браузера, НИКОГДА не пишется в sponsors.json
+      const raffleEmailByName = new Map();
+      let lastDrawnWinner = null;
+
+      function getBookWinnersList() {
+        return (window.__moultureBookWinners && typeof window.__moultureBookWinners.getList === 'function')
+          ? window.__moultureBookWinners.getList()
+          : [];
+      }
+
+      function getBookWinnerSets() {
+        const list = getBookWinnersList();
+        const nicks = new Set();
+        const emails = new Set();
+        list.forEach(w => {
+          const n = String((w && w.nick) || '').trim().toLowerCase();
+          const e = String((w && w.email) || '').trim().toLowerCase();
+          if (n) nicks.add(n);
+          if (e) emails.add(e);
+        });
+        return { nicks, emails };
+      }
+
+      function isBookWinner(name, email) {
+        const { nicks, emails } = getBookWinnerSets();
+        const n = String(name || '').trim().toLowerCase();
+        const e = String(email || (n ? raffleEmailByName.get(n) : '') || '').trim().toLowerCase();
+        if (e && emails.has(e)) return true;
+        if (n && nicks.has(n)) return true;
+        return false;
+      }
+
+      function filterCurrentRaffleByWinners() {
+        const store = ensureRaffleStore();
+        const before = dedupe(parseLines(taRaffle.value));
+        const kept = [];
+        const removed = [];
+        before.forEach(name => {
+          if (isBookWinner(name)) removed.push(name);
+          else kept.push(name);
+        });
+        store.names = kept;
+        renderRaffleEditor();
+        return removed;
+      }
+
       function updateRaffleNames(entries, mode) {
         const store = ensureRaffleStore();
         const rank = { sotka: 0, multprivet: 1, multiplex: 2, multuristy: 3 };
@@ -5140,9 +5393,16 @@ body.is-gamequiz .site-header {
           store.meta = {};
         }
         const incomingNames = [];
+        const excludedNames = [];
         (entries || []).forEach(entry => {
           const name = (typeof entry === 'string' ? entry : entry.name || '').trim();
+          const email = (typeof entry === 'object' && entry.email) ? String(entry.email).trim().toLowerCase() : '';
           if (!name) return;
+          if (email) raffleEmailByName.set(name.toLowerCase(), email);
+          if (isBookWinner(name, email)) {
+            excludedNames.push(name);
+            return;
+          }
           incomingNames.push(name);
           if (typeof entry === 'object' && entry.platform) {
             const k = name.toLowerCase();
@@ -5152,8 +5412,13 @@ body.is-gamequiz .site-header {
             }
           }
         });
-        store.names = dedupe([...store.names, ...incomingNames]);
+        store.names = dedupe([...store.names, ...incomingNames]).filter(n => !isBookWinner(n));
         renderRaffleEditor();
+        if (excludedNames.length && raffleStatusEl) {
+          const uniqExcl = dedupe(excludedNames);
+          raffleStatusEl.textContent = `Отсеяно ранее выигравших: ${uniqExcl.length}`;
+        }
+        return excludedNames;
       }
 
       function renderRaffleEditor() {
@@ -5230,15 +5495,195 @@ body.is-gamequiz .site-header {
         return true;
       }
 
+      const btnRecordWinner = document.getElementById('btn-raffle-record-winner');
+      const bwCountEl = document.getElementById('bw-count');
+      const bwListEl = document.getElementById('bw-list');
+      const bwNickEl = document.getElementById('bw-nick');
+      const bwEmailEl = document.getElementById('bw-email');
+      const bwNoteEl = document.getElementById('bw-note');
+      const bwBulkWrap = document.getElementById('bw-bulk-wrap');
+      const taBwBulk = document.getElementById('ta-bw-bulk');
+
+      function escBw(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function renderBookWinnersList() {
+        const list = getBookWinnersList();
+        if (bwCountEl) {
+          bwCountEl.textContent = `${list.length} чел. · приватно в Google Таблице`;
+        }
+        if (!bwListEl) return;
+        if (!list.length) {
+          bwListEl.innerHTML = '<div class="cr-winners-empty">Список пуст — пока никто не исключён.</div>';
+          return;
+        }
+        bwListEl.innerHTML = list.map(w => {
+          const nickHtml = w.nick ? `<span class="cr-winner-nick">${escBw(w.nick)}</span>` : '';
+          const emailHtml = w.email ? `<span class="cr-winner-email">${escBw(w.email)}</span>` : '';
+          const noteHtml = w.note ? `<span class="cr-winner-note">${escBw(w.note)}</span>` : '';
+          return `<div class="cr-winner-row"><div class="cr-winner-info">${nickHtml}${emailHtml}${noteHtml}</div><button type="button" class="cr-winner-del" data-bw-del="${escBw(w.id)}" title="Удалить из списка">×</button></div>`;
+        }).join('');
+      }
+
+      function parseBulkWinnersText(raw) {
+        const lines = String(raw || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        const entries = [];
+        const emailRe = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
+        lines.forEach(line => {
+          const m = line.match(emailRe);
+          const email = m ? m[0].trim().toLowerCase() : '';
+          let nick = line;
+          if (m) {
+            nick = line.replace(m[0], '')
+              .replace(/[<>()\[\]]/g, ' ')
+              .replace(/^[,;\t\s—–-]+|[,;\t\s—–-]+$/g, '')
+              .replace(/\s{2,}/g, ' ')
+              .trim();
+          }
+          if (nick || email) {
+            entries.push({ nick, email, note: '' });
+          }
+        });
+        return entries;
+      }
+
+      if (bwListEl) {
+        bwListEl.addEventListener('click', async (ev) => {
+          const btn = ev.target.closest('[data-bw-del]');
+          if (!btn) return;
+          const id = btn.getAttribute('data-bw-del');
+          if (!id || !window.__moultureBookWinners) return;
+          btn.disabled = true;
+          try {
+            await window.__moultureBookWinners.remove(id);
+            showStatus('Запись удалена из списка победителей.', 'ok');
+          } catch (err) {
+            showStatus('Не удалось удалить запись: ' + err.message, 'err');
+            btn.disabled = false;
+          }
+        });
+      }
+
+      const btnBwAdd = document.getElementById('btn-bw-add');
+      if (btnBwAdd) {
+        btnBwAdd.addEventListener('click', async () => {
+          const nick = (bwNickEl ? bwNickEl.value : '').trim();
+          const email = (bwEmailEl ? bwEmailEl.value : '').trim().toLowerCase();
+          const note = (bwNoteEl ? bwNoteEl.value : '').trim();
+          if (!nick && !email) {
+            return showStatus('Укажи хотя бы ник или email победителя.', 'err');
+          }
+          if (!window.__moultureBookWinners) return;
+          btnBwAdd.disabled = true;
+          try {
+            const res = await window.__moultureBookWinners.add([{ nick, email, note }]);
+            if (bwNickEl) bwNickEl.value = '';
+            if (bwEmailEl) bwEmailEl.value = '';
+            if (bwNoteEl) bwNoteEl.value = '';
+            const removed = filterCurrentRaffleByWinners();
+            const extra = removed.length ? ` (убран из текущего списка: ${removed.length})` : '';
+            showStatus(`Сохранено в Google Таблицу: добавлено ${res.addedCount || 0}, обновлено ${res.updatedCount || 0}${extra}.`, 'ok');
+          } catch (err) {
+            showStatus('Ошибка сохранения в Google Таблицу: ' + err.message, 'err');
+          } finally {
+            btnBwAdd.disabled = false;
+          }
+        });
+      }
+
+      const btnBwToggleBulk = document.getElementById('btn-bw-toggle-bulk');
+      const btnBwBulkCancel = document.getElementById('btn-bw-bulk-cancel');
+      if (btnBwToggleBulk && bwBulkWrap) {
+        btnBwToggleBulk.addEventListener('click', () => bwBulkWrap.classList.toggle('hidden'));
+      }
+      if (btnBwBulkCancel && bwBulkWrap) {
+        btnBwBulkCancel.addEventListener('click', () => bwBulkWrap.classList.add('hidden'));
+      }
+
+      const btnBwBulkSave = document.getElementById('btn-bw-bulk-save');
+      if (btnBwBulkSave) {
+        btnBwBulkSave.addEventListener('click', async () => {
+          const entries = parseBulkWinnersText(taBwBulk ? taBwBulk.value : '');
+          if (!entries.length) {
+            return showStatus('Вставь хотя бы одну строку с ником или email.', 'err');
+          }
+          if (!window.__moultureBookWinners) return;
+          btnBwBulkSave.disabled = true;
+          try {
+            const res = await window.__moultureBookWinners.add(entries);
+            if (taBwBulk) taBwBulk.value = '';
+            if (bwBulkWrap) bwBulkWrap.classList.add('hidden');
+            const removed = filterCurrentRaffleByWinners();
+            const extra = removed.length ? ` Из текущего розыгрыша отсеяно: ${removed.length}.` : '';
+            showStatus(`Импорт завершён: добавлено ${res.addedCount || 0}, обновлено ${res.updatedCount || 0}, пропущено дублей ${res.skippedCount || 0}.${extra}`, 'ok');
+          } catch (err) {
+            showStatus('Ошибка массового импорта: ' + err.message, 'err');
+          } finally {
+            btnBwBulkSave.disabled = false;
+          }
+        });
+      }
+
+      const btnRaffleFilterWinners = document.getElementById('btn-raffle-filter-winners');
+      if (btnRaffleFilterWinners) {
+        btnRaffleFilterWinners.addEventListener('click', () => {
+          const removed = filterCurrentRaffleByWinners();
+          if (removed.length) {
+            showStatus(`Отсеяно ранее выигравших: ${removed.length} (${removed.slice(0, 5).join(', ')}${removed.length > 5 ? '…' : ''}).`, 'ok');
+          } else {
+            showStatus('Совпадений с базой победителей не найдено.', 'info');
+          }
+        });
+      }
+
+      if (btnRecordWinner) {
+        btnRecordWinner.addEventListener('click', async () => {
+          if (!lastDrawnWinner || !window.__moultureBookWinners) return;
+          btnRecordWinner.disabled = true;
+          try {
+            await window.__moultureBookWinners.add([{
+              nick: lastDrawnWinner.nick,
+              email: lastDrawnWinner.email || '',
+              note: 'Выигрыш на эфире ' + new Date().toLocaleDateString('ru-RU')
+            }]);
+            filterCurrentRaffleByWinners();
+            showStatus(`«${lastDrawnWinner.nick}» добавлен в базу победителей и исключён из будущих розыгрышей.`, 'ok');
+            btnRecordWinner.classList.add('hidden');
+            lastDrawnWinner = null;
+          } catch (err) {
+            showStatus('Не удалось записать победителя: ' + err.message, 'err');
+          } finally {
+            btnRecordWinner.disabled = false;
+          }
+        });
+      }
+
+      window.addEventListener('moulture:bookWinnersUpdated', renderBookWinnersList);
+      renderBookWinnersList();
+
       btnRaffleDraw.addEventListener('click', async () => {
         const store = ensureRaffleStore();
-        const names = dedupe(parseLines(taRaffle.value));
+        const rawNames = dedupe(parseLines(taRaffle.value));
+        const excludedOnDraw = rawNames.filter(n => isBookWinner(n));
+        const names = rawNames.filter(n => !isBookWinner(n));
         store.names = names;
+        if (excludedOnDraw.length) {
+          renderRaffleEditor();
+        }
         if (!names.length) {
-          return showStatus('Список для розыгрыша книг пуст. Загрузите выгрузки или впишите имена.', 'err');
+          return showStatus('Список для розыгрыша книг пуст (либо все участники уже выигрывали).', 'err');
         }
 
         const winner = pickSecureRandom(names);
+        lastDrawnWinner = {
+          nick: winner,
+          email: raffleEmailByName.get(winner.toLowerCase()) || ''
+        };
+        if (btnRecordWinner) {
+          btnRecordWinner.textContent = `Исключить «${winner}»`;
+          btnRecordWinner.classList.remove('hidden');
+        }
         const payload = {
           drawId: Date.now(),
           status: 'draw',
