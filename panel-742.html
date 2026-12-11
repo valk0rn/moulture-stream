@@ -2656,6 +2656,7 @@ body.is-gamequiz .site-header {
               <div class="cr-import-controls">
                 <input type="text" id="japan-new-input" placeholder="Имена или ники через запятую" style="flex:1; min-width:190px; width:auto;" />
                 <button type="button" class="btn btn-primary btn-sm" id="btn-add-japan">Добавить</button>
+                <button type="button" class="btn btn-sm" id="btn-sync-japan-db">Подтянуть из базы донатов</button>
               </div>
               <p class="cr-import-desc">Впишите новых участников через запятую и нажмите Enter. Существующий список сохраняется, дубликаты отсеиваются автоматически.</p>
             </div>
@@ -3349,6 +3350,26 @@ body.is-gamequiz .site-header {
         renderAll();
         return data;
       }
+
+      window.__moultureJapanDonors = {
+        getFromDb: () => {
+          const list = Array.isArray(state.donations) ? state.donations : [];
+          const out = [];
+          list.forEach(d => {
+            if (!d) return;
+            const src = String(d.source || '').trim().toLowerCase();
+            if (src === 'reconciliation') return;
+            const g = String(d.goal || '').trim().toLowerCase();
+            if (!(g.includes('япон') || g.includes('japan'))) return;
+            const author = String(d.author || '').trim();
+            if (!author) return;
+            const al = author.toLowerCase();
+            if (al === 'аноним' || al === 'anonymous' || al === 'подписчик tribute') return;
+            out.push(author);
+          });
+          return out;
+        }
+      };
 
       window.__moultureBookWinners = {
         getList: () => Array.isArray(state.bookWinners) ? state.bookWinners : [],
@@ -4402,7 +4423,7 @@ body.is-gamequiz .site-header {
     (function () {
       'use strict';
 
-      const DEFAULT_DATA = {"version":1,"updatedAt":"","boostyTotalPaid":0,"settings":{"baseFontSize":34,"baseLineHeight":61,"topPadding":170,"columns":3,"longRowsPerCol":10,"shortRowsPerCol":10},"blocks":[{"id":"multuristy","title":"Мультуристы и мультуристки","caption":"«Мультуристы и мультуристки» — спасибо за огромную поддержку!","captionColor":"#13f8ff","start":9.85,"fadeIn":1.15,"fadeOutStart":21.85,"fadeOut":0.7,"glowColor":"#3b28ff","glowSecondary":"#1e10a8","names":[]},{"id":"multiplex","title":"Мультиплекс","caption":"«Мультиплекс» — спасибо за большую поддержку!","captionColor":"#f3ff07","start":29.65,"fadeIn":1.3,"fadeOutStart":42.75,"fadeOut":1.0,"glowColor":"#ffdf1a","glowSecondary":"#b88a00","names":[]},{"id":"multprivet","title":"Мульт-привет","caption":"«Мульт-привет» — спасибо за поддержку!","captionColor":"#53ff78","start":49.75,"fadeIn":0.95,"fadeOutStart":58.85,"fadeOut":0.6,"glowColor":"#18d42c","glowSecondary":"#0b7a17","names":[]},{"id":"japan","title":"Участники сбора на съёмки в Японии","caption":"Специальная благодарность участникам сбора на съёмки в Японии","captionColor":"#ffffff","start":63.35,"fadeIn":1.7,"fadeOutStart":73.6,"fadeOut":1.25,"glowColor":"#ff0e3b","glowSecondary":"#9c001f","names":[]}],"foreverSponsors":{"tier":"multuristy","names":[]},"bookRaffle":{"names":[],"meta":{}}};
+      const DEFAULT_DATA = {"version":1,"updatedAt":"","boostyTotalPaid":0,"settings":{"baseFontSize":34,"baseLineHeight":61,"topPadding":170,"columns":3,"longRowsPerCol":10,"shortRowsPerCol":10},"blocks":[{"id":"multuristy","title":"Мультуристы и мультуристки","caption":"«Мультуристы и мультуристки» — спасибо за огромную поддержку!","captionColor":"#13f8ff","start":9.85,"fadeIn":1.15,"fadeOutStart":21.85,"fadeOut":0.7,"glowColor":"#3b28ff","glowSecondary":"#1e10a8","names":[]},{"id":"multiplex","title":"Мультиплекс","caption":"«Мультиплекс» — спасибо за большую поддержку!","captionColor":"#f3ff07","start":29.65,"fadeIn":1.3,"fadeOutStart":42.75,"fadeOut":1.0,"glowColor":"#ffdf1a","glowSecondary":"#b88a00","names":[]},{"id":"multprivet","title":"Мульт-привет","caption":"«Мульт-привет» — спасибо за поддержку!","captionColor":"#53ff78","start":49.75,"fadeIn":0.95,"fadeOutStart":58.85,"fadeOut":0.6,"glowColor":"#18d42c","glowSecondary":"#0b7a17","names":[]},{"id":"japan","title":"Участники сбора на съёмки в Японии","caption":"Специальная благодарность участникам сбора на съёмки в Японии","captionColor":"#ffffff","start":63.35,"fadeIn":1.7,"fadeOutStart":73.6,"fadeOut":1.25,"glowColor":"#ff0e3b","glowSecondary":"#9c001f","names":["Алексей Дулепа", "Алексей Басыров", "аноним", "Данил Булканов", "Игорь Кащеев", "Константин Яковлев", "Светлана", "Artem Krivosheev", "Baker", "Cosminog", "Dmitry693", "Doctor Eleven", "Gin Himawari", "GrafDe", "Layteg", "Londo_Mollari", "Lulutyan", "Maria Gabysheva", "Sleepy Commy", "Stanislav", "tfse", "Vadikch", "Vlad Kos", "Vovan", "Warlock", "フィル", "U-U"]}],"foreverSponsors":{"tier":"multuristy","names":[]},"bookRaffle":{"names":[],"meta":{}}};
       let currentData = JSON.parse(JSON.stringify(DEFAULT_DATA));
       let currentFileSha = null;
       let activePreviewIdx = 0;
@@ -5255,7 +5276,30 @@ body.is-gamequiz .site-header {
           showStatus('Все введённые имена уже есть в списке донатеров на Японию.', 'info');
         }
       }
+      const BASE_JAPAN_NAMES = ["Алексей Дулепа", "Алексей Басыров", "аноним", "Данил Булканов", "Игорь Кащеев", "Константин Яковлев", "Светлана", "Artem Krivosheev", "Baker", "Cosminog", "Dmitry693", "Doctor Eleven", "Gin Himawari", "GrafDe", "Layteg", "Londo_Mollari", "Lulutyan", "Maria Gabysheva", "Sleepy Commy", "Stanislav", "tfse", "Vadikch", "Vlad Kos", "Vovan", "Warlock", "フィル", "U-U"];
       document.getElementById('btn-add-japan').addEventListener('click', addJapanDonors);
+      const btnSyncJapanDb = document.getElementById('btn-sync-japan-db');
+      if (btnSyncJapanDb) {
+        btnSyncJapanDb.addEventListener('click', () => {
+          const blk = currentData.blocks.find(b => b.id === 'japan');
+          if (!blk) return;
+          const fromDb = (window.__moultureJapanDonors && typeof window.__moultureJapanDonors.getFromDb === 'function')
+            ? window.__moultureJapanDonors.getFromDb()
+            : [];
+          const beforeCount = (blk.names || []).length;
+          const seed = beforeCount === 0 ? BASE_JAPAN_NAMES : [];
+          blk.names = dedupe([...(blk.names || []), ...seed, ...fromDb]);
+          const addedCount = blk.names.length - beforeCount;
+          renderEditors();
+          renderPreviewTabs();
+          renderPreview();
+          if (addedCount > 0) {
+            showStatus(`Подтянуто участников сбора в Японии: +${addedCount} (всего в списке: ${blk.names.length}). Нажмите «Сохранить на GitHub».`, 'ok');
+          } else {
+            showStatus(`Все участники сбора в Японии из базы уже есть в списке (${blk.names.length} чел.).`, 'info');
+          }
+        });
+      }
       document.getElementById('japan-new-input').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
