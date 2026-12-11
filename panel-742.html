@@ -1273,10 +1273,99 @@ gap: 12px;
 padding: 10px 22px;
 font-size: var(--text-body);
 }
+#creditsSection .cr-forever-form {
+display: grid;
+grid-template-columns: minmax(180px, 1.6fr) minmax(150px, 1fr) auto;
+gap: 8px;
+align-items: center;
+}
+@media (max-width: 720px) {
+#creditsSection .cr-forever-form {
+grid-template-columns: 1fr;
+}
+}
+#creditsSection .cr-forever-form input,
+#creditsSection .cr-forever-form select,
+#creditsSection .cr-forever-tier-select {
+height: 36px;
+padding: 0 11px;
+border-radius: 8px;
+border: 1px solid var(--border);
+background: var(--surface-subtle);
+color: var(--text);
+font-size: var(--text-sm);
+}
+#creditsSection .cr-forever-list {
+max-height: 220px;
+overflow-y: auto;
+display: flex;
+flex-direction: column;
+gap: 6px;
+padding-right: 4px;
+}
+#creditsSection .cr-forever-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 10px;
+padding: 6px 10px;
+border-radius: 8px;
+background: var(--surface-subtle);
+border: 1px solid rgba(255, 255, 255, 0.08);
+font-size: var(--text-sm);
+}
+#creditsSection .cr-forever-left {
+display: inline-flex;
+align-items: center;
+gap: 9px;
+min-width: 0;
+}
+#creditsSection .cr-forever-name {
+font-weight: 700;
+color: var(--text);
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+#creditsSection .cr-forever-right {
+display: inline-flex;
+align-items: center;
+gap: 8px;
+flex-shrink: 0;
+}
+#creditsSection .cr-forever-tier-select {
+height: 30px;
+padding: 0 8px;
+font-size: 0.78rem;
+}
 #creditsSection .cr-winners-box {
 margin-top: 8px;
-padding-top: 16px;
+padding-top: 14px;
 border-top: 1px solid var(--border);
+}
+#creditsSection .cr-winners-box > summary {
+list-style: none;
+cursor: pointer;
+user-select: none;
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+justify-content: space-between;
+gap: 10px;
+padding: 4px 0;
+}
+#creditsSection .cr-winners-box > summary::-webkit-details-marker { display: none; }
+#creditsSection .cr-winners-chevron {
+display: inline-block;
+font-size: 0.8rem;
+color: var(--muted);
+transition: transform 180ms var(--ease);
+}
+#creditsSection .cr-winners-box[open] .cr-winners-chevron {
+transform: rotate(90deg);
+}
+#creditsSection .cr-winners-body {
+margin-top: 12px;
 display: flex;
 flex-direction: column;
 gap: 12px;
@@ -1968,7 +2057,7 @@ body.is-gamequiz .site-header {
             <input id="qAutoPollCb" type="checkbox" checked />
             <span>Автообновление (30 с)</span>
           </label>
-          <span id="modePill" class="status-meta">Подключено к Google Таблице</span>
+          <span id="modePill" class="status-meta hidden"></span>
           <button id="refreshBtn" type="button" class="btn btn-primary btn-sm">Обновить</button>
           <button id="exportCsvBtn" type="button" class="btn btn-sm">Экспорт CSV</button>
           <button id="btn-download" type="button" class="btn btn-sm hidden">Скачать JSON</button>
@@ -2674,19 +2763,22 @@ body.is-gamequiz .site-header {
           <div class="cr-forever-panel">
             <div class="cr-forever-head">
               <div>
-                <h3>Навсегда в титрах</h3>
-                <p class="cr-import-desc" style="margin-top:2px;">Имена и ники, которые сохраняются в титрах при любых обновлениях выгрузок (не участвуют в розыгрыше книг и счётчике Boosty).</p>
-              </div>
-              <div class="cr-segmented" role="radiogroup" aria-label="Раздел титров для постоянных друзей">
-                <input type="radio" name="forever-tier" id="ft-multuristy" value="multuristy" checked />
-                <label for="ft-multuristy">Мультуристы</label>
-                <input type="radio" name="forever-tier" id="ft-multiplex" value="multiplex" />
-                <label for="ft-multiplex">Мультиплекс</label>
-                <input type="radio" name="forever-tier" id="ft-multprivet" value="multprivet" />
-                <label for="ft-multprivet">Мульт-привет</label>
+                <h3>Навсегда в титрах <span class="cr-winners-badge" id="forever-count" style="margin-left:8px;">0 чел.</span></h3>
+                <p class="cr-import-desc" style="margin-top:2px;">Индивидуальный уровень для каждого ника — сохраняются в титрах при любых обновлениях выгрузок (не участвуют в розыгрыше книг и счётчике Boosty).</p>
               </div>
             </div>
-            <textarea id="ta-forever" placeholder="По одному имени или нику на строку..."></textarea>
+            <div class="cr-forever-form">
+              <input type="text" id="forever-new-name" placeholder="Ник или имя (можно несколько через запятую)" />
+              <select id="forever-new-tier" aria-label="Уровень подписки">
+                <option value="multuristy">Мультуристы</option>
+                <option value="multiplex">Мультиплекс</option>
+                <option value="multprivet">Мульт-привет</option>
+              </select>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-forever-add">Добавить</button>
+            </div>
+            <div class="cr-forever-list" id="forever-list">
+              <div class="cr-winners-empty">Список пуст — пока никто не добавлен навсегда.</div>
+            </div>
           </div>
         </section>
 
@@ -2759,35 +2851,42 @@ body.is-gamequiz .site-header {
               </div>
             </div>
 
-            <div class="cr-winners-box">
-              <div class="cr-winners-head">
+            <details class="cr-winners-box" id="bw-details">
+              <summary>
                 <div class="cr-winners-title">
+                  <span class="cr-winners-chevron">▸</span>
                   Уже выигрывали книги
                   <span class="cr-winners-badge" id="bw-count">0 чел. · приватно в Google Таблице</span>
                 </div>
-                <button type="button" class="cr-text-action" id="btn-bw-toggle-bulk">Массовая вставка списка</button>
-              </div>
+                <span class="cr-winners-badge">Развернуть / свернуть</span>
+              </summary>
 
-              <div class="cr-winners-form">
-                <input type="text" id="bw-nick" placeholder="Ник победителя" />
-                <input type="email" id="bw-email" placeholder="Email (опционально)" />
-                <input type="text" id="bw-note" placeholder="Книга / заметка" />
-                <button type="button" class="btn" id="btn-bw-add">Добавить</button>
-              </div>
+              <div class="cr-winners-body">
+                <div class="cr-winners-form">
+                  <input type="text" id="bw-nick" placeholder="Ник победителя" />
+                  <input type="email" id="bw-email" placeholder="Email (опционально)" />
+                  <input type="text" id="bw-note" placeholder="Книга / заметка" />
+                  <button type="button" class="btn" id="btn-bw-add">Добавить</button>
+                </div>
 
-              <div class="cr-winners-bulk hidden" id="bw-bulk-wrap">
-                <div class="cr-winners-bulk-hint">По одному человеку на строку: <code>Ник, email@site.ru</code>, <code>Ник — email@site.ru</code>, таблица из Excel/Sheets (через Tab), либо просто ник или email.</div>
-                <textarea id="ta-bw-bulk" placeholder="Иван Иванов, ivan@example.com&#10;AnimeFan&#10;user@mail.ru"></textarea>
                 <div class="cr-block-tools-left">
-                  <button type="button" class="btn btn-primary" id="btn-bw-bulk-save">Добавить список в базу</button>
-                  <button type="button" class="cr-text-action" id="btn-bw-bulk-cancel">Скрыть</button>
+                  <button type="button" class="cr-text-action" id="btn-bw-toggle-bulk">Массовая вставка списка</button>
+                </div>
+
+                <div class="cr-winners-bulk hidden" id="bw-bulk-wrap">
+                  <div class="cr-winners-bulk-hint">По одному человеку на строку: <code>Ник, email@site.ru</code>, <code>Ник — email@site.ru</code>, таблица из Excel/Sheets (через Tab), либо просто ник или email.</div>
+                  <textarea id="ta-bw-bulk" placeholder="Иван Иванов, ivan@example.com&#10;AnimeFan&#10;user@mail.ru"></textarea>
+                  <div class="cr-block-tools-left">
+                    <button type="button" class="btn btn-primary" id="btn-bw-bulk-save">Добавить список в базу</button>
+                    <button type="button" class="cr-text-action" id="btn-bw-bulk-cancel">Скрыть</button>
+                  </div>
+                </div>
+
+                <div class="cr-winners-list" id="bw-list">
+                  <div class="cr-winners-empty">Список пуст — пока никто не исключён.</div>
                 </div>
               </div>
-
-              <div class="cr-winners-list" id="bw-list">
-                <div class="cr-winners-empty">Список пуст — пока никто не исключён.</div>
-              </div>
-            </div>
+            </details>
           </div>
         </section>
       </div><!-- /#creditsSection -->
@@ -3860,7 +3959,7 @@ body.is-gamequiz .site-header {
         document.getElementById('gamequizSection').classList.toggle('hidden', !isG);
         document.body.classList.toggle('is-gamequiz', isG);
         document.getElementById('qAutoPollWrap').classList.toggle('hidden', !isQ);
-        document.getElementById('modePill').classList.toggle('hidden', isC || isZ || isG);
+        document.getElementById('modePill').classList.toggle('hidden', !state.isDemo || isC || isZ || isG);
         document.getElementById('refreshBtn').classList.toggle('hidden', isC || isZ || isG);
         document.getElementById('exportCsvBtn').classList.toggle('hidden', !isF);
         document.getElementById('btn-download').classList.toggle('hidden', !isC);
@@ -3961,9 +4060,11 @@ body.is-gamequiz .site-header {
         if (state.isDemo) {
           pill.textContent = 'Демо-режим';
           pill.classList.add('demo');
+          pill.classList.remove('hidden');
         } else {
-          pill.textContent = state.login ? state.login : 'Google Таблица';
+          pill.textContent = '';
           pill.classList.remove('demo');
+          pill.classList.add('hidden');
         }
         document.getElementById('setApiUrl').value = state.apiUrl;
         document.getElementById('setLogin').value = state.login;
@@ -4908,10 +5009,11 @@ body.is-gamequiz .site-header {
             japanInp.value = '';
           }
         }
-        if (taForever) {
-          const fStore = ensureForeverStore();
-          fStore.names = dedupe(parseLines(taForever.value));
+        const foreverInp = document.getElementById('forever-new-name');
+        if (foreverInp && foreverInp.value.trim()) {
+          addForeverFromInput();
         }
+        applyForeverSponsors();
         if (taRaffle) {
           const rStore = ensureRaffleStore();
           rStore.names = dedupe(parseLines(taRaffle.value));
@@ -5338,73 +5440,169 @@ body.is-gamequiz .site-header {
       document.getElementById('rows-per-col-long').addEventListener('change', onLongRowsChange);
       document.getElementById('rows-per-col-short').addEventListener('change', onShortRowsChange);
 
-      // === 4.5. «Навсегда в титрах» ===
-      const taForever = document.getElementById('ta-forever');
+      // === 4.5. «Навсегда в титрах» (индивидуальный уровень для каждого ника) ===
+      const foreverNameInp = document.getElementById('forever-new-name');
+      const foreverTierSel = document.getElementById('forever-new-tier');
+      const foreverListEl = document.getElementById('forever-list');
+      const foreverCountEl = document.getElementById('forever-count');
+      const VALID_FOREVER_TIERS = ['multuristy', 'multiplex', 'multprivet'];
+
+      function escForever(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
 
       function ensureForeverStore() {
-        if (!currentData.foreverSponsors || !Array.isArray(currentData.foreverSponsors.names)) {
-          currentData.foreverSponsors = { tier: 'multuristy', names: [] };
+        if (!currentData.foreverSponsors || typeof currentData.foreverSponsors !== 'object') {
+          currentData.foreverSponsors = { tier: 'multuristy', names: [], items: [] };
         }
-        if (!currentData.foreverSponsors.tier) {
-          currentData.foreverSponsors.tier = 'multuristy';
+        const store = currentData.foreverSponsors;
+        if (!VALID_FOREVER_TIERS.includes(store.tier)) store.tier = 'multuristy';
+        if (!Array.isArray(store.items)) {
+          const legacyNames = Array.isArray(store.names) ? dedupe(store.names) : [];
+          store.items = legacyNames.map(name => ({ name, tier: store.tier }));
         }
-        return currentData.foreverSponsors;
+        // Нормализуем и убираем дубли
+        const seen = new Set();
+        store.items = store.items
+          .map(it => ({
+            name: String((it && it.name) || '').trim(),
+            tier: VALID_FOREVER_TIERS.includes(it && it.tier) ? it.tier : store.tier
+          }))
+          .filter(it => {
+            if (!it.name) return false;
+            const k = it.name.toLowerCase();
+            if (seen.has(k)) return false;
+            seen.add(k);
+            return true;
+          });
+        store.names = store.items.map(it => it.name);
+        return store;
       }
 
       function renderForeverEditor() {
         const store = ensureForeverStore();
-        if (taForever) taForever.value = store.names.join('\n');
-        const radio = document.querySelector(`input[name="forever-tier"][value="${store.tier}"]`);
-        if (radio) radio.checked = true;
+        if (foreverCountEl) foreverCountEl.textContent = `${store.items.length} чел.`;
+        if (!foreverListEl) return;
+        if (!store.items.length) {
+          foreverListEl.innerHTML = '<div class="cr-winners-empty">Список пуст — пока никто не добавлен навсегда.</div>';
+          return;
+        }
+        foreverListEl.innerHTML = store.items.map((it, idx) => {
+          const sw = SWATCH_COLORS[it.tier] || '#2563eb';
+          return `<div class="cr-forever-row">` +
+            `<div class="cr-forever-left">` +
+              `<span class="cr-tier-swatch" style="background:${sw};"></span>` +
+              `<span class="cr-forever-name">${escForever(it.name)}</span>` +
+            `</div>` +
+            `<div class="cr-forever-right">` +
+              `<select class="cr-forever-tier-select" data-forever-tier-idx="${idx}" aria-label="Уровень для ${escForever(it.name)}">` +
+                `<option value="multuristy"${it.tier === 'multuristy' ? ' selected' : ''}>Мультуристы</option>` +
+                `<option value="multiplex"${it.tier === 'multiplex' ? ' selected' : ''}>Мультиплекс</option>` +
+                `<option value="multprivet"${it.tier === 'multprivet' ? ' selected' : ''}>Мульт-привет</option>` +
+              `</select>` +
+              `<button type="button" class="cr-winner-del" data-forever-del-idx="${idx}" title="Убрать из постоянных">×</button>` +
+            `</div>` +
+          `</div>`;
+        }).join('');
       }
 
       function applyForeverSponsors() {
         const store = ensureForeverStore();
-        const names = dedupe(store.names || []);
-        store.names = names;
-        if (!names.length) return;
-        const targetBlk = (currentData.blocks || []).find(b => b.id === store.tier) || currentData.blocks[0];
-        if (!targetBlk) return;
-        targetBlk.names = dedupe([...targetBlk.names, ...names]);
+        if (!store.items.length) return;
+        store.items.forEach(it => {
+          const targetBlk = (currentData.blocks || []).find(b => b.id === it.tier) || currentData.blocks[0];
+          if (!targetBlk) return;
+          targetBlk.names = dedupe([...(targetBlk.names || []), it.name]);
+        });
       }
 
-      if (taForever) {
-        taForever.addEventListener('input', () => {
-          const store = ensureForeverStore();
-          const prevNames = new Set((store.names || []).map(s => s.toLowerCase()));
-          const nextNames = dedupe(parseLines(taForever.value));
-          const nextSet = new Set(nextNames.map(s => s.toLowerCase()));
-          const removed = [...prevNames].filter(k => !nextSet.has(k));
-          const targetBlk = (currentData.blocks || []).find(b => b.id === store.tier);
-          if (targetBlk && removed.length) {
-            targetBlk.names = targetBlk.names.filter(n => !removed.includes(n.toLowerCase()));
+      function addForeverFromInput() {
+        const raw = (foreverNameInp ? foreverNameInp.value : '').trim();
+        if (!raw) return;
+        const tier = (foreverTierSel && VALID_FOREVER_TIERS.includes(foreverTierSel.value)) ? foreverTierSel.value : 'multuristy';
+        const incoming = raw.split(',').map(s => s.trim()).filter(Boolean);
+        if (!incoming.length) return;
+
+        const store = ensureForeverStore();
+        let added = 0;
+        let updated = 0;
+        incoming.forEach(name => {
+          const k = name.toLowerCase();
+          const existing = store.items.find(it => it.name.toLowerCase() === k);
+          if (existing) {
+            if (existing.tier !== tier) {
+              const oldBlk = (currentData.blocks || []).find(b => b.id === existing.tier);
+              if (oldBlk) oldBlk.names = oldBlk.names.filter(n => n.toLowerCase() !== k);
+              existing.tier = tier;
+              updated++;
+            }
+          } else {
+            store.items.push({ name, tier });
+            added++;
           }
-          store.names = nextNames;
+        });
+        store.names = store.items.map(it => it.name);
+        if (foreverNameInp) foreverNameInp.value = '';
+        applyForeverSponsors();
+        renderForeverEditor();
+        renderEditors();
+        renderPreviewTabs();
+        renderPreview();
+        if (added || updated) {
+          showStatus(`Навсегда в титрах: добавлено ${added}${updated ? `, изменён уровень у ${updated}` : ''}. Не забудьте нажать «Сохранить на GitHub».`, 'ok');
+        } else {
+          showStatus('Эти имена уже есть в «Навсегда в титрах» с выбранным уровнем.', 'info');
+        }
+      }
+
+      const btnForeverAdd = document.getElementById('btn-forever-add');
+      if (btnForeverAdd) btnForeverAdd.addEventListener('click', addForeverFromInput);
+      if (foreverNameInp) {
+        foreverNameInp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            addForeverFromInput();
+          }
+        });
+      }
+
+      if (foreverListEl) {
+        foreverListEl.addEventListener('change', (ev) => {
+          const sel = ev.target.closest('[data-forever-tier-idx]');
+          if (!sel) return;
+          const idx = Number(sel.getAttribute('data-forever-tier-idx'));
+          const store = ensureForeverStore();
+          const item = store.items[idx];
+          if (!item) return;
+          const newTier = VALID_FOREVER_TIERS.includes(sel.value) ? sel.value : 'multuristy';
+          if (item.tier === newTier) return;
+          const oldBlk = (currentData.blocks || []).find(b => b.id === item.tier);
+          if (oldBlk) oldBlk.names = oldBlk.names.filter(n => n.toLowerCase() !== item.name.toLowerCase());
+          item.tier = newTier;
           applyForeverSponsors();
+          renderForeverEditor();
+          renderEditors();
+          renderPreviewTabs();
+          renderPreview();
+        });
+
+        foreverListEl.addEventListener('click', (ev) => {
+          const btn = ev.target.closest('[data-forever-del-idx]');
+          if (!btn) return;
+          const idx = Number(btn.getAttribute('data-forever-del-idx'));
+          const store = ensureForeverStore();
+          const item = store.items[idx];
+          if (!item) return;
+          const oldBlk = (currentData.blocks || []).find(b => b.id === item.tier);
+          if (oldBlk) oldBlk.names = oldBlk.names.filter(n => n.toLowerCase() !== item.name.toLowerCase());
+          store.items.splice(idx, 1);
+          store.names = store.items.map(it => it.name);
+          renderForeverEditor();
           renderEditors();
           renderPreviewTabs();
           renderPreview();
         });
       }
-
-      document.querySelectorAll('input[name="forever-tier"]').forEach(radio => {
-        radio.addEventListener('change', () => {
-          const store = ensureForeverStore();
-          const oldTier = store.tier;
-          const newTier = getRadioValue('forever-tier', 'multuristy');
-          if (oldTier === newTier) return;
-          const nameSet = new Set((store.names || []).map(s => s.toLowerCase()));
-          const oldBlk = (currentData.blocks || []).find(b => b.id === oldTier);
-          if (oldBlk && nameSet.size) {
-            oldBlk.names = oldBlk.names.filter(n => !nameSet.has(n.toLowerCase()));
-          }
-          store.tier = newTier;
-          applyForeverSponsors();
-          renderEditors();
-          renderPreviewTabs();
-          renderPreview();
-        });
-      });
 
       // === 5. Список имён для розыгрышей книг + запуск randomizer.html ===
       const raffleChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('moulture_raffle') : null;
