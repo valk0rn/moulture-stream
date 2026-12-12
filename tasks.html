@@ -1265,6 +1265,35 @@ font-display: swap;
         ]
       };
 
+      function normalizeChecklistKey(text) {
+        return String(text || '')
+          .toLowerCase()
+          .replace(/ё/g, 'е')
+          .replace(/m(?=акс)/g, 'м')
+          .replace(/\s+/g, ' ')
+          .replace(/[.;]+$/, '')
+          .trim();
+      }
+
+      const ALWAYS_VALERA_CHECKLIST_ITEMS = new Set([
+        'заливка и обверстка видео для спонсоров на boosty, в vk донат и youtube для patreon',
+        'создать тайм-коды на основе видео для patreon',
+        'пост в записи youtube, что видео на подходе',
+        'на следующий день заливка и обверстка видео в youtube, vk видео, rutube и дзен',
+        'пост о видео в tg, vk, vk-канале, x и максе. расшарить сториз в tg и vk',
+        'сделать и внести в описание тайм-коды',
+        'заливка и обверстка видео в rutube и дзен'
+      ]);
+
+      function isAlwaysValeraChecklistItem(text) {
+        return ALWAYS_VALERA_CHECKLIST_ITEMS.has(normalizeChecklistKey(text));
+      }
+
+      function resolveChecklistItemAssignee(text, fallbackAssignee) {
+        if (isAlwaysValeraChecklistItem(text)) return 'Валера';
+        return fallbackAssignee || 'Валера';
+      }
+
       function buildChecklistFromTemplate(type, defaultAssignee, doneIndices) {
         const items = DEFAULT_TEMPLATES[type] || [];
         const doneSet = new Set(doneIndices || []);
@@ -1272,7 +1301,7 @@ font-display: swap;
           id: 'c_' + (idx + 1),
           text: text,
           done: doneSet.has(idx),
-          assignee: text.includes('Алекс') ? 'Алекс' : (defaultAssignee || 'Валера'),
+          assignee: resolveChecklistItemAssignee(text, text.includes('Алекс') ? 'Алекс' : (defaultAssignee || 'Валера')),
           updatedBy: doneSet.has(idx) ? 'Валера' : '',
           updatedAt: doneSet.has(idx) ? '2026-12-09' : ''
         }));
@@ -2546,7 +2575,7 @@ font-display: swap;
           id: 'c_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
           text: clean,
           done: false,
-          assignee: assignee || task.assignee || state.actor,
+          assignee: resolveChecklistItemAssignee(clean, assignee || task.assignee || state.actor),
           updatedBy: state.actor,
           updatedAt: new Date().toISOString()
         });
@@ -3420,8 +3449,8 @@ font-display: swap;
             '<form data-add-item-form="1" class="flex items-center gap-1.5">' +
               '<input type="text" data-add-item-input="1" placeholder="Добавить пункт чеклиста..." class="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-teal-500" />' +
               '<select data-add-item-assignee="1" class="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-slate-200">' +
-                '<option value="Валера"' + ((task.createdBy || state.actor) === 'Валера' ? ' selected' : '') + '>ВК</option>' +
-                '<option value="Алекс"' + ((task.createdBy || state.actor) === 'Алекс' ? ' selected' : '') + '>АЛ</option>' +
+                '<option value="Валера"' + (((task.createdBy === 'Алекс' || task.assignee === 'Алекс') ? 'Алекс' : (task.createdBy || state.actor)) === 'Валера' ? ' selected' : '') + '>ВК</option>' +
+                '<option value="Алекс"' + (((task.createdBy === 'Алекс' || task.assignee === 'Алекс') ? 'Алекс' : (task.createdBy || state.actor)) === 'Алекс' ? ' selected' : '') + '>АЛ</option>' +
                 '<option value="Оба">Оба</option>' +
               '</select>' +
               '<button type="submit" class="px-2.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold">+</button>' +
@@ -3534,7 +3563,9 @@ font-display: swap;
         ntType.innerHTML = Object.keys(TYPE_CONFIG).map(k => '<option value="' + k + '">' + esc(TYPE_CONFIG[k].label) + '</option>').join('');
         ntType.addEventListener('change', () => {
           const cfg = TYPE_CONFIG[ntType.value];
-          if (cfg && cfg.defaultAssignee) {
+          if (state.actor === 'Алекс') {
+            document.getElementById('ntAssignee').value = (cfg && cfg.defaultAssignee === 'Оба') ? 'Оба' : 'Алекс';
+          } else if (cfg && cfg.defaultAssignee) {
             document.getElementById('ntAssignee').value = cfg.defaultAssignee;
           }
         });
@@ -3583,7 +3614,7 @@ font-display: swap;
         document.getElementById('newTaskBtn').addEventListener('click', () => {
           document.getElementById('ntTitle').value = '';
           document.getElementById('ntNotes').value = '';
-          document.getElementById('ntAssignee').value = (TYPE_CONFIG[ntType.value] && TYPE_CONFIG[ntType.value].defaultAssignee) || state.actor;
+          document.getElementById('ntAssignee').value = state.actor === 'Алекс' ? ((TYPE_CONFIG[ntType.value] && TYPE_CONFIG[ntType.value].defaultAssignee === 'Оба') ? 'Оба' : 'Алекс') : ((TYPE_CONFIG[ntType.value] && TYPE_CONFIG[ntType.value].defaultAssignee) || state.actor);
           ntNoDateEl.checked = false;
           ntDateEl.disabled = false;
           ntTimeEl.disabled = false;
@@ -3657,6 +3688,7 @@ font-display: swap;
           const tplItems = useTpl ? (state.templates[type] || []) : [];
 
           const creator = state.actor;
+          const defaultItemAssignee = (creator === 'Алекс' || assignee === 'Алекс') ? 'Алекс' : creator;
           const newTask = {
             id: type + '_' + Date.now(),
             type: type,
@@ -3672,7 +3704,7 @@ font-display: swap;
               id: 'c_' + (idx + 1),
               text: txt,
               done: false,
-              assignee: creator,
+              assignee: resolveChecklistItemAssignee(txt, defaultItemAssignee),
               updatedBy: '',
               updatedAt: ''
             })),
@@ -3848,7 +3880,7 @@ font-display: swap;
                 id: 'c_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1000),
                 text: c.text,
                 done: false,
-                assignee: c.assignee || src.assignee || state.actor,
+                assignee: resolveChecklistItemAssignee(c.text, c.assignee || src.assignee || state.actor),
                 updatedBy: '',
                 updatedAt: ''
               }));
@@ -4101,7 +4133,7 @@ font-display: swap;
               id: 'c_' + Date.now() + '_' + idx,
               text: txt,
               done: false,
-              assignee: task.createdBy || state.actor,
+              assignee: resolveChecklistItemAssignee(txt, (task.createdBy === 'Алекс' || task.assignee === 'Алекс' || state.actor === 'Алекс') ? 'Алекс' : (task.createdBy || state.actor)),
               updatedBy: '',
               updatedAt: ''
             };
