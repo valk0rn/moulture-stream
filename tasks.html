@@ -12,7 +12,7 @@
           document.documentElement.setAttribute('data-theme', 'light');
           document.documentElement.style.backgroundColor = '#e8ecf5';
         } else {
-          document.documentElement.style.backgroundColor = '#07012b';
+          document.documentElement.style.backgroundColor = '#0b0a1f';
         }
       } catch (_) {}
     })();
@@ -37,17 +37,17 @@ font-style: normal;
 font-display: swap;
 }
     :root {
-      --bg: #07012b;
-      --surface: #11064a;
-      --surface-subtle: #080230;
-      --surface-hover: #180b5e;
-      --border: rgba(255, 255, 255, 0.14);
-      --border-strong: rgba(255, 255, 255, 0.22);
-      --text: #ffffff;
-      --muted: rgba(199, 210, 254, 0.78);
-      --accent: #008b68;
-      --accent-hover: #00a37b;
-      --accent-soft: rgba(0, 139, 104, 0.22);
+      --bg: #0b0a1f;
+      --surface: #151432;
+      --surface-subtle: #100f28;
+      --surface-hover: #1f1d45;
+      --border: rgba(199, 210, 254, 0.18);
+      --border-strong: rgba(199, 210, 254, 0.30);
+      --text: #edf0ff;
+      --muted: rgba(199, 210, 254, 0.80);
+      --accent: #007e5f;
+      --accent-hover: #006b50;
+      --accent-soft: rgba(0, 126, 95, 0.22);
       --emerald: #6ee7b7;
       --amber: #fcd34d;
       --rose: #fb7185;
@@ -60,7 +60,7 @@ font-display: swap;
       overflow-y: scroll;
       scrollbar-gutter: stable;
       scrollbar-width: thin;
-      scrollbar-color: rgba(199, 210, 254, 0.25) #07012b;
+      scrollbar-color: rgba(199, 210, 254, 0.28) #0b0a1f;
       background-color: var(--bg);
     }
     input[type="date"],
@@ -83,7 +83,7 @@ font-display: swap;
       background: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(0, 139, 104, 0.14), transparent 65%);
     }
     .site-header {
-      background-color: rgba(7, 1, 43, 0.9);
+      background-color: rgba(11, 10, 31, 0.92);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
@@ -274,7 +274,7 @@ font-display: swap;
       background-color: var(--surface-hover);
     }
     .progress-fill {
-      background: linear-gradient(90deg, #008b68, #00a37b);
+      background: linear-gradient(90deg, #007e5f, #009470);
       transition: width 320ms var(--ease);
     }
     .task-card {
@@ -299,7 +299,7 @@ font-display: swap;
       outline-offset: 2px;
     }
     ::-webkit-scrollbar { width: 7px; height: 7px; }
-    ::-webkit-scrollbar-track { background: #07012b; }
+    ::-webkit-scrollbar-track { background: #0b0a1f; }
     ::-webkit-scrollbar-thumb { background: rgba(199, 210, 254, 0.22); border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(199, 210, 254, 0.38); }
     @media (prefers-reduced-motion: reduce) {
@@ -330,6 +330,63 @@ font-display: swap;
       color: var(--text);
     }
     .theme-toggle-btn .icon-moon { display: none; }
+
+    /* === Refined Dark Theme Harmonization (desaturated indigo surfaces, unified modals, AA slate-500) === */
+    html:not([data-theme="light"]) body {
+      background-color: #0b0a1f !important;
+      color: #edf0ff;
+    }
+    html:not([data-theme="light"]) .bg-\[\#07012b\] { background-color: #0b0a1f !important; }
+    html:not([data-theme="light"]) .bg-\[\#07012b\]\/70 { background-color: rgba(11, 10, 31, 0.78) !important; }
+    html:not([data-theme="light"]) .bg-\[\#07012b\]\/80 { background-color: rgba(11, 10, 31, 0.82) !important; }
+    html:not([data-theme="light"]) .bg-\[\#080230\] { background-color: #100f28 !important; }
+    html:not([data-theme="light"]) .bg-\[\#0b033b\]\/80 { background-color: rgba(16, 15, 40, 0.88) !important; }
+    html:not([data-theme="light"]) .bg-\[\#11064a\] { background-color: #151432 !important; }
+    html:not([data-theme="light"]) .bg-\[\#11064a\]\/85 { background-color: rgba(21, 20, 50, 0.92) !important; }
+    html:not([data-theme="light"]) .bg-\[\#180b5e\],
+    html:not([data-theme="light"]) .hover\:bg-\[\#180b5e\]:hover { background-color: #1f1d45 !important; }
+
+    /* Unify cold Tailwind slate modals & panels with the refined indigo palette */
+    html:not([data-theme="light"]) .bg-slate-900,
+    html:not([data-theme="light"]) .bg-slate-900\/95,
+    html:not([data-theme="light"]) .bg-slate-900\/90,
+    html:not([data-theme="light"]) .bg-slate-900\/85,
+    html:not([data-theme="light"]) .bg-slate-900\/80,
+    html:not([data-theme="light"]) .bg-slate-900\/70,
+    html:not([data-theme="light"]) .bg-slate-900\/60,
+    html:not([data-theme="light"]) .bg-slate-900\/50,
+    html:not([data-theme="light"]) .bg-slate-900\/40 { background-color: #151432 !important; }
+    html:not([data-theme="light"]) .bg-slate-950,
+    html:not([data-theme="light"]) .bg-slate-950\/90,
+    html:not([data-theme="light"]) .bg-slate-950\/85,
+    html:not([data-theme="light"]) .bg-slate-950\/80,
+    html:not([data-theme="light"]) .bg-slate-950\/70,
+    html:not([data-theme="light"]) .bg-slate-950\/60,
+    html:not([data-theme="light"]) .bg-slate-950\/50,
+    html:not([data-theme="light"]) .bg-slate-950\/40 { background-color: #100f28 !important; }
+    html:not([data-theme="light"]) .bg-slate-800,
+    html:not([data-theme="light"]) .bg-slate-800\/80,
+    html:not([data-theme="light"]) .bg-slate-800\/70,
+    html:not([data-theme="light"]) .bg-slate-800\/60,
+    html:not([data-theme="light"]) .hover\:bg-slate-800:hover,
+    html:not([data-theme="light"]) .hover\:bg-slate-800\/70:hover { background-color: #1f1d45 !important; }
+    html:not([data-theme="light"]) .bg-slate-700,
+    html:not([data-theme="light"]) .bg-slate-700\/60,
+    html:not([data-theme="light"]) .hover\:bg-slate-700:hover { background-color: #292659 !important; }
+
+    /* Crisp tinted borders & WCAG AA contrast for muted labels */
+    html:not([data-theme="light"]) .border-slate-800,
+    html:not([data-theme="light"]) .border-slate-800\/80,
+    html:not([data-theme="light"]) .border-white\/10 { border-color: rgba(199, 210, 254, 0.16) !important; }
+    html:not([data-theme="light"]) .border-slate-700,
+    html:not([data-theme="light"]) .border-slate-700\/80,
+    html:not([data-theme="light"]) .border-white\/15,
+    html:not([data-theme="light"]) .border-white\/14 { border-color: rgba(199, 210, 254, 0.26) !important; }
+    html:not([data-theme="light"]) .text-slate-500 { color: #9aa5c4 !important; }
+    html:not([data-theme="light"]) .text-white:not(.btn-accent):not(.bg-teal-600):not(.bg-rose-600):not(.bg-emerald-600) { color: #edf0ff; }
+    html:not([data-theme="light"]) .bg-teal-600 { background-color: #007e5f !important; }
+    html:not([data-theme="light"]) .hover\:bg-teal-500:hover { background-color: #006b50 !important; }
+
     html[data-theme="light"] .theme-toggle-btn .icon-sun { display: none; }
     html[data-theme="light"] .theme-toggle-btn .icon-moon { display: block; }
     html[data-theme="light"] .theme-toggle-btn:hover {
@@ -3713,7 +3770,7 @@ font-display: swap;
             document.documentElement.style.backgroundColor = '#e8ecf5';
           } else {
             document.documentElement.removeAttribute('data-theme');
-            document.documentElement.style.backgroundColor = '#07012b';
+            document.documentElement.style.backgroundColor = '#0b0a1f';
           }
           if (btn) {
             btn.title = isLight ? 'Тёмная тема' : 'Светлая тема';
