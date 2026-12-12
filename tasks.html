@@ -2920,13 +2920,14 @@ font-display: swap;
         lsSet(MOVED_REPEATS_KEY, JSON.stringify(map));
       }
 
-      function hasMovedIterationForTitle(type, repTitle) {
+      function hasMovedIterationForTitle(srcId, type, repTitle, srcTitle) {
         const cleanRep = String(repTitle || '').trim().toLowerCase().replace(/ё/g, 'е');
-        if (!cleanRep) return false;
+        const cleanSrc = String(srcTitle || '').trim().toLowerCase().replace(/ё/g, 'е');
+        if (!cleanRep || cleanRep === cleanSrc) return false;
         const hasNumber = /\d+/.test(cleanRep);
         if (!hasNumber) return false;
         return state.tasks.some(t => {
-          if (!t || t.type !== type) return false;
+          if (!t || t.id === srcId || t.type !== type) return false;
           const tTitle = String(t.title || '').trim().toLowerCase().replace(/ё/g, 'е');
           if (tTitle === cleanRep) return true;
           // Match e.g. "грайндхаус 47: новое аниме" against generated "грайндхаус 47"
@@ -2955,6 +2956,11 @@ font-display: swap;
         const step = getRepeatStepIndex(src.date, targetDateIso, src.repeat || 'weekly');
         if (step <= 0) return raw;
 
+        // 0) Игрострим -> всегда "Игрострим:" без динамического номера (название игры вписывается вручную)
+        if (src.type === 'game_stream' || /^игрострим(?:\s|:|—|–|-|\(|$)/i.test(raw)) {
+          return 'Игрострим:';
+        }
+
         // 1) Грайндхаус 46: Majocco Club -> Грайндхаус 47 (clean subtitle & increment)
         const ghMatch = raw.match(/^(грайндхаус(?:\s*(?:№|#))?\s*)(\d+)(?:[\s:—–-].*)?$/i);
         if (ghMatch || (src.type === 'grindhouse' && /\d+/.test(raw))) {
@@ -2971,9 +2977,9 @@ font-display: swap;
           return epMatch[1] + (Number(epMatch[2]) + step) + epMatch[3];
         }
 
-        // 3) Fallback for any Poll or Main Stream card containing a stream number (e.g., "... эфира 238 ...")
+        // 3) Fallback for any Poll or Main Stream card containing a stream number
         if (src.type === 'main_stream' || /опрос/i.test(raw)) {
-          const anyNum = raw.match(/^(.*?)(\d+)(.*)$/);
+          const anyNum = raw.match(/^(.*?)(\d+)(.*)$/);
           if (anyNum) {
             return anyNum[1] + (Number(anyNum[2]) + step) + anyNum[3];
           }
@@ -2983,10 +2989,11 @@ font-display: swap;
       }
 
       function normalizeSeriesKey(title) {
-        let s = String(title || '').trim().toLowerCase().replace(/ё/g, 'е');
-        if (/^грайндхаус/.test(s)) return 'грайндхаус';
-        if (/^опрос\s+после\s+эфира/.test(s)) return 'опрос после эфира';
-        if (/^эфир/.test(s)) return 'эфир';
+        const s = String(title || '').trim().toLowerCase().replace(/ё/g, 'е');
+        if (/^игрострим(?:\s|:|—|–|-|\(|$)/.test(s)) return 'игрострим';
+        if (/^грайндхаус(?:\s|:|—|–|-|№|#|$)/.test(s)) return 'грайндхаус';
+        if (/^опрос\s+после\s+эфира(?:\s|:|—|–|-|№|#|$)/.test(s)) return 'опрос после эфира';
+        if (/^эфир(?:\s|:|—|–|-|№|#|$)/.test(s)) return 'эфир';
         return s.replace(/\s+/g, ' ');
       }
 
@@ -3384,7 +3391,7 @@ font-display: swap;
             dates.forEach(rDate => {
               const repTitle = buildRepeatedTitle(src, rDate);
               if (movedSlots[src.id + '|' + rDate]) return;
-              if (hasMovedIterationForTitle(src.type, repTitle)) return;
+              if (hasMovedIterationForTitle(src.id, src.type, repTitle, src.title)) return;
               const movedAway = state.tasks.some(t => t && t.repeatSourceId === src.id && t.originalRepeatDate === rDate);
               if (movedAway) return;
               const existing = allTasksByDate[rDate] || [];
