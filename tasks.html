@@ -755,12 +755,12 @@ font-display: swap;
         </div>
 
         <div class="admin-header-right">
-          <label id="tasksAutoPollWrap" class="poll-toggle hidden lg:inline-flex" title="Автоматически подтягивать изменения из Штаба каждые 30 секунд">
+          <label id="tasksAutoPollWrap" class="poll-toggle hidden sm:inline-flex" title="Автообновление из Штаба каждые 30 секунд">
             <input id="tasksAutoPollCb" type="checkbox" />
-            <span>Автообновление (30 с)</span>
+            <span>Авто↻</span>
           </label>
-          <button type="button" id="syncNowBtn" title="Синхронизировать со Штабом Мультура" class="admin-btn-primary">
-            <span id="syncDot" class="w-2 h-2 rounded-full bg-white/75"></span>
+          <button type="button" id="syncNowBtn" title="Синхронизировать со Штабом Мультура" class="admin-btn-secondary">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
             <span id="syncLabel" class="hidden sm:inline">Обновить</span>
           </button>
           <button type="button" id="openSettingsBtn" class="admin-btn-secondary">
@@ -1658,16 +1658,16 @@ font-display: swap;
         const dot = document.getElementById('syncDot');
         const label = document.getElementById('syncLabel');
         if (!state.apiUrl) {
-          dot.className = 'w-2 h-2 rounded-full bg-white/55';
+          dot.className = 'w-2 h-2 rounded-full bg-slate-400';
           label.textContent = 'Локально';
         } else if (state.syncState === 'syncing') {
-          dot.className = 'w-2 h-2 rounded-full bg-amber-300 animate-pulse';
+          dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
           label.textContent = 'Синхр...';
         } else if (state.syncState === 'synced') {
-          dot.className = 'w-2 h-2 rounded-full bg-emerald-200';
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
           label.textContent = 'Обновить';
         } else {
-          dot.className = 'w-2 h-2 rounded-full bg-rose-300';
+          dot.className = 'w-2 h-2 rounded-full bg-rose-500';
           label.textContent = 'Повторить';
         }
       }
