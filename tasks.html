@@ -1074,6 +1074,26 @@ font-display: swap;
     </div>
   </div>
 
+
+  <!-- Conflict Resolution Modal (Simultaneous Edit Protection) -->
+  <div id="conflictModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#07012b]/80 backdrop-blur-sm">
+    <div class="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-md shadow-2xl p-5 space-y-4 fade-in">
+      <div class="space-y-1.5">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
+          <h3 class="text-sm font-semibold text-white">Конфликт сохранения</h3>
+        </div>
+        <p id="conflictMessage" class="text-xs text-slate-300 leading-relaxed"></p>
+      </div>
+      <div id="conflictDiffList" class="rounded-lg border border-slate-800 bg-slate-950/70 p-3 space-y-1.5 text-[11px] text-slate-300 max-h-44 overflow-y-auto"></div>
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2 text-xs pt-1">
+        <button type="button" id="conflictTakeRemoteBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700 font-medium">Взять версию соавтора</button>
+        <button type="button" id="conflictOverwriteBtn" class="px-3 py-1.5 rounded-lg bg-rose-600/90 hover:bg-rose-500 text-white font-semibold">Перезаписать моей</button>
+        <button type="button" id="conflictMergeBtn" class="px-3.5 py-1.5 rounded-lg bg-[#007e5f] hover:bg-[#006b50] text-white font-semibold">Объединить</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -1490,6 +1510,9 @@ font-display: swap;
         selectedTaskId: null,
         inspectorDirtyTaskId: null,
         inspectorSaving: false,
+        inspectorBaseTask: null,
+        inspectorBaseUpdatedAt: '',
+        pendingConflict: null,
         selectedTemplateType: 'main_stream',
         tasks: [],
         templates: JSON.parse(JSON.stringify(DEFAULT_TEMPLATES)),
@@ -1972,9 +1995,29 @@ font-display: swap;
             if (/^\s*</.test(rawText)) throw new Error('Скрипт вернул HTML вместо JSON (проверь доступ «Все» в Apps Script)');
             throw new Error('Некорректный ответ Штаба');
           }
+          if (data && data.conflict && data.serverTask) {
+            state.syncState = 'synced';
+            state.lastSyncedAt = data.serverTime || new Date().toISOString();
+            updateSyncBadge();
+            if (payload && payload.action === 'upsert_task' && payload.task) {
+              openConflictModal(payload.task, data.serverTask, data.serverUpdatedBy, data.serverUpdatedAt);
+            }
+            return data;
+          }
           if (!data.ok) throw new Error(data.error || 'Ошибка записи');
           state.syncState = 'synced';
           state.lastSyncedAt = data.serverTime || new Date().toISOString();
+          if (payload && payload.action === 'upsert_task' && data.task && data.task.id) {
+            const localMatch = state.tasks.find(t => t.id === data.task.id);
+            if (localMatch && data.task.updatedAt) {
+              localMatch.updatedAt = data.task.updatedAt;
+              if (data.task.updatedBy) localMatch.updatedBy = data.task.updatedBy;
+              saveLocal();
+              if (state.selectedTaskId === localMatch.id && !state.pendingConflict) {
+                captureInspectorBase(localMatch);
+              }
+            }
+          }
           updateSyncBadge();
           return data;
         } catch (err) {
@@ -2042,13 +2085,128 @@ font-display: swap;
         }
       }
 
+      function captureInspectorBase(task) {
+        if (!task) {
+          state.inspectorBaseTask = null;
+          state.inspectorBaseUpdatedAt = '';
+          return;
+        }
+        try {
+          state.inspectorBaseTask = JSON.parse(JSON.stringify(task));
+        } catch (_) {
+          state.inspectorBaseTask = Object.assign({}, task);
+        }
+        state.inspectorBaseUpdatedAt = String(task.updatedAt || '');
+      }
+
+      function getBaseUpdatedAtForTask(task) {
+        if (!task) return '';
+        if (state.inspectorBaseTask && state.inspectorBaseTask.id === task.id && state.inspectorBaseUpdatedAt) {
+          return state.inspectorBaseUpdatedAt;
+        }
+        return String(task.updatedAt || '');
+      }
+
+      function describeConflictDiffs(localTask, remoteTask) {
+        const diffs = [];
+        const fieldLabels = {
+          title: 'Название',
+          date: 'Дата',
+          time: 'Время',
+          assignee: 'Ответственный',
+          status: 'Статус',
+          priority: 'Приоритет',
+          type: 'Категория',
+          notes: 'Заметка'
+        };
+        Object.keys(fieldLabels).forEach(k => {
+          const lv = String(localTask[k] || '').trim();
+          const rv = String(remoteTask[k] || '').trim();
+          if (lv !== rv) {
+            if (k === 'notes') {
+              diffs.push('Заметка изменена с обеих сторон (при объединении сохранятся обе)');
+            } else {
+              diffs.push(fieldLabels[k] + ': у тебя «' + (lv || '—') + '», у соавтора «' + (rv || '—') + '»');
+            }
+          }
+        });
+        const lCl = Array.isArray(localTask.checklist) ? localTask.checklist : [];
+        const rCl = Array.isArray(remoteTask.checklist) ? remoteTask.checklist : [];
+        if (JSON.stringify(lCl) !== JSON.stringify(rCl)) {
+          const lDone = lCl.filter(c => c.done).length;
+          const rDone = rCl.filter(c => c.done).length;
+          diffs.push('Чек-лист: у тебя ' + lDone + '/' + lCl.length + ', у соавтора ' + rDone + '/' + rCl.length + ' (пункты сольются автоматически)');
+        }
+        if (diffs.length === 0) {
+          diffs.push('Обновлены служебные метаданные карточки.');
+        }
+        return diffs;
+      }
+
+      function mergeConflictingTasks(baseTask, localTask, remoteTask) {
+        const base = baseTask && baseTask.id === localTask.id ? baseTask : {};
+        const merged = Object.assign({}, remoteTask, { id: localTask.id });
+        const scalarFields = ['title', 'type', 'date', 'time', 'assignee', 'status', 'priority', 'archived'];
+        scalarFields.forEach(f => {
+          const bv = base[f];
+          const lv = localTask[f];
+          const rv = remoteTask[f];
+          const localChanged = lv !== bv;
+          const remoteChanged = rv !== bv;
+          if (localChanged && !remoteChanged) merged[f] = lv;
+          else if (!localChanged && remoteChanged) merged[f] = rv;
+          else if (localChanged && remoteChanged) merged[f] = lv;
+        });
+        const bNotes = String(base.notes || '').trim();
+        const lNotes = String(localTask.notes || '').trim();
+        const rNotes = String(remoteTask.notes || '').trim();
+        if (lNotes !== bNotes && rNotes !== bNotes && lNotes !== rNotes) {
+          merged.notes = rNotes + '\n---\n' + lNotes;
+        } else if (lNotes !== bNotes) {
+          merged.notes = lNotes;
+        } else {
+          merged.notes = rNotes;
+        }
+        merged.checklist = mergeChecklistsSafely(localTask.checklist, remoteTask.checklist);
+        merged.repeat = localTask.repeat || remoteTask.repeat || '';
+        merged.manuallyEdited = true;
+        merged.updatedAt = new Date().toISOString();
+        merged.updatedBy = state.actor;
+        return merged;
+      }
+
+      function openConflictModal(localTask, remoteTask, remoteBy, remoteUpdatedAt) {
+        state.pendingConflict = {
+          taskId: localTask.id,
+          localTask: JSON.parse(JSON.stringify(localTask)),
+          remoteTask: JSON.parse(JSON.stringify(remoteTask)),
+          baseTask: state.inspectorBaseTask && state.inspectorBaseTask.id === localTask.id
+            ? JSON.parse(JSON.stringify(state.inspectorBaseTask))
+            : null
+        };
+        const who = remoteBy ? shortAuthor(remoteBy) : 'Соавтор';
+        let timeStr = '';
+        if (remoteUpdatedAt) {
+          const d = new Date(remoteUpdatedAt);
+          if (!isNaN(d.getTime())) {
+            timeStr = ' в ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+          }
+        }
+        document.getElementById('conflictMessage').textContent =
+          'Пока ты редактировал задачу «' + (localTask.title || remoteTask.title || '') + '», ' + who + ' уже сохранил изменения' + timeStr + '. Выбери, как поступить:';
+        const diffEl = document.getElementById('conflictDiffList');
+        const diffs = describeConflictDiffs(localTask, remoteTask);
+        diffEl.innerHTML = diffs.map(line => '<div class="leading-snug">• ' + esc(line) + '</div>').join('');
+        openModal('conflictModal');
+      }
+
       async function manualSaveInspectorTask() {
         if (!state.selectedTaskId || state.inspectorSaving) return;
         const task = state.tasks.find(t => t.id === state.selectedTaskId);
         if (!task) return;
 
         // Flush any currently edited input/textarea/select fields inside the inspector
-        const panel = document.getElementById('inspectorContent');
+        const panel = document.getElementById('inspectorContent') || document.getElementById('inspectorPanel');
         if (panel) {
           panel.querySelectorAll('[data-edit-field]').forEach(el => {
             const field = el.dataset.editField;
@@ -2058,6 +2216,7 @@ font-display: swap;
           });
         }
 
+        const baseUpdatedAt = getBaseUpdatedAtForTask(task);
         task.updatedAt = new Date().toISOString();
         task.updatedBy = state.actor;
         state.inspectorSaving = true;
@@ -2065,8 +2224,15 @@ font-display: swap;
         syncSaveButtonState();
 
         let ok = true;
+        let hadConflict = false;
         if (state.apiUrl) {
-          const res = await postToSheet({ action: 'upsert_task', task: task, actor: state.actor }, false);
+          const res = await postToSheet({
+            action: 'upsert_task',
+            task: task,
+            actor: state.actor,
+            baseUpdatedAt: baseUpdatedAt
+          }, false);
+          hadConflict = Boolean(res && res.conflict);
           ok = Boolean(res && res.ok);
         } else {
           await new Promise(r => setTimeout(r, 180));
@@ -2075,8 +2241,11 @@ font-display: swap;
         state.inspectorSaving = false;
         if (ok) {
           state.inspectorDirtyTaskId = null;
+          captureInspectorBase(task);
           renderAll();
           toast(state.apiUrl ? 'Карточка сохранена в Штабе' : 'Карточка сохранена');
+        } else if (hadConflict) {
+          syncSaveButtonState();
         } else {
           syncSaveButtonState();
         }
@@ -2181,7 +2350,7 @@ font-display: swap;
         renderAll();
 
         if (metaChanged) {
-          postToSheet({ action: 'upsert_task', task: task, actor: state.actor }, true);
+          postToSheet({ action: 'upsert_task', task: task, actor: state.actor, baseUpdatedAt: getBaseUpdatedAtForTask(task) }, true);
         } else {
           postToSheet({
             action: 'toggle_item',
@@ -3541,6 +3710,7 @@ font-display: swap;
             state.selectedTaskId = null;
             state.inspectorDirtyTaskId = null;
             state.inspectorSaving = false;
+            captureInspectorBase(null);
             renderAll();
             return;
           }
@@ -3564,6 +3734,7 @@ font-display: swap;
               state.inspectorSaving = false;
             }
             state.selectedTaskId = card.dataset.selectTask;
+            captureInspectorBase(state.tasks.find(t => t.id === state.selectedTaskId) || null);
             renderAll();
             return;
           }
@@ -4094,6 +4265,61 @@ font-display: swap;
           state.confirmCallback = null;
           closeModal('confirmModal');
           if (typeof cb === 'function') cb();
+        });
+
+        // Conflict resolution modal actions
+        document.getElementById('conflictTakeRemoteBtn').addEventListener('click', () => {
+          const c = state.pendingConflict;
+          state.pendingConflict = null;
+          closeModal('conflictModal');
+          if (!c) return;
+          const idx = state.tasks.findIndex(t => t.id === c.taskId);
+          if (idx !== -1) {
+            const remote = Object.assign({}, c.remoteTask, { repeat: state.tasks[idx].repeat || c.remoteTask.repeat || '' });
+            state.tasks[idx] = remote;
+            captureInspectorBase(remote);
+          }
+          state.inspectorDirtyTaskId = null;
+          saveLocal();
+          renderAll();
+          toast('Загружена версия соавтора из Штаба', 'info');
+        });
+
+        document.getElementById('conflictOverwriteBtn').addEventListener('click', async () => {
+          const c = state.pendingConflict;
+          state.pendingConflict = null;
+          closeModal('conflictModal');
+          if (!c) return;
+          const task = state.tasks.find(t => t.id === c.taskId) || c.localTask;
+          task.updatedAt = new Date().toISOString();
+          task.updatedBy = state.actor;
+          saveLocal();
+          const res = await postToSheet({ action: 'upsert_task', task: task, actor: state.actor, forceOverwrite: true }, false);
+          if (res && res.ok) {
+            state.inspectorDirtyTaskId = null;
+            captureInspectorBase(task);
+            renderAll();
+            toast('Сохранена твоя версия в Штабе');
+          }
+        });
+
+        document.getElementById('conflictMergeBtn').addEventListener('click', async () => {
+          const c = state.pendingConflict;
+          state.pendingConflict = null;
+          closeModal('conflictModal');
+          if (!c) return;
+          const merged = mergeConflictingTasks(c.baseTask, c.localTask, c.remoteTask);
+          const idx = state.tasks.findIndex(t => t.id === c.taskId);
+          if (idx !== -1) state.tasks[idx] = merged;
+          saveLocal();
+          renderAll();
+          const res = await postToSheet({ action: 'upsert_task', task: merged, actor: state.actor, forceOverwrite: true }, false);
+          if (res && res.ok) {
+            state.inspectorDirtyTaskId = null;
+            captureInspectorBase(merged);
+            renderAll();
+            toast('Правки объединены и сохранены в Штабе');
+          }
         });
       }
 
