@@ -392,6 +392,8 @@ font-display: swap;
     /* === Episode Header & Toolbar === */
     .episode-banner {
       max-width: 780px;
+      margin-left: auto;
+      margin-right: auto;
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
@@ -437,6 +439,8 @@ font-display: swap;
     }
     .episode-toolbar {
       max-width: 780px;
+      margin-left: auto;
+      margin-right: auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -465,6 +469,8 @@ font-display: swap;
       flex-direction: column;
       gap: 12px;
       max-width: 780px;
+      margin-left: auto;
+      margin-right: auto;
     }
     .plan-block {
       border-radius: 12px;
@@ -1158,7 +1164,7 @@ font-display: swap;
           if (d.amount) meta.push(formatCurrencyShort(d.amount, d.currency));
           if (d.platform) meta.push(String(d.platform).trim());
           const header = (idx + 1) + '. ' + author + (meta.length ? ' (' + meta.join(', ') + ')' : '') + ':';
-          return header + '\n' + String(d.message || '').trim();
+          return header + '\n' + String(d.message || '').trim() + '\n\nВК:\n\nАЛ:';
         }).join('\n\n');
       }
 
