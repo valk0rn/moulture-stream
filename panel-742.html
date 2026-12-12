@@ -650,18 +650,17 @@ align-items: end;
 display: flex;
 flex-direction: column;
 gap: 14px;
+max-width: 780px;
 }
 .q-card {
 background: var(--surface);
 border: 1px solid var(--border);
-border-left: 3px solid var(--accent);
 border-radius: 12px;
 padding: 20px 22px;
 transition: opacity 200ms var(--ease), border-color 200ms var(--ease), background-color 200ms var(--ease);
 }
 .q-card.answered {
 opacity: 0.56;
-border-left-color: var(--border-strong);
 background: var(--surface-subtle);
 }
 .q-meta {
@@ -697,13 +696,12 @@ color: var(--emerald);
 font-variant-numeric: tabular-nums;
 }
 .q-text {
-font-size: var(--text-heading);
-line-height: 1.6;
+font-size: 1.1875rem;
+line-height: 1.62;
 color: var(--muted);
 white-space: pre-wrap;
 word-break: break-word;
 margin: 0;
-max-width: 65ch;
 }
 .ans-label {
 display: inline-flex;
