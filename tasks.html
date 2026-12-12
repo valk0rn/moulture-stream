@@ -1295,7 +1295,9 @@ font-display: swap;
       }
 
       function buildChecklistFromTemplate(type, defaultAssignee, doneIndices) {
-        const items = DEFAULT_TEMPLATES[type] || [];
+        const items = (typeof state !== 'undefined' && state && state.templates && Array.isArray(state.templates[type]))
+          ? state.templates[type]
+          : (DEFAULT_TEMPLATES[type] || []);
         const doneSet = new Set(doneIndices || []);
         return items.map((text, idx) => ({
           id: 'c_' + (idx + 1),
@@ -3308,9 +3310,9 @@ font-display: swap;
                   '</button>'
                 ) : '') +
                 (isInMonth && showNewsStubs && dateIso >= todayIso && !newsDays.has(dateIso) ? (
-                  '<button type="button" data-create-stub-type="daily_news" data-create-stub-date="' + dateIso + '" title="Болванка: минимум 1 Новость в день (без дедлайна по времени). Кликни, чтобы создать карточку" class="w-full text-left px-1.5 py-1 rounded-md border text-[11px] leading-tight transition-all flex items-start gap-1.5 bg-slate-950/85 text-[#c7d2fe]/80 ' + getAuthorBorder({ assignee: 'Валера', createdBy: 'Валера' }, false) + (state.actor !== 'Валера' ? ' opacity-[0.15] blur-[0.75px] hover:opacity-100 hover:blur-none' : '') + '">' +
+                  '<button type="button" data-create-stub-type="daily_news" data-create-stub-date="' + dateIso + '" title="Повтор (ежедневно): Новость по актуальному шаблону. Кликни, чтобы открыть и отредактировать" class="w-full text-left px-1.5 py-1 rounded-md border border-dashed text-[11px] leading-tight transition-all flex items-start gap-1.5 bg-slate-950/85 text-[#c7d2fe]/80 ' + getAuthorBorder({ assignee: 'Валера', createdBy: 'Валера' }, false) + (state.actor !== 'Валера' ? ' opacity-[0.15] blur-[0.75px] hover:opacity-100 hover:blur-none' : '') + '">' +
                     '<span class="w-1.5 h-1.5 rounded-full mt-1 shrink-0 ' + TYPE_CONFIG.daily_news.dot + '"></span>' +
-                    '<span class="truncate">Новость</span>' +
+                    '<span class="truncate"><span class="opacity-70 mr-0.5">↻</span>Новость</span>' +
                   '</button>'
                 ) : '') +
               '</div>' +
@@ -4130,6 +4132,9 @@ font-display: swap;
             };
             state.tasks.unshift(newTask);
             state.selectedTaskId = newTask.id;
+            state.inspectorDirtyTaskId = null;
+            state.inspectorSaving = false;
+            captureInspectorBase(newTask);
             saveLocal();
             renderAll();
 
