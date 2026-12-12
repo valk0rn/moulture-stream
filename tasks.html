@@ -2949,6 +2949,34 @@ font-display: swap;
         return arr.filter(d => d > fromDateIso && d < toDateIso).length;
       }
 
+      function isOnRepeatCadence(srcDateIso, candidateDateIso, rule) {
+        const sMs = parseIsoDateUtc(srcDateIso);
+        const cMs = parseIsoDateUtc(candidateDateIso);
+        if (sMs === null || cMs === null || cMs <= sMs) return false;
+        const diffDays = Math.round((cMs - sMs) / 86400000);
+        if (rule === 'weekly') return diffDays > 0 && (diffDays % 7 === 0);
+        if (rule === 'daily') return diffDays > 0;
+        if (rule === 'monthly') {
+          const sp = String(srcDateIso).split('-').map(Number);
+          const cp = String(candidateDateIso).split('-').map(Number);
+          return cp[2] === sp[2];
+        }
+        return false;
+      }
+
+      function countExtraInsertedBetween(src, seriesKey, targetDateIso) {
+        if (!src || !src.date || !targetDateIso || !isNumberedSeriesKey(seriesKey)) return 0;
+        const rule = src.repeat || 'weekly';
+        return state.tasks.filter(t => {
+          if (!t || t.archived || t.id === src.id || t.type !== src.type || !t.date) return false;
+          if (normalizeSeriesKey(t.title) !== seriesKey) return false;
+          if (!(t.date > src.date && t.date < targetDateIso)) return false;
+          if (t.isRepeatInstance || t.repeatSourceId === src.id || t.originalRepeatDate) return false;
+          if (isOnRepeatCadence(src.date, t.date, rule)) return false;
+          return true;
+        }).length;
+      }
+
       function isNumberedSeriesKey(seriesKey) {
         return seriesKey === 'эфир' || seriesKey === 'грайндхаус' || seriesKey === 'опрос после эфира';
       }
@@ -3004,7 +3032,8 @@ font-display: swap;
         if (rawStep <= 0) return raw;
         const sKey = normalizeSeriesKey(raw);
         const skippedBefore = isNumberedSeriesKey(sKey) ? countSkippedBetween(sKey, src.date, targetDateIso) : 0;
-        const step = Math.max(1, rawStep - skippedBefore);
+        const extraBefore = isNumberedSeriesKey(sKey) ? countExtraInsertedBetween(src, sKey, targetDateIso) : 0;
+        const step = Math.max(1, rawStep - skippedBefore + extraBefore);
 
         // 0) Игрострим -> всегда "Игрострим:" без динамического номера (название игры вписывается вручную)
         if (src.type === 'game_stream' || /^игрострим(?:\s|:|—|–|-|\(|$)/i.test(raw)) {
@@ -4075,14 +4104,37 @@ font-display: swap;
             updatedBy: creator
           };
           state.tasks.unshift(newTask);
+          const insSeriesKey = normalizeSeriesKey(newTask.title);
+          const shiftedUp = [];
+          if (newTask.date && isNumberedSeriesKey(insSeriesKey)) {
+            const nowIso = newTask.updatedAt;
+            state.tasks.forEach(t => {
+              if (!t || t.archived || t.id === newTask.id || t.type !== newTask.type || !t.date) return;
+              if (normalizeSeriesKey(t.title) !== insSeriesKey) return;
+              if (t.date > newTask.date) {
+                const tNum = extractSeriesNumber(t.title);
+                if (tNum !== null) {
+                  t.title = shiftSeriesTitleNumber(t.title, +1);
+                  t.manuallyEdited = true;
+                  t.updatedAt = nowIso;
+                  t.updatedBy = state.actor;
+                  shiftedUp.push(t);
+                }
+              }
+            });
+          }
           state.selectedTaskId = newTask.id;
+          captureInspectorBase(newTask);
           if (state.view === 'templates') state.view = 'calendar';
           if (!newTask.date && state.view === 'calendar') state.showDatelessDrawer = true;
           saveLocal();
           closeModal('newTaskModal');
           renderAll();
-          toast('Создана задача «' + title + '»');
+          toast(shiftedUp.length > 0 ? ('Создана задача «' + title + '», перенумеровано следующих: ' + shiftedUp.length) : ('Создана задача «' + title + '»'));
           postToSheet({ action: 'upsert_task', task: newTask, actor: state.actor }, true);
+          shiftedUp.forEach(t => {
+            postToSheet({ action: 'upsert_task', task: t, actor: state.actor }, true);
+          });
         });
 
         // Close modals via data-close-modal
@@ -4227,7 +4279,15 @@ font-display: swap;
                   });
                 }
                 if (isNumberedSeriesKey(delSeriesKey)) {
-                  addSkippedRepeatDate(delSeriesKey, delDate);
+                  const wasOnRepeatSlot = Boolean(task.isRepeatInstance || task.repeatSourceId || task.originalRepeatDate) ||
+                    state.tasks.some(src =>
+                      src && src.repeat && src.id !== tid && src.type === task.type &&
+                      normalizeSeriesKey(src.title) === delSeriesKey &&
+                      isOnRepeatCadence(src.date, delDate, src.repeat)
+                    );
+                  if (wasOnRepeatSlot) {
+                    addSkippedRepeatDate(delSeriesKey, delDate);
+                  }
                 }
               }
               if (wasRepeatingRule) {
