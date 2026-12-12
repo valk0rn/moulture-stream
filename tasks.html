@@ -852,6 +852,7 @@ font-display: swap;
       const ACTOR_KEY = 'moulture_tasks_v1_actor';
       const API_KEY = 'moulture_tasks_v1_api_url';
       const AUTOSYNC_KEY = 'moulture_tasks_v1_autosync';
+      const REPEAT_RULES_KEY = 'moulture_tasks_v1_repeats';
 
       const TYPE_CONFIG = {
         main_stream:  { label: 'Эфир',            short: 'Эфир',     defaultAssignee: 'Оба',    badge: 'bg-teal-500/15 text-teal-300 border-teal-500/30',     dot: 'bg-teal-400' },
@@ -1802,6 +1803,7 @@ font-display: swap;
       }
 
       function touchTask(task) {
+        task.manuallyEdited = true;
         task.updatedAt = new Date().toISOString();
         task.updatedBy = state.actor;
         markInspectorDirty(task.id);
@@ -1890,6 +1892,7 @@ font-display: swap;
         item.assignee = next;
         item.updatedBy = state.actor;
         item.updatedAt = new Date().toISOString();
+        task.manuallyEdited = true;
         task.updatedAt = item.updatedAt;
         task.updatedBy = state.actor;
         const metaChanged = syncWaitingStatusAfterChecklistChange(task);
@@ -1916,6 +1919,7 @@ font-display: swap;
         const task = state.tasks.find(t => t.id === taskId);
         if (!task) return;
         task[field] = value;
+        task.manuallyEdited = true;
         task.updatedAt = new Date().toISOString();
         task.updatedBy = state.actor;
         markInspectorDirty(task.id);
@@ -2027,22 +2031,103 @@ font-display: swap;
         updateSyncBadge();
       }
 
+      function loadRepeatRules() {
+        try {
+          const raw = localStorage.getItem(REPEAT_RULES_KEY);
+          const parsed = raw ? JSON.parse(raw) : {};
+          return (parsed && typeof parsed === 'object') ? parsed : {};
+        } catch (_) { return {}; }
+      }
+
+      function saveRepeatRule(taskId, rule) {
+        if (!taskId) return;
+        const map = loadRepeatRules();
+        if (rule) map[taskId] = rule;
+        else delete map[taskId];
+        try { localStorage.setItem(REPEAT_RULES_KEY, JSON.stringify(map)); } catch (_) {}
+      }
+
+      function applySavedRepeatRules(tasks) {
+        const map = loadRepeatRules();
+        (tasks || []).forEach(t => {
+          if (t && t.id && !t.repeat && map[t.id]) {
+            t.repeat = map[t.id];
+          }
+        });
+      }
+
+      function isTaskTouchedInWork(task) {
+        if (!task || task.archived || task.status === 'Готово') return false;
+        if (task.manuallyEdited === true) return true;
+        if (task.isRepeatInstance && !task.manuallyEdited) return false;
+        const cl = task.checklist || [];
+        if (cl.some(c => c.done)) return true;
+        if (task.status === 'В работе' || task.status === 'Ждет второго' || task.status === 'Ждёт второго') return true;
+        if (String(task.notes || '').trim().length > 0) return true;
+        return false;
+      }
+
+      function getRepeatDatesForMonth(srcDateIso, rule, year, month) {
+        if (!srcDateIso || !rule) return [];
+        const parts = String(srcDateIso).split('-').map(Number);
+        if (parts.length !== 3 || !parts[0]) return [];
+        const srcDate = new Date(parts[0], parts[1] - 1, parts[2]);
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const monthStart = new Date(year, month, 1);
+        const monthEnd = new Date(year, month, daysInMonth);
+        if (monthEnd <= srcDate) return [];
+
+        const out = [];
+        const toIso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+
+        if (rule === 'daily') {
+          const startDay = (monthStart > srcDate) ? 1 : (srcDate.getDate() + 1);
+          for (let day = startDay; day <= daysInMonth; day++) {
+            const d = new Date(year, month, day);
+            if (d > srcDate) out.push(toIso(d));
+          }
+        } else if (rule === 'weekly') {
+          const msPerDay = 86400000;
+          let diffDays = Math.floor((monthStart - srcDate) / msPerDay);
+          let step = diffDays <= 0 ? 7 : Math.ceil(diffDays / 7) * 7;
+          if (step === 0) step = 7;
+          let cur = new Date(srcDate.getFullYear(), srcDate.getMonth(), srcDate.getDate() + step);
+          while (cur <= monthEnd) {
+            if (cur >= monthStart && cur > srcDate) out.push(toIso(cur));
+            cur = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate() + 7);
+          }
+        } else if (rule === 'monthly') {
+          const targetDay = Math.min(parts[2], daysInMonth);
+          const candidate = new Date(year, month, targetDay);
+          if (candidate > srcDate) out.push(toIso(candidate));
+        }
+        return out;
+      }
+
       function renderKpiStrip() {
+        applySavedRepeatRules(state.tasks);
         const active = state.tasks.filter(t => !t.archived);
-        let valDone = 0, valTodo = 0, alexDone = 0, alexTodo = 0;
+        let valDone = 0, valInWork = 0, alexDone = 0, alexInWork = 0;
         let blockers = 0, inProgress = 0;
 
         active.forEach(t => {
           if (isWaitingForSecond(t)) blockers++;
           if (t.status === 'В работе') inProgress++;
-          (t.checklist || []).forEach(c => {
+          const cl = t.checklist || [];
+          cl.forEach(c => {
             if (c.assignee === 'Валера' || c.assignee === 'Оба') {
-              if (c.done) valDone++; else valTodo++;
+              if (c.done) valDone++;
             }
             if (c.assignee === 'Алекс' || c.assignee === 'Оба') {
-              if (c.done) alexDone++; else alexTodo++;
+              if (c.done) alexDone++;
             }
           });
+          if (isTaskTouchedInWork(t)) {
+            const forVal = t.assignee === 'Валера' || t.assignee === 'Оба' || cl.some(c => !c.done && (c.assignee === 'Валера' || c.assignee === 'Оба'));
+            const forAlex = t.assignee === 'Алекс' || t.assignee === 'Оба' || cl.some(c => !c.done && (c.assignee === 'Алекс' || c.assignee === 'Оба'));
+            if (forVal) valInWork++;
+            if (forAlex) alexInWork++;
+          }
         });
 
         const strip = document.getElementById('kpiStrip');
@@ -2071,7 +2156,7 @@ font-display: swap;
             '<span class="text-[#6bc0ff] font-bold">ВК</span>' +
             '<span class="text-[#6ee7b7] font-bold">' + valDone + ' готово</span>' +
             '<span class="text-[#c7d2fe]/40">/</span>' +
-            '<span class="text-[#c7d2fe]/75">' + valTodo + ' осталось</span>' +
+            '<span class="text-[#c7d2fe]/75">в работе ' + valInWork + '</span>' +
           '</button>' +
           '<button type="button" data-kpi-person="Алекс" class="shrink-0 flex items-center gap-1.5 px-3 py-1 rounded-lg transition-colors ' +
             (peopleActive ? 'bg-lime-950/75' : 'bg-[#11064a] hover:bg-[#180b5e]') +
@@ -2079,7 +2164,7 @@ font-display: swap;
             '<span class="text-lime-300 font-bold">АЛ</span>' +
             '<span class="text-[#6ee7b7] font-bold">' + alexDone + ' готово</span>' +
             '<span class="text-[#c7d2fe]/40">/</span>' +
-            '<span class="text-[#c7d2fe]/75">' + alexTodo + ' осталось</span>' +
+            '<span class="text-[#c7d2fe]/75">в работе ' + alexInWork + '</span>' +
           '</button>';
       }
 
@@ -2358,6 +2443,32 @@ font-display: swap;
           });
         }
 
+        // Virtual recurring task occurrences for this month (do not count toward "/ в работе")
+        applySavedRepeatRules(state.tasks);
+        const repeatsByDate = {};
+        if (allowStubStatus) {
+          const qLower = String(state.search || '').trim().toLowerCase();
+          allActiveTasks.forEach(src => {
+            if (!src.date || !src.repeat) return;
+            if (state.hideRoutine && src.type === 'daily_news' && state.categoryFilter !== 'daily_news') return;
+            if (state.categoryFilter !== 'all' && src.type !== state.categoryFilter) return;
+            if (qLower && !String(src.title || '').toLowerCase().includes(qLower)) return;
+            const dates = getRepeatDatesForMonth(src.date, src.repeat, year, month);
+            dates.forEach(rDate => {
+              const existing = byDate[rDate] || [];
+              const alreadyReal = existing.some(t =>
+                t.repeatSourceId === src.id ||
+                (t.type === src.type && String(t.title || '').trim() === String(src.title || '').trim())
+              );
+              if (alreadyReal) return;
+              if (!repeatsByDate[rDate]) repeatsByDate[rDate] = [];
+              if (!repeatsByDate[rDate].some(r => r.src.id === src.id)) {
+                repeatsByDate[rDate].push({ src: src, date: rDate });
+              }
+            });
+          });
+        }
+
         let cellsHtml = '';
         for (let i = 0; i < totalCells; i++) {
           const dayNum = i - startOffset + 1;
@@ -2398,6 +2509,19 @@ font-display: swap;
                     '</button>'
                   );
                 }).join('') +
+                (isInMonth && repeatsByDate[dateIso] ? repeatsByDate[dateIso].map(rep => {
+                  const src = rep.src;
+                  const cfg = TYPE_CONFIG[src.type] || TYPE_CONFIG.custom_event;
+                  const isOtherAuthor = src.assignee !== 'Оба' && getTaskAuthorKey(src) !== state.actor;
+                  const opacityCls = isOtherAuthor ? ' opacity-[0.15] blur-[0.75px] hover:opacity-100 hover:blur-none' : '';
+                  const ruleLabel = src.repeat === 'daily' ? 'ежедневно' : (src.repeat === 'weekly' ? 'еженедельно' : 'ежемесячно');
+                  return (
+                    '<button type="button" data-open-repeat="' + esc(src.id) + '" data-repeat-date="' + rep.date + '" title="' + esc('Повтор (' + ruleLabel + '): ' + src.title + '. Кликни, чтобы открыть и отредактировать') + '" class="w-full text-left px-1.5 py-1 rounded-md border border-dashed text-[11px] leading-tight transition-all flex items-start gap-1.5 bg-slate-950/85 text-[#c7d2fe]/80 ' + getAuthorBorder(src, false) + opacityCls + '">' +
+                      '<span class="w-1.5 h-1.5 rounded-full mt-1 shrink-0 ' + cfg.dot + '"></span>' +
+                      '<span class="line-clamp-2 break-words"><span class="opacity-70 mr-0.5">↻</span>' + esc(compactTitle(src.title)) + '</span>' +
+                    '</button>'
+                  );
+                }).join('') : '') +
                 (isInMonth && pollStubByDate[dateIso] ? (
                   '<button type="button" data-create-stub-type="poll" data-create-stub-date="' + dateIso + '" data-create-stub-source="' + esc(pollStubByDate[dateIso].title) + '" title="' + esc('Болванка: Опрос через 3 дня после ' + compactTitle(pollStubByDate[dateIso].title).replace(/^эфир(?=\s|$)/i, 'эфира') + ' (без дедлайна по времени). Кликни, чтобы создать карточку') + '" class="w-full text-left px-1.5 py-1 rounded-md border text-[11px] leading-tight transition-all flex items-start gap-1.5 bg-slate-950/85 text-[#c7d2fe]/80 ' + getAuthorBorder({ assignee: 'Оба', createdBy: state.actor }, false) + '">' +
                     '<span class="w-1.5 h-1.5 rounded-full mt-1 shrink-0 ' + TYPE_CONFIG.poll.dot + '"></span>' +
@@ -2697,6 +2821,18 @@ font-display: swap;
             '<div class="flex items-center justify-between gap-2 text-[11px]">' +
               '<button type="button" data-archive-task="' + esc(task.id) + '" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium">В архив</button>' +
               '<button type="button" data-delete-task="' + esc(task.id) + '" class="px-2.5 py-1 rounded-lg bg-rose-950/70 hover:bg-rose-900/70 text-rose-300 border border-rose-800/40 font-medium">Удалить задачу</button>' +
+            '</div>' +
+            '<div class="pt-2 border-t border-slate-800 flex items-center justify-between gap-2 flex-wrap text-[11px]">' +
+              '<div class="flex items-center gap-1.5">' +
+                '<span class="text-slate-400 font-medium">↻ Повторить задачу</span>' +
+                (!task.date ? '<span class="text-[10px] text-slate-500">(сначала укажите дату)</span>' : '') +
+              '</div>' +
+              '<select data-edit-repeat="1"' + (!task.date ? ' disabled' : '') + ' class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-[11px] text-slate-100 focus:outline-none focus:border-teal-500 disabled:opacity-45">' +
+                '<option value=""' + (!task.repeat ? ' selected' : '') + '>Не повторять</option>' +
+                '<option value="daily"' + (task.repeat === 'daily' ? ' selected' : '') + '>Ежедневно</option>' +
+                '<option value="weekly"' + (task.repeat === 'weekly' ? ' selected' : '') + '>Еженедельно</option>' +
+                '<option value="monthly"' + (task.repeat === 'monthly' ? ' selected' : '') + '>Ежемесячно</option>' +
+              '</select>' +
             '</div>' +
           '</div>'
         );
@@ -3079,6 +3215,53 @@ font-display: swap;
             try { pickerInp.showPicker(); } catch (_) {}
           }
 
+          // Click on recurring task occurrence in calendar -> materialize untouched copy & open
+          const repBtn = e.target.closest('[data-open-repeat]');
+          if (repBtn) {
+            const srcId = repBtn.dataset.openRepeat;
+            const repDate = repBtn.dataset.repeatDate;
+            const src = state.tasks.find(t => t.id === srcId);
+            if (src && repDate) {
+              const newId = 't_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+              const freshChecklist = (src.checklist || []).map((c, idx) => ({
+                id: 'c_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1000),
+                text: c.text,
+                done: false,
+                assignee: c.assignee || src.assignee || state.actor,
+                updatedBy: '',
+                updatedAt: ''
+              }));
+              const newTask = {
+                id: newId,
+                title: src.title,
+                type: src.type,
+                date: repDate,
+                time: src.time || '',
+                assignee: src.assignee || 'Оба',
+                status: 'В планах',
+                priority: src.priority || 'Средний',
+                notes: '',
+                checklist: freshChecklist,
+                archived: false,
+                createdBy: src.createdBy || state.actor,
+                updatedBy: state.actor,
+                updatedAt: new Date().toISOString(),
+                repeat: '',
+                repeatSourceId: src.id,
+                isRepeatInstance: true,
+                manuallyEdited: false
+              };
+              state.tasks.push(newTask);
+              state.selectedTaskId = newId;
+              state.inspectorDirtyTaskId = null;
+              state.inspectorSaving = false;
+              saveLocal();
+              renderAll();
+              postToSheet({ action: 'upsert_task', task: newTask, actor: state.actor }, true);
+            }
+            return;
+          }
+
           // Quick date preset in inspector
           const qDateBtn = e.target.closest('[data-quick-date]');
           if (qDateBtn && state.selectedTaskId) {
@@ -3101,6 +3284,7 @@ font-display: swap;
               showConfirm('Вы уверены?', 'Удалить дату и время дедлайна у задачи «' + task.title + '»?', () => {
                 task.date = '';
                 task.time = '';
+                task.manuallyEdited = true;
                 task.updatedAt = new Date().toISOString();
                 task.updatedBy = state.actor;
                 markInspectorDirty(task.id);
@@ -3245,6 +3429,24 @@ font-display: swap;
         });
 
         document.addEventListener('change', e => {
+          const repEl = e.target.closest('[data-edit-repeat]');
+          if (repEl && state.selectedTaskId) {
+            const task = state.tasks.find(t => t.id === state.selectedTaskId);
+            if (task) {
+              const rule = repEl.value || '';
+              task.repeat = rule;
+              task.updatedAt = new Date().toISOString();
+              task.updatedBy = state.actor;
+              saveRepeatRule(task.id, rule);
+              markInspectorDirty(task.id);
+              saveLocal();
+              renderAll();
+              const lbl = rule === 'daily' ? 'Ежедневно' : (rule === 'weekly' ? 'Еженедельно' : (rule === 'monthly' ? 'Ежемесячно' : 'Отключён'));
+              toast('Повтор задачи: ' + lbl);
+              postToSheet({ action: 'upsert_task', task: task, actor: state.actor }, true);
+            }
+            return;
+          }
           const el = e.target.closest('[data-edit-field]');
           if (!el || !state.selectedTaskId) return;
           updateTaskField(state.selectedTaskId, el.dataset.editField, el.value);
