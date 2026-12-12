@@ -464,6 +464,67 @@ font-display: swap;
       gap: 10px;
       min-width: 0;
     }
+    .plan-drag-handle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 28px;
+      margin-left: -4px;
+      border-radius: 6px;
+      color: var(--muted);
+      opacity: 0.58;
+      cursor: grab;
+      flex-shrink: 0;
+      touch-action: pan-y;
+      -webkit-user-select: none;
+      user-select: none;
+      transition: opacity 150ms var(--ease), color 150ms var(--ease), background-color 150ms var(--ease);
+    }
+    .plan-block-head:hover .plan-drag-handle,
+    .plan-drag-handle:hover {
+      opacity: 1;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .plan-drag-handle:active {
+      cursor: grabbing;
+    }
+    body.is-dragging-block {
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grabbing !important;
+    }
+    body.is-dragging-block * {
+      cursor: grabbing !important;
+    }
+    .plan-block.is-drag-source {
+      display: none !important;
+    }
+    .plan-drop-placeholder {
+      border-radius: 12px;
+      border: 1.5px dashed rgba(16, 185, 129, 0.65);
+      background: rgba(0, 126, 95, 0.12);
+      transition: height 120ms var(--ease);
+    }
+    .plan-drag-ghost {
+      position: fixed;
+      z-index: 90;
+      pointer-events: none;
+      margin: 0;
+      opacity: 0.94;
+      border-radius: 12px;
+      border: 1px solid rgba(16, 185, 129, 0.72) !important;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(16, 185, 129, 0.25);
+      transform: scale(1.012);
+      will-change: top, left;
+    }
+    html[data-theme="light"] .plan-drag-handle:hover {
+      background: rgba(17, 10, 56, 0.07);
+    }
+    html[data-theme="light"] .plan-drag-ghost {
+      box-shadow: 0 18px 44px rgba(17, 10, 56, 0.22), 0 0 0 1px rgba(0, 126, 95, 0.28);
+    }
     .plan-block-num {
       display: inline-flex;
       align-items: center;
@@ -961,8 +1022,11 @@ font-display: swap;
       'use strict';
 
       const DEFAULT_TASKS_API_URL = 'https://script.google.com/macros/s/AKfycbxOjpm8y3r0PQBsI4iRZ8euflC7jOFJUEU02Zf5EK4twzR9Ot91cFSyfiRRUtRsFa5Fxw/exec';
+      const DEFAULT_DONATIONS_API_URL = 'https://script.google.com/macros/s/AKfycbyo35I9YpgR0VXRgtMg4sfD-wVFiAwoDp8pl3iwzYzEQ_eGON6tAKGv051uEhp8sEEQug/exec';
       const TASKS_API_KEY = 'moulture_tasks_v1_api_url';
       const TASKS_STATE_KEY = 'moulture_tasks_v1_state';
+      const DONATIONS_CONN_KEY = 'moulture_db_conn_v1';
+      const DONATIONS_CACHE_KEY = 'moulture_db_data_cache_v1';
       const PLAN_STATE_KEY = 'moulture_plan_v1_state';
       const THEME_KEY = 'moulture_admin_theme_v1';
 
@@ -993,17 +1057,39 @@ font-display: swap;
         { id: 'artifact', title: 'Артефакт' },
         { id: 'quiz_4', title: 'Викторина' },
         { id: 'qa_intro', title: 'Q&A: вопросы и ответы' },
-        { id: 'qa_1', title: 'Вопрос 1' },
-        { id: 'qa_2', title: 'Вопрос 2' },
-        { id: 'qa_3', title: 'Вопрос 3' },
-        { id: 'qa_4', title: 'Вопрос 4' },
         { id: 'quiz_5', title: 'Викторина' },
         { id: 'farewell', title: 'Прощание' }
       ];
 
       const WEEKDAYS_RU = ['ВС', 'ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ'];
       const WEEKDAYS_FULL_RU = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
+      const WEEKDAYS_ACC_RU = ['воскресенье', 'понедельник', 'вторник', 'среду', 'четверг', 'пятницу', 'субботу'];
       const MONTHS_GEN_RU = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+
+      function formatRussianAccDateNoYear(iso) {
+        const d = parseIsoLocal(iso);
+        if (!d) return '';
+        const wd = WEEKDAYS_ACC_RU[d.getDay()];
+        const day = d.getDate();
+        const month = MONTHS_GEN_RU[d.getMonth()];
+        return wd + ', ' + day + ' ' + month;
+      }
+
+      function formatCurrencyShort(amount, currency) {
+        const n = Math.round(Number(amount) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        const c = String(currency || 'RUB').toUpperCase();
+        const sym = c === 'RUB' ? '₽' : c === 'EUR' ? '€' : c === 'USD' ? '$' : c;
+        return n + ' ' + sym;
+      }
+
+      function getSameDayGrindhouseTitle() {
+        const main = state.upcomingMain;
+        if (!main || !main.date) return '';
+        const gh = (state.tasks || []).find(t => t && !t.archived && t.type === 'grindhouse' && t.date === main.date);
+        if (!gh || !gh.title) return '';
+        const idx = gh.title.indexOf(':');
+        return idx >= 0 ? gh.title.slice(idx + 1).trim() : gh.title.trim();
+      }
 
       function buildGreetingTemplate() {
         const main = state.upcomingMain;
@@ -1013,18 +1099,98 @@ font-display: swap;
         return (
           'ВК: Здравствуйте, меня зовут Валерий Корнеев, и я сегодня узнал (...). Вы смотрите прямой эфир. Рядом можно наблюдать моего постоянного соавтора и соведущего Алекса Лапшина.\n\n' +
           'АЛ: (Представляется. «А я сегодня узнал...»)\n\n' +
-          'ВК: Сегодня ' + dateStr + '. Это ' + numStr + '-й выпуск разговорно-познавательной программы «Корнеев и Лапшин» на канале Мультур. Здесь мы обычно раз в неделю, несмотря ни на какие ужасы реального мира, предаемся здравому эскапизму — спокойно и доброжелательно беседуем об аниме, манге, японской и не только японской популярной культуре. И предлагаем делать это вместе с нами. Стараемся, чтобы стрим длился не больше двух с половиной часов, но тут как повезет, часто вылезаем за эту границу.'
+          'ВК: Сегодня ' + dateStr + '. Это ' + numStr + '-й выпуск разговорно-познавательной программы «Корнеев и Лапшин» на канале Мультур. Здесь мы обычно раз в неделю, несмотря ни на какие ужасы реального мира, предаемся здравому эскапизму — спокойно и доброжелательно беседуем об аниме, манге, японской и не только японской популярной культуре. И предлагаем делать это вместе с нами. Стараемся, чтобы стрим длился не больше двух с половиной часов, но тут как повезет, часто вылезаем за эту границу.\n\n' +
+          'АЛ: «Мультур» обычно выходит в прямой эфир по субботам, сегодня вот в воскресенье. Стрим одноврЕменно идет Ютубе, Твиче, в ВК и даже телеграме. Ссылки есть ниже в описании.'
         );
       }
 
+      function buildQuestionsTemplate() {
+        const list = (Array.isArray(state.donations) ? state.donations : [])
+          .filter(d => d && String(d.message || '').trim().length > 0 && !d.answered)
+          .sort((a, b) => (new Date(a.date).getTime() || 0) - (new Date(b.date).getTime() || 0));
+        if (!list.length) {
+          return '(Неотвеченных вопросов пока нет — обновите страницу или проверьте раздел «Вопросы»)';
+        }
+        return list.map((d, idx) => {
+          const author = String(d.author || 'Аноним').trim();
+          const meta = [];
+          if (d.amount) meta.push(formatCurrencyShort(d.amount, d.currency));
+          if (d.platform) meta.push(String(d.platform).trim());
+          const header = (idx + 1) + '. ' + author + (meta.length ? ' (' + meta.join(', ') + ')' : '') + ':';
+          return header + '\n' + String(d.message || '').trim();
+        }).join('\n\n');
+      }
+
+      function buildFarewellTemplate() {
+        const ghTitle = getSameDayGrindhouseTitle() || '(НАЗВАНИЕ)';
+        const nextMain = state.nextUpcomingMain;
+        const currNum = state.upcomingMain ? Number(extractEpisodeNumber(state.upcomingMain.title)) : NaN;
+        const nextNum = nextMain ? extractEpisodeNumber(nextMain.title) : (!isNaN(currNum) ? String(currNum + 1) : '');
+        const numStr = nextNum || '[номер]';
+        const nextDateStr = (nextMain && nextMain.date) ? formatRussianAccDateNoYear(nextMain.date) : '[день недели, число, месяц]';
+        const nextTimeStr = (nextMain && nextMain.time) ? nextMain.time : '[время]';
+        return (
+          'ВК: Подошел к финалу очередной эфир программы «Корнеев и Лапшин», приглашаем всех наших спонсорво на Бусти на коллективный просмотр аниме ' + ghTitle + ' через 10-15 мнут. Что же до обычных финальных объявлений — то мы с Алексом традиционно просим присылать вопросы в адрес Мультура через ДонатПэй, ДонейшнАлерта и Телеграм не только когда идет эфир. А в любое удобное вам время — чтобы мы могли лучше подготовиться с ответами.\n' +
+          'Все ссылки, как обычно, в описании к этому видео. Подробный справочник выпусков — на сайте мультур-точка-ру.\n' +
+          'Музыку для наших заставок написал Пинвизз. Автор заставок — Иван Евдокимов. Для едва слышного фонового музыкального сопровождения мы пользуемся аудиотреками StreamBeats авторства Харриса Хеллера.\n\n' +
+          'АЛ: С вами были Валерий Корнеев и Алекс Лапшин — и до встречи в ' + numStr + ' выпуске программы «Корнеев и Лапшин» на канале «Мультур». А в эфир он выйдет в ' + nextDateStr + ' в ' + nextTimeStr + ' по Москве.'
+        );
+      }
+
+      const NEWS_TEMPLATE = 'ВК:\n\nАЛ:';
+
       const DEFAULT_BLOCK_TEMPLATES = {
-        greeting: buildGreetingTemplate
+        greeting: buildGreetingTemplate,
+        rubrics:
+          'ВК: Рубрик сегодня будет (ЧИСЛО): «Что случилось» — новости и события, о которых хочется поговорить чуть подробнее, чем те известия, что мелькали в течение недели в нашем телеграм-канале, в ВК или Максе. Сюда же попадают рассказы об аниме текущего сезона под грифом «Первый взгляд». Вторая рубрика, «Что я видел» — это рецензия, обзор на что-то посмотренное, прочитанное (если это манга) за отчетный период. Третья рубрика, «Артефакт», — рассказ об осязаемой вещи: книге, журнале, диске. И большая заключительная рубрика — «вопросы и ответы». То есть донаты с вашими вопросами, советами и пожеланиями. Донаты уже можете присылать. Мы с Алексом будем отвечать на них. Минимальная сумма всего 200 рублей. Засылать их можно по ссылкам из описания к стриму или по QR-кОдам, которые сейчас видны на этом экране. Подключены сервисы ДонатПэй, ДонэйшнАлертс и бот Трибьют на витрине Мультура в телеграм-канале. Вот тут видно, какая система что принимает — вариантов хватает и для зрителей в России, и для зарубежных донатеров. Принимаем донаты с благодарностью, рады поддержке: ваши трудовые рубли, доллары, песо и иены и программе нашей помогают, и разговор в эфире у нас так склеится.',
+        book_fortune:
+          'АЛ: Еще один столп программы — гадание по четырем суперкнигам. «Манга и философия». «Тайны аниме: эзотерика в японской анимации», «Евангелион: Ранобэ» и сборник стихов Николая Караева «Безумное малабарское чаепитие». Присылайте свои вопросы к любой из книг через донаты и попытайте удачу. Обязательно указывайте номер страницы и строки, чтобы гадание свершилось.',
+        grindhouse_announce:
+          'ВК: Практически сразу после этого эфира у нас будет стрим для спонсоров на «Бусти». (ГРАЙНДХАУС ОПИСАНИЕ)  Прямая трансляция будет доступна нашим спонсорам на Бусти абсолютно любого уровня (начиная с самого доступного, Сотки, всего 100 рублей в месяц), ссылка на нее тоже уже в описании текущего эфира. А ее запись потом публикуется для спонсоров с Патреона.\n\n' +
+          'АЛ: И у вас будет доступ не только к живым трансляциям, но и ко всем архивным записям грайндхаусов.\n\n' +
+          'ВК: А еще мои колонки по тематике програмы наши спонсоры читают. Ну и кроме того мы нередко разыгрываем среди наших платных подписчиков с Boosty мангу, хорошие книги или даже артбуки.\n\n' +
+          'АЛ: Становитесь спонсорами Мультура, оно того стоит.',
+        mascot:
+          'ВК: Почти у каждого выпуска программы есть талисман, персонаж в наушниках, подчеркивающий разговорную природу «Мультура». Сегодня у нас в виде маскота гостит (ОПИСАНИЕ ПЕРСОНАЖА)\n\n' +
+          'АЛ: Если знаете аниме-персонажа в наушниках, еще не побывавшего у нас в маскотах, смело советуйте и рекомендуйте. Посмотреть весь список тех, кто уже побывал в талисманах, можно на мультур-точка-ру.',
+        how_you_watch:
+          'Мерцающая, пунктирная мини-рубрика: «Как вы смотрите Мультур», где мы показываем фотографии того, в каком виде и в каких обстоятельствах к вам приходит наша программа — на телефоны, компьютеры, планшеты, телевизоры, проекторы утром, днем, вечером, ночью, за рисованием, игрой, крафтингом или шитьем косплея, в будни или праздники.\n\n' +
+          '(КТО ЧТО ПРИСЛАЛ)',
+        quiz_1: 'ВК: А теперь, перед разговором о новостях, короткая перебивка в виде викторины!',
+        what_happened:
+          'ВК: Итак, новости, которые не попали в наши бурлящие телеграм и вк-каналы, в твиттер и макс по причине того, что о них хочется поговорить подробнее.',
+        news_1: NEWS_TEMPLATE,
+        news_2: NEWS_TEMPLATE,
+        news_3: NEWS_TEMPLATE,
+        news_4: NEWS_TEMPLATE,
+        news_5: NEWS_TEMPLATE,
+        news_6: NEWS_TEMPLATE,
+        screening_announce:
+          'ВК: Периодически кинопрокатчики приглашают меня провести в Москве спецпоказы тех или иных аниме. Сейчас на горизонте у нас сеанс в (…) . Я представлю фильм и после его показа расскажу о съемках этой картины и проведу обсуждение со зрителями. Будете в Москве — заглядывайте. (ДАТА, ЛОКАЦИЯ, СЕАНС, ВРЕМЯ). Стоимость билета (ЦЕНА) рублей. Ссылка на бронирование билета уже есть в описании к этому видео.',
+        new_video:
+          'ВК: (В двух словах и нескольких картинках напомнить о свежеопубликованном видеоэссе, репортаже и т. д.)',
+        boosters_speech:
+          'ВК: Если нравится вам «Мультур», вы можете оформить подписку на нас в сервисах «Бусти», «ВК Донат» или «Патреон». Так вы сможете читать мою еженедельную колонку, посмотрите с нами фильмы в грайндхаусе тётушки Мисато, посмотрите раньше других готовящиеся сюжеты и видеоэссе. Или даже попадете в секретный спонсорский чат (это всё в зависимости от уровня подписки). Спонсоров мы добавляем титры программы. Также в титрах оказываются донатеры, помогающие собрать внушительную сумму на следующую экспедицию «Мультура» в Японию. Если вы, например, сейчас оформите подписку, ваше имя или ник попадут в титры всего, что мы выпускаем, уже со следующей недели.\n\n' +
+          'АЛ: Очень ценим такую поддержку — ваши подписки действительно помогают «Мультуру» развиваться. Пожалуйста, вливайтесь в обойму наших спонсоров, если чувствуете в себе желание нас поддержать.\n\n' +
+          'ВК: Приятный бонус для всех наших спонсоров на Бусти, бустеров: всё время, пока у нас там больше 100 платных подписчиков, мы разыгрываем среди них (среди всех без исключения) книги, мангу, артбуки. Обычно раз в месяц, но в последнее время всё чаще. А когда число бустеров достигнет 150, разыгрываться будут по два экземпляра.',
+        book_giveaway: 'ВК: (Описание книги, условий розыгрыша и доставки)',
+        quiz_2: 'ВК: Второй раунд!',
+        review: 'ВК: Текст обзора\n\nАЛ: Текст обзора',
+        quiz_3: 'ВК: Третий раунд!',
+        artifact:
+          'ВК: Напомню, рубрика про пришедшиеся в тему объекты из реального мира — их можно пощупать, посмотреть, иногда полистать, а то и попробовать на вкус.',
+        quiz_4: 'ВК: Четвертый раунд!',
+        qa_intro: buildQuestionsTemplate,
+        quiz_5: 'ВК: Пятый заключительный раунд!',
+        farewell: buildFarewellTemplate
       };
 
       const state = {
         activeTab: 'numbered',
         tasks: [],
+        donations: [],
         upcomingMain: null,
+        nextUpcomingMain: null,
         upcomingGame: null,
         upcomingGuest: null,
         episodeKey: 'default',
@@ -1114,7 +1280,7 @@ font-display: swap;
         return m ? m[1] : '';
       }
 
-      function findNearestUpcoming(tasks, type) {
+      function findUpcomingList(tasks, type) {
         const todayIso = getTodayIso();
         const now = new Date();
         const nowHm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
@@ -1123,7 +1289,6 @@ font-display: swap;
           if (t.date > todayIso) return true;
           if (t.date === todayIso) {
             if (!t.time) return true;
-            // Keep today's stream visible until ~4 hours after start time
             const parts = String(t.time).split(':').map(Number);
             if (parts.length === 2 && !isNaN(parts[0])) {
               const endH = String(Math.min(23, parts[0] + 4)).padStart(2, '0');
@@ -1139,7 +1304,11 @@ font-display: swap;
           if (dc !== 0) return dc;
           return String(a.time || '23:59').localeCompare(String(b.time || '23:59'));
         });
-        return list[0] || null;
+        return list;
+      }
+
+      function findNearestUpcoming(tasks, type) {
+        return findUpcomingList(tasks, type)[0] || null;
       }
 
       function loadPlanState() {
@@ -1162,6 +1331,39 @@ font-display: swap;
             state.tasks = raw.tasks;
           }
         } catch (_) {}
+        try {
+          const cachedDon = JSON.parse(lsGet(DONATIONS_CACHE_KEY, 'null'));
+          if (cachedDon && Array.isArray(cachedDon.donations)) {
+            state.donations = cachedDon.donations;
+          }
+        } catch (_) {}
+      }
+
+      async function syncQuestionsFromApi() {
+        try {
+          const savedConn = JSON.parse(lsGet(DONATIONS_CONN_KEY, 'null'));
+          if (!savedConn || !savedConn.login || !savedConn.password) return false;
+          const apiUrl = (savedConn.apiUrl || '').trim() || DEFAULT_DONATIONS_API_URL;
+          const sep = apiUrl.includes('?') ? '&' : '?';
+          const url = apiUrl + sep + 'login=' + encodeURIComponent(savedConn.login) + '&password=' + encodeURIComponent(savedConn.password) + '&t=' + Date.now();
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) return false;
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.donations)) {
+            state.donations = data.donations;
+            try {
+              const prevCache = JSON.parse(lsGet(DONATIONS_CACHE_KEY, 'null')) || {};
+              prevCache.donations = data.donations;
+              prevCache.savedAt = Date.now();
+              lsSet(DONATIONS_CACHE_KEY, JSON.stringify(prevCache));
+            } catch (_) {}
+            renderNumberedBlocks();
+            return true;
+          }
+        } catch (err) {
+          console.error('[Plan Questions Sync]', err);
+        }
+        return false;
       }
 
       function getCurrentEpisodeData() {
@@ -1184,7 +1386,9 @@ font-display: swap;
       }
 
       function updateUpcomingFromTasks() {
-        state.upcomingMain = findNearestUpcoming(state.tasks, 'main_stream');
+        const mainList = findUpcomingList(state.tasks, 'main_stream');
+        state.upcomingMain = mainList[0] || null;
+        state.nextUpcomingMain = mainList[1] || null;
         state.upcomingGame = findNearestUpcoming(state.tasks, 'game_stream');
         state.upcomingGuest = findNearestUpcoming(state.tasks, 'guest_stream');
 
@@ -1263,10 +1467,31 @@ font-display: swap;
 
       function updateBlocksStats() {}
 
+      function getOrderedBlocks(ep) {
+        const byId = new Map(NUMBERED_BLOCKS.map(b => [b.id, b]));
+        const savedOrder = Array.isArray(ep && ep.order) ? ep.order : [];
+        const seen = new Set();
+        const ordered = [];
+        savedOrder.forEach(id => {
+          if (byId.has(id) && !seen.has(id)) {
+            seen.add(id);
+            ordered.push(byId.get(id));
+          }
+        });
+        NUMBERED_BLOCKS.forEach(b => {
+          if (!seen.has(b.id)) {
+            seen.add(b.id);
+            ordered.push(b);
+          }
+        });
+        return ordered;
+      }
+
       function renderNumberedBlocks() {
         const ep = getCurrentEpisodeData();
         const container = document.getElementById('numberedBlocks');
-        container.innerHTML = NUMBERED_BLOCKS.map((b, idx) => {
+        const orderedBlocks = getOrderedBlocks(ep);
+        container.innerHTML = orderedBlocks.map((b, idx) => {
           const collapsed = Boolean(ep.collapsed[b.id]);
           const val = String(ep.texts[b.id] || '');
           const charCount = val.trim().length;
@@ -1277,6 +1502,13 @@ font-display: swap;
             '<article class="plan-block' + (collapsed ? ' is-collapsed' : '') + '" data-block-id="' + esc(b.id) + '">' +
               '<div class="plan-block-head" data-toggle-block="' + esc(b.id) + '">' +
                 '<div class="plan-block-left">' +
+                  '<span class="plan-drag-handle" data-drag-handle="' + esc(b.id) + '" title="Перетащить блок (на телефоне — удержание)" aria-label="Перетащить блок">' +
+                    '<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">' +
+                      '<circle cx="5.5" cy="3.5" r="1.25"></circle><circle cx="10.5" cy="3.5" r="1.25"></circle>' +
+                      '<circle cx="5.5" cy="8" r="1.25"></circle><circle cx="10.5" cy="8" r="1.25"></circle>' +
+                      '<circle cx="5.5" cy="12.5" r="1.25"></circle><circle cx="10.5" cy="12.5" r="1.25"></circle>' +
+                    '</svg>' +
+                  '</span>' +
                   '<span class="plan-block-title">' + esc(b.title) + '</span>' +
                 '</div>' +
                 '<div class="plan-block-right">' +
@@ -1338,9 +1570,7 @@ font-display: swap;
             renderEpisodeHeader();
             const nextDate = state.upcomingMain && state.upcomingMain.date;
             const nextTitle = state.upcomingMain && state.upcomingMain.title;
-            if (state.episodeKey !== prevKey || nextDate !== prevDate || nextTitle !== prevTitle) {
-              renderNumberedBlocks();
-            }
+            renderNumberedBlocks();
             const now = new Date();
             const hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
             statusEl.textContent = 'Обновлено в ' + hm;
@@ -1353,6 +1583,7 @@ font-display: swap;
           statusEl.textContent = 'Локальный кэш Задач';
           if (!silent) showToast('Не удалось обновить из Штаба (используется кэш)');
         } finally {
+          syncQuestionsFromApi();
           refreshBtn.disabled = false;
         }
       }
@@ -1362,7 +1593,216 @@ font-display: swap;
         btn.addEventListener('click', () => switchTab(btn.dataset.planTab));
       });
 
+      let suppressBlockClickUntil = 0;
+
+      (function initBlockDragReorder() {
+        const container = document.getElementById('numberedBlocks');
+        if (!container) return;
+
+        let active = null; // { card, ghost, placeholder, offsetY, left, width, lastClientY, rafAutoScroll }
+        let pendingMouse = null; // { card, startX, startY }
+        let pendingTouch = null; // { card, startX, startY, timerId }
+
+        function autoScrollTick() {
+          if (!active) return;
+          const y = active.lastClientY;
+          const vh = window.innerHeight || document.documentElement.clientHeight;
+          const topEdge = 96;
+          const botEdge = vh - 76;
+          let delta = 0;
+          if (y < topEdge) {
+            delta = -Math.ceil(((topEdge - y) / topEdge) * 14);
+          } else if (y > botEdge) {
+            delta = Math.ceil(((y - botEdge) / 76) * 14);
+          }
+          if (delta !== 0) {
+            window.scrollBy(0, delta);
+            updatePlaceholderPosition(y);
+          }
+          active.rafAutoScroll = requestAnimationFrame(autoScrollTick);
+        }
+
+        function updatePlaceholderPosition(clientY) {
+          if (!active) return;
+          const siblings = Array.from(container.children).filter(
+            el => el.classList && el.classList.contains('plan-block') && el !== active.card
+          );
+          let inserted = false;
+          for (let i = 0; i < siblings.length; i++) {
+            const rect = siblings[i].getBoundingClientRect();
+            if (clientY < rect.top + rect.height / 2) {
+              container.insertBefore(active.placeholder, siblings[i]);
+              inserted = true;
+              break;
+            }
+          }
+          if (!inserted) {
+            container.appendChild(active.placeholder);
+          }
+        }
+
+        function startDrag(card, clientY) {
+          const rect = card.getBoundingClientRect();
+          const ghost = card.cloneNode(true);
+          // Sync live textarea values into cloned ghost
+          const origTa = card.querySelector('.plan-textarea');
+          const ghostTa = ghost.querySelector('.plan-textarea');
+          if (origTa && ghostTa) ghostTa.value = origTa.value;
+          ghost.classList.add('plan-drag-ghost');
+          ghost.style.left = rect.left + 'px';
+          ghost.style.top = rect.top + 'px';
+          ghost.style.width = rect.width + 'px';
+          ghost.style.height = rect.height + 'px';
+          document.body.appendChild(ghost);
+
+          const placeholder = document.createElement('div');
+          placeholder.className = 'plan-drop-placeholder';
+          placeholder.style.height = rect.height + 'px';
+          container.insertBefore(placeholder, card);
+          card.classList.add('is-drag-source');
+          document.body.classList.add('is-dragging-block');
+
+          active = {
+            card,
+            ghost,
+            placeholder,
+            offsetY: clientY - rect.top,
+            lastClientY: clientY,
+            rafAutoScroll: 0
+          };
+          active.rafAutoScroll = requestAnimationFrame(autoScrollTick);
+        }
+
+        function moveDrag(clientY) {
+          if (!active) return;
+          active.lastClientY = clientY;
+          active.ghost.style.top = (clientY - active.offsetY) + 'px';
+          updatePlaceholderPosition(clientY);
+        }
+
+        function endDrag() {
+          if (!active) return;
+          if (active.rafAutoScroll) cancelAnimationFrame(active.rafAutoScroll);
+          const { card, ghost, placeholder } = active;
+          active = null;
+          if (placeholder.parentNode) {
+            placeholder.parentNode.insertBefore(card, placeholder);
+            placeholder.remove();
+          }
+          if (ghost.parentNode) ghost.remove();
+          card.classList.remove('is-drag-source');
+          document.body.classList.remove('is-dragging-block');
+          suppressBlockClickUntil = Date.now() + 350;
+
+          // Persist new block order for current episode
+          const newOrder = Array.from(container.querySelectorAll('.plan-block'))
+            .map(el => el.dataset.blockId)
+            .filter(Boolean);
+          const ep = getCurrentEpisodeData();
+          ep.order = newOrder;
+          savePlanState();
+        }
+
+        // Desktop: mouse drag from handle (immediate on 5px move) or header (excluding toggle button)
+        container.addEventListener('mousedown', e => {
+          if (e.button !== 0) return;
+          if (e.target.closest('.plan-block-toggle')) return;
+          const head = e.target.closest('.plan-block-head');
+          if (!head) return;
+          const card = head.closest('.plan-block');
+          if (!card) return;
+          const isHandle = Boolean(e.target.closest('[data-drag-handle]'));
+          pendingMouse = { card, startX: e.clientX, startY: e.clientY, isHandle };
+          if (isHandle) e.preventDefault();
+        });
+
+        window.addEventListener('mousemove', e => {
+          if (active) {
+            e.preventDefault();
+            moveDrag(e.clientY);
+            return;
+          }
+          if (pendingMouse) {
+            const dist = Math.hypot(e.clientX - pendingMouse.startX, e.clientY - pendingMouse.startY);
+            if (dist >= 5) {
+              const card = pendingMouse.card;
+              pendingMouse = null;
+              e.preventDefault();
+              startDrag(card, e.clientY);
+              moveDrag(e.clientY);
+            }
+          }
+        });
+
+        window.addEventListener('mouseup', () => {
+          pendingMouse = null;
+          if (active) endDrag();
+        });
+
+        // Mobile: long-press (260ms hold) on block header or drag handle to pick up & drag
+        function cancelPendingTouch() {
+          if (pendingTouch && pendingTouch.timerId) {
+            clearTimeout(pendingTouch.timerId);
+          }
+          pendingTouch = null;
+        }
+
+        container.addEventListener('touchstart', e => {
+          if (e.touches.length !== 1) return;
+          if (e.target.closest('.plan-block-toggle')) return;
+          const head = e.target.closest('.plan-block-head');
+          if (!head) return;
+          const card = head.closest('.plan-block');
+          if (!card) return;
+          const t = e.touches[0];
+          cancelPendingTouch();
+          pendingTouch = {
+            card,
+            startX: t.clientX,
+            startY: t.clientY,
+            timerId: setTimeout(() => {
+              if (!pendingTouch) return;
+              const targetCard = pendingTouch.card;
+              const cy = pendingTouch.startY;
+              pendingTouch = null;
+              if (navigator.vibrate) {
+                try { navigator.vibrate(18); } catch (_) {}
+              }
+              startDrag(targetCard, cy);
+            }, 260)
+          };
+        }, { passive: true });
+
+        window.addEventListener('touchmove', e => {
+          if (active) {
+            if (e.cancelable) e.preventDefault();
+            const t = e.touches[0];
+            if (t) moveDrag(t.clientY);
+            return;
+          }
+          if (pendingTouch) {
+            const t = e.touches[0];
+            if (!t) return;
+            const dist = Math.hypot(t.clientX - pendingTouch.startX, t.clientY - pendingTouch.startY);
+            if (dist > 10) {
+              cancelPendingTouch();
+            }
+          }
+        }, { passive: false });
+
+        window.addEventListener('touchend', () => {
+          cancelPendingTouch();
+          if (active) endDrag();
+        });
+        window.addEventListener('touchcancel', () => {
+          cancelPendingTouch();
+          if (active) endDrag();
+        });
+      })();
+
       document.getElementById('numberedBlocks').addEventListener('click', e => {
+        if (Date.now() < suppressBlockClickUntil) return;
+        if (e.target.closest('[data-drag-handle]')) return;
         const toggleEl = e.target.closest('[data-toggle-block]');
         if (!toggleEl) return;
         const bid = toggleEl.dataset.toggleBlock;
@@ -1431,7 +1871,7 @@ font-display: swap;
         const ep = getCurrentEpisodeData();
         const heading = document.getElementById('numberedHeading').textContent;
         const parts = [heading];
-        NUMBERED_BLOCKS.forEach(b => {
+        getOrderedBlocks(ep).forEach(b => {
           if (ep.collapsed[b.id]) return;
           const txt = String(ep.texts[b.id] || '').trim();
           if (!txt) return;
