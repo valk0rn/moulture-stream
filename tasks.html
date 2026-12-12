@@ -2356,11 +2356,37 @@ font-display: swap;
         touchTask(task);
 
         const p = getProgress(task);
-        if (p.total > 0 && p.done === p.total && !task.archived) {
-          toast('100% готово! Можно перенести «' + task.title + '» в архив');
-        }
+        const justCompletedAll = item.done && p.total > 0 && p.done === p.total && !task.archived;
         saveLocal();
         renderAll();
+
+        if (justCompletedAll) {
+          showConfirm(
+            'Отправим задачу в архив?',
+            'Все пункты чек-листа задачи «' + task.title + '» выполнены.',
+            () => {
+              task.archived = true;
+              task.status = 'Готово';
+              task.updatedAt = new Date().toISOString();
+              task.updatedBy = state.actor;
+              if (state.selectedTaskId === task.id) {
+                state.selectedTaskId = null;
+                state.inspectorDirtyTaskId = null;
+                state.inspectorSaving = false;
+                captureInspectorBase(null);
+              }
+              saveLocal();
+              renderAll();
+              toast('Задача перенесена в архив');
+              postToSheet({ action: 'upsert_task', task: task, actor: state.actor }, true);
+            },
+            {
+              okText: 'Да',
+              cancelText: 'Нет',
+              okClass: 'px-3.5 py-1.5 rounded-lg bg-[#007e5f] hover:bg-[#006b50] text-white font-semibold'
+            }
+          );
+        }
 
         postToSheet({
           action: 'toggle_item',
@@ -3156,11 +3182,14 @@ font-display: swap;
         const newsDays = new Set();
         const pollDays = new Set();
         const streamTasks = [];
-        allActiveTasks.forEach(t => {
-          if (!t.date) return;
+        const allTasksByDate = {};
+        state.tasks.forEach(t => {
+          if (!t || !t.date) return;
+          if (!allTasksByDate[t.date]) allTasksByDate[t.date] = [];
+          allTasksByDate[t.date].push(t);
           if (t.type === 'daily_news') newsDays.add(t.date);
           if (t.type === 'poll' || /^опрос\b/i.test(String(t.title || '').trim())) pollDays.add(t.date);
-          if (t.type === 'main_stream') streamTasks.push(t);
+          if (!t.archived && t.type === 'main_stream') streamTasks.push(t);
         });
         streamTasks.sort((a, b) => a.date.localeCompare(b.date));
 
@@ -3199,7 +3228,7 @@ font-display: swap;
             const dates = getRepeatDatesForMonth(src.date, src.repeat, year, month);
             dates.forEach(rDate => {
               const repTitle = buildRepeatedTitle(src, rDate);
-              const existing = byDate[rDate] || [];
+              const existing = allTasksByDate[rDate] || [];
               const srcSeriesKey = normalizeSeriesKey(src.title);
               const alreadyReal = existing.some(t =>
                 t.repeatSourceId === src.id ||
@@ -3569,7 +3598,7 @@ font-display: swap;
               '<button type="submit" class="px-2.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold">+</button>' +
             '</form>' +
             '<div class="flex items-center justify-between gap-2 text-[11px]">' +
-              '<button type="button" data-archive-task="' + esc(task.id) + '" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium">В архив</button>' +
+              
               '<button type="button" data-delete-task="' + esc(task.id) + '" class="px-2.5 py-1 rounded-lg bg-rose-950/70 hover:bg-rose-900/70 text-rose-300 border border-rose-800/40 font-medium">Удалить задачу</button>' +
             '</div>' +
             '<div class="pt-2 border-t border-slate-800 flex items-center justify-between gap-2 flex-wrap text-[11px]">' +
