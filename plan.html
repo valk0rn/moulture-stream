@@ -839,13 +839,12 @@
     <section id="tab-numbered" class="tab-panel" role="tabpanel">
       <div class="episode-banner">
         <div>
-          <h2 id="numberedHeading" class="episode-heading">Выпуск —:</h2>
-          <div id="numberedSubmeta" class="episode-submeta"></div>
+          <h2 id="numberedHeading" class="episode-heading">Выпуск —</h2>
+          <div id="numberedSubmeta" class="episode-submeta" style="display:none;"></div>
         </div>
       </div>
 
       <div class="episode-toolbar">
-        <div id="blocksStats" class="toolbar-stats"></div>
         <div class="toolbar-actions">
           <button type="button" id="expandAllBtn" class="btn">Развернуть все</button>
           <button type="button" id="collapseEmptyBtn" class="btn">Свернуть пустые</button>
@@ -935,7 +934,7 @@
       // Reserved for preset template texts (next iteration)
       const DEFAULT_BLOCK_TEMPLATES = {};
 
-      const WEEKDAYS_RU = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
+      const WEEKDAYS_RU = ['ВС', 'ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ'];
       const MONTHS_GEN_RU = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 
       const state = {
@@ -1109,14 +1108,16 @@
         if (main) {
           const num = extractEpisodeNumber(main.title) || '—';
           const dateRu = formatRussianLongDate(main.date);
-          headingEl.textContent = 'Выпуск ' + num + (dateRu ? ' (' + dateRu + ')' : '') + ':';
-          const pills = [];
-          if (main.time) pills.push('<span class="episode-pill">Начало: ' + esc(main.time) + '</span>');
-          if (main.notes) pills.push('<span class="episode-pill">' + esc(main.notes) + '</span>');
-          subEl.innerHTML = pills.join('');
+          const metaParts = [];
+          if (main.time) metaParts.push(main.time);
+          if (dateRu) metaParts.push(dateRu);
+          headingEl.textContent = 'Выпуск ' + num + (metaParts.length ? ' (' + metaParts.join(' ') + ')' : '');
+          subEl.innerHTML = '';
+          subEl.style.display = 'none';
         } else {
-          headingEl.textContent = 'Выпуск — (ближайший эфир не найден в Задачах):';
+          headingEl.textContent = 'Выпуск — (ближайший эфир не найден в Задачах)';
           subEl.innerHTML = '<span class="episode-pill">Создай карточку «Эфир» с датой в разделе «Задачи» и нажми «Обновить»</span>';
+          subEl.style.display = '';
         }
 
         // Also show nearest upcoming info on secondary tabs when available
@@ -1138,21 +1139,7 @@
         ta.style.height = Math.max(82, ta.scrollHeight) + 'px';
       }
 
-      function updateBlocksStats() {
-        const ep = getCurrentEpisodeData();
-        let activeCount = 0;
-        let filledCount = 0;
-        NUMBERED_BLOCKS.forEach(b => {
-          const isCollapsed = Boolean(ep.collapsed[b.id]);
-          if (!isCollapsed) {
-            activeCount++;
-            if (String(ep.texts[b.id] || '').trim()) filledCount++;
-          }
-        });
-        document.getElementById('blocksStats').innerHTML =
-          '<span>В выпуске: <strong>' + activeCount + '</strong> из ' + NUMBERED_BLOCKS.length + '</span>' +
-          '<span>Заполнено: <strong>' + filledCount + '</strong></span>';
-      }
+      function updateBlocksStats() {}
 
       function renderNumberedBlocks() {
         const ep = getCurrentEpisodeData();
@@ -1168,7 +1155,6 @@
             '<article class="plan-block' + (collapsed ? ' is-collapsed' : '') + '" data-block-id="' + esc(b.id) + '">' +
               '<div class="plan-block-head" data-toggle-block="' + esc(b.id) + '">' +
                 '<div class="plan-block-left">' +
-                  '<span class="plan-block-num">' + (idx + 1) + '</span>' +
                   '<span class="plan-block-title">' + esc(b.title) + '</span>' +
                 '</div>' +
                 '<div class="plan-block-right">' +
