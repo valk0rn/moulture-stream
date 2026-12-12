@@ -2416,6 +2416,18 @@ html[data-theme="light"] body.is-gamequiz .header-scroll-blur {
     transform: none;
   }
 }
+
+.poll-toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-weight: 600;
+}
+.poll-toggle-icon {
+  display: block;
+  flex-shrink: 0;
+  transform: translateY(0.5px);
+}
 </style>
 </head>
 <body>
@@ -2464,7 +2476,7 @@ html[data-theme="light"] body.is-gamequiz .header-scroll-blur {
         <div class="header-right">
           <label id="qAutoPollWrap" class="poll-toggle hidden" title="Автообновление каждые 30 секунд">
             <input id="qAutoPollCb" type="checkbox" checked />
-            <span>Авто↻</span>
+            <span class="poll-toggle-label">Авто<svg class="poll-toggle-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></span>
           </label>
           <span id="modePill" class="status-meta hidden"></span>
           <button id="refreshBtn" type="button" class="btn btn-sm">Обновить</button>
@@ -4506,26 +4518,29 @@ html[data-theme="light"] body.is-gamequiz .header-scroll-blur {
         });
       }
 
+      function getRequestedPanelSection() {
+        const hash = window.location.hash;
+        const viewParam = new URLSearchParams(window.location.search).get('view');
+        if (hash === '#gamequiz' || viewParam === 'gamequiz') return 'gamequiz';
+        if (hash === '#quiz' || viewParam === 'quiz') return 'quiz';
+        if (hash === '#credits' || viewParam === 'credits') return 'credits';
+        if (hash === '#finance' || viewParam === 'finance') return 'finance';
+        if (hash === '#questions' || viewParam === 'questions') return 'questions';
+        return null;
+      }
+
       function openDash() {
         const pwEl = document.getElementById('passwordInput');
         if (pwEl) pwEl.value = '';
+        const requestedSec = getRequestedPanelSection();
+        if (!requestedSec && !state.isDemo) {
+          window.location.replace('tasks.html');
+          return;
+        }
         document.getElementById('loginView').classList.add('hidden');
         document.getElementById('dashView').classList.remove('hidden');
         renderAll();
-        const hash = window.location.hash;
-        const viewParam = new URLSearchParams(window.location.search).get('view');
-        const initialSec = (hash === '#gamequiz' || viewParam === 'gamequiz')
-          ? 'gamequiz'
-          : (hash === '#quiz' || viewParam === 'quiz')
-            ? 'quiz'
-            : (hash === '#credits' || viewParam === 'credits')
-            ? 'credits'
-            : (hash === '#finance' || viewParam === 'finance')
-              ? 'finance'
-              : (hash === '#questions' || viewParam === 'questions')
-                ? 'questions'
-                : state.activeSection;
-        switchSection(initialSec);
+        switchSection(requestedSec || state.activeSection);
       }
 
       // Events
@@ -4968,6 +4983,10 @@ html[data-theme="light"] body.is-gamequiz .header-scroll-blur {
         try {
           const saved = JSON.parse(localStorage.getItem(CONN_KEY) || 'null');
           if (!saved || !saved.login || !saved.password) return;
+          if (!getRequestedPanelSection()) {
+            window.location.replace('tasks.html');
+            return;
+          }
           document.getElementById('loginInput').value = saved.login;
           document.getElementById('passwordInput').value = '';
           const url = (DEFAULT_API_URL && !DEFAULT_API_URL.includes('ВСТАВЬ_СЮДА')) ? DEFAULT_API_URL : (saved.apiUrl || '');

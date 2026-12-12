@@ -798,6 +798,18 @@ font-display: swap;
         transform: none;
       }
     }
+
+.poll-toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-weight: 600;
+}
+.poll-toggle-icon {
+  display: block;
+  flex-shrink: 0;
+  transform: translateY(0.5px);
+}
   </style>
 </head>
 <body class="min-h-screen text-white antialiased selection:bg-[#008b68]/40 selection:text-[#6ee7b7]">
@@ -823,7 +835,7 @@ font-display: swap;
         <div class="admin-header-right">
           <label id="tasksAutoPollWrap" class="poll-toggle hidden sm:inline-flex" title="Автообновление из Штаба каждые 30 секунд">
             <input id="tasksAutoPollCb" type="checkbox" />
-            <span>Авто↻</span>
+            <span class="poll-toggle-label">Авто<svg class="poll-toggle-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></span>
           </label>
           <button type="button" id="syncNowBtn" title="Синхронизировать со Штабом Мультура" class="admin-btn-secondary">
             <span id="syncDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
