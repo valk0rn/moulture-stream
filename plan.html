@@ -582,6 +582,23 @@ font-display: swap;
       font-variant-numeric: tabular-nums;
       flex-shrink: 0;
     }
+    .plan-block-check {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin: 0 2px 0 0;
+    }
+    .plan-block-check input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      margin: 0;
+      padding: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+      border-radius: 4px;
+    }
     .plan-block-title {
       font-size: 15px;
       font-weight: 700;
@@ -1184,6 +1201,94 @@ font-display: swap;
         );
       }
 
+      const BLOCK_CHECKLIST_MATCHERS = {
+        how_you_watch: [/как\s+(?:я|вы)\s+смотр/i],
+        news_1: [/новость\s*1\b/i],
+        news_2: [/новость\s*2\b/i],
+        news_3: [/новость\s*3\b/i],
+        news_4: [/новость\s*4\b/i],
+        news_5: [/новость\s*5\b/i],
+        news_6: [/новость\s*6\b/i],
+        artifact: [/артефакт/i],
+        screening_announce: [/анонс\s+(?:кино)?показа/i],
+        qa_intro: [/ответы\s+на\s+вопросы/i]
+      };
+
+      function findLinkedChecklistItem(blockId) {
+        const patterns = BLOCK_CHECKLIST_MATCHERS[blockId];
+        const task = state.upcomingMain;
+        if (!patterns || !task || !Array.isArray(task.checklist)) return null;
+        for (let i = 0; i < patterns.length; i++) {
+          const rx = patterns[i];
+          const found = task.checklist.find(c => c && rx.test(String(c.text || c.title || '')));
+          if (found) return found;
+        }
+        return null;
+      }
+
+      function persistTasksCacheLocally() {
+        try {
+          const raw = JSON.parse(lsGet(TASKS_STATE_KEY, 'null')) || {};
+          raw.tasks = state.tasks;
+          lsSet(TASKS_STATE_KEY, JSON.stringify(raw));
+        } catch (_) {}
+      }
+
+      function getCurrentActorName() {
+        try {
+          const raw = JSON.parse(lsGet(TASKS_STATE_KEY, 'null'));
+          if (raw && raw.actor) return raw.actor;
+        } catch (_) {}
+        return 'Валера';
+      }
+
+      async function syncChecklistToggleToTasks(blockId, isChecked) {
+        const ep = getCurrentEpisodeData();
+        if (!ep.checked) ep.checked = {};
+        ep.checked[blockId] = Boolean(isChecked);
+        savePlanState();
+
+        const task = state.upcomingMain;
+        const item = findLinkedChecklistItem(blockId);
+        if (!task || !item) {
+          showToast('Отмечено локально (пункт не найден в чек-листе карточки Эфира)');
+          return;
+        }
+
+        const actor = getCurrentActorName();
+        item.done = Boolean(isChecked);
+        item.updatedBy = actor;
+        item.updatedAt = new Date().toISOString();
+        task.updatedAt = item.updatedAt;
+        task.updatedBy = actor;
+        persistTasksCacheLocally();
+
+        const apiUrl = (lsGet(TASKS_API_KEY, '') || '').trim() || DEFAULT_TASKS_API_URL;
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'toggle_item',
+              taskId: task.id,
+              itemId: item.id,
+              done: item.done,
+              assignee: item.assignee || '',
+              actor: actor,
+              fallbackChecklist: task.checklist
+            })
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (!data || !data.ok) throw new Error((data && data.error) || 'Ошибка записи');
+          showToast(item.done ? 'Галочка синхронизирована с Задачами' : 'Галочка снята в Задачах');
+        } catch (err) {
+          console.error('[Plan Checklist Sync]', err);
+          showToast('Сохранено локально (нет связи со Штабом)');
+        }
+      }
+
       const NEWS_TEMPLATE = 'ВК:\n\nАЛ:';
 
       const DEFAULT_BLOCK_TEMPLATES = {
@@ -1552,6 +1657,18 @@ font-display: swap;
                       '<circle cx="5.5" cy="12.5" r="1.25"></circle><circle cx="10.5" cy="12.5" r="1.25"></circle>' +
                     '</svg>' +
                   '</span>' +
+                  (BLOCK_CHECKLIST_MATCHERS[b.id]
+                    ? (function () {
+                        const linked = findLinkedChecklistItem(b.id);
+                        const isChecked = linked ? Boolean(linked.done) : Boolean(ep.checked && ep.checked[b.id]);
+                        const tip = linked
+                          ? ('Связано с пунктом в Задачах: «' + linked.text + '»')
+                          : 'Отметка готовности блока (свяжется с карточкой Эфира при наличии пункта в Задачах)';
+                        return '<label class="plan-block-check" data-block-check-wrap="1" title="' + esc(tip) + '">' +
+                          '<input type="checkbox" data-block-check="' + esc(b.id) + '"' + (isChecked ? ' checked' : '') + ' />' +
+                        '</label>';
+                      })()
+                    : '') +
                   '<span class="plan-block-title">' + esc(b.title) + '</span>' +
                 '</div>' +
                 '<div class="plan-block-right">' +
@@ -1748,7 +1865,7 @@ font-display: swap;
         // Desktop: mouse drag from handle (immediate on 5px move) or header (excluding toggle button)
         container.addEventListener('mousedown', e => {
           if (e.button !== 0) return;
-          if (e.target.closest('.plan-block-toggle')) return;
+          if (e.target.closest('.plan-block-toggle, [data-block-check-wrap]')) return;
           const head = e.target.closest('.plan-block-head');
           if (!head) return;
           const card = head.closest('.plan-block');
@@ -1791,7 +1908,7 @@ font-display: swap;
 
         container.addEventListener('touchstart', e => {
           if (e.touches.length !== 1) return;
-          if (e.target.closest('.plan-block-toggle')) return;
+          if (e.target.closest('.plan-block-toggle, [data-block-check-wrap]')) return;
           const head = e.target.closest('.plan-block-head');
           if (!head) return;
           const card = head.closest('.plan-block');
@@ -1842,9 +1959,15 @@ font-display: swap;
         });
       })();
 
+      document.getElementById('numberedBlocks').addEventListener('change', e => {
+        const cb = e.target.closest('[data-block-check]');
+        if (!cb) return;
+        syncChecklistToggleToTasks(cb.dataset.blockCheck, cb.checked);
+      });
+
       document.getElementById('numberedBlocks').addEventListener('click', e => {
         if (Date.now() < suppressBlockClickUntil) return;
-        if (e.target.closest('[data-drag-handle]')) return;
+        if (e.target.closest('[data-drag-handle], [data-block-check-wrap]')) return;
         const toggleEl = e.target.closest('[data-toggle-block]');
         if (!toggleEl) return;
         const bid = toggleEl.dataset.toggleBlock;
