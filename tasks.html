@@ -330,66 +330,69 @@ font-display: swap;
 
     html[data-theme="light"] {
       color-scheme: light;
-      --bg: #f3f5fb;
+      --bg: #e8ecf5;
       --surface: #ffffff;
-      --surface-subtle: #edf0f8;
-      --surface-hover: #e4e9f5;
-      --border: rgba(17, 6, 74, 0.12);
-      --border-strong: rgba(17, 6, 74, 0.22);
-      --text: #110a38;
-      --muted: #4e537d;
-      --accent: #008b68;
-      --accent-hover: #007356;
-      --accent-soft: rgba(0, 139, 104, 0.12);
-      --emerald: #047857;
-      --amber: #b45309;
-      --rose: #be123c;
-      --sky: #0369a1;
-      scrollbar-color: rgba(17, 6, 74, 0.22) #f3f5fb;
+      --surface-subtle: #dde3f0;
+      --surface-hover: #d1d9eb;
+      --border: rgba(17, 10, 56, 0.22);
+      --border-strong: rgba(17, 10, 56, 0.36);
+      --text: #0d072b;
+      --muted: #373c63;
+      --accent: #007558;
+      --accent-hover: #005e46;
+      --accent-soft: rgba(0, 117, 88, 0.14);
+      --emerald: #046c4e;
+      --amber: #92400e;
+      --rose: #9f1239;
+      --sky: #075985;
+      scrollbar-color: rgba(17, 10, 56, 0.34) #e8ecf5;
     }
-    html[data-theme="light"] ::-webkit-scrollbar-track { background: #f3f5fb; }
-    html[data-theme="light"] ::-webkit-scrollbar-thumb { background: rgba(17, 6, 74, 0.20); }
-    html[data-theme="light"] ::-webkit-scrollbar-thumb:hover { background: rgba(17, 6, 74, 0.36); }
+    html[data-theme="light"] ::-webkit-scrollbar-track { background: #e8ecf5; }
+    html[data-theme="light"] ::-webkit-scrollbar-thumb { background: rgba(17, 10, 56, 0.28); }
+    html[data-theme="light"] ::-webkit-scrollbar-thumb:hover { background: rgba(17, 10, 56, 0.48); }
     html[data-theme="light"] body::before {
-      background: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(0, 139, 104, 0.08), transparent 65%);
+      background: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(0, 117, 88, 0.08), transparent 65%);
     }
     html[data-theme="light"] .site-header {
-      background-color: rgba(255, 255, 255, 0.92);
-      border-bottom-color: rgba(17, 6, 74, 0.10);
+      background-color: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid rgba(17, 10, 56, 0.18);
+      box-shadow: 0 1px 4px rgba(17, 10, 56, 0.06);
     }
     html[data-theme="light"] .admin-header-top {
-      border-bottom-color: rgba(17, 6, 74, 0.08);
+      border-bottom-color: rgba(17, 10, 56, 0.12);
     }
     html[data-theme="light"] .brand-logo {
-      filter: brightness(0) saturate(100%) invert(8%) sepia(56%) saturate(4800%) hue-rotate(244deg) brightness(90%) contrast(108%);
+      filter: brightness(0) saturate(100%) invert(8%) sepia(56%) saturate(4800%) hue-rotate(244deg) brightness(86%) contrast(112%);
     }
     html[data-theme="light"] .admin-nav-link.current {
-      color: #3730a3;
+      color: #2e2494;
     }
     html[data-theme="light"] #logoutBtn {
-      color: #4e537d;
+      color: #373c63;
     }
     html[data-theme="light"] #logoutBtn:hover {
-      background-color: rgba(17, 6, 74, 0.06);
-      color: #110a38;
+      background-color: rgba(17, 10, 56, 0.09);
+      color: #0d072b;
     }
 
-    /* Light surfaces & utility remapping (complete coverage including Calendar cells) */
+    /* Light surfaces & utility remapping (WCAG AA/AAA contrast) */
     html[data-theme="light"] .bg-\[\#11064a\],
     html[data-theme="light"] .bg-\[\#11064a\]\/85 { background-color: #ffffff !important; }
-    html[data-theme="light"] .bg-\[\#0b033b\]\/80 { background-color: #f8f9fd !important; }
-    html[data-theme="light"] .bg-\[\#07012b\]\/70 { background-color: #eef1f8 !important; }
-    html[data-theme="light"] .bg-\[\#080230\] { background-color: #edf0f8 !important; }
+    html[data-theme="light"] .bg-\[\#0b033b\]\/80 { background-color: #f1f4fb !important; }
+    html[data-theme="light"] .bg-\[\#07012b\]\/70 { background-color: #e2e7f2 !important; }
+    html[data-theme="light"] .bg-\[\#080230\] { background-color: #dde3f0 !important; }
     html[data-theme="light"] .bg-\[\#180b5e\],
-    html[data-theme="light"] .hover\:bg-\[\#180b5e\]:hover { background-color: #e4e9f6 !important; }
-    html[data-theme="light"] .bg-\[\#07012b\]\/80 { background-color: rgba(17, 10, 56, 0.42) !important; }
+    html[data-theme="light"] .hover\:bg-\[\#180b5e\]:hover { background-color: #d1d9eb !important; }
+    html[data-theme="light"] .bg-\[\#07012b\]\/80 { background-color: rgba(13, 7, 43, 0.50) !important; }
     html[data-theme="light"] .bg-slate-900,
     html[data-theme="light"] .bg-slate-900\/95,
+    html[data-theme="light"] .bg-slate-900\/90,
     html[data-theme="light"] .bg-slate-900\/85,
     html[data-theme="light"] .bg-slate-900\/80,
     html[data-theme="light"] .bg-slate-900\/70,
     html[data-theme="light"] .bg-slate-900\/60,
-    html[data-theme="light"] .bg-slate-900\/50 { background-color: #ffffff !important; }
+    html[data-theme="light"] .bg-slate-900\/50,
+    html[data-theme="light"] .bg-slate-900\/40 { background-color: #ffffff !important; }
     html[data-theme="light"] .bg-slate-950,
     html[data-theme="light"] .bg-slate-950\/90,
     html[data-theme="light"] .bg-slate-950\/85,
@@ -397,130 +400,176 @@ font-display: swap;
     html[data-theme="light"] .bg-slate-950\/70,
     html[data-theme="light"] .bg-slate-950\/60,
     html[data-theme="light"] .bg-slate-950\/50,
-    html[data-theme="light"] .bg-slate-950\/40 { background-color: #f6f8fc !important; }
+    html[data-theme="light"] .bg-slate-950\/40 { background-color: #f4f6fc !important; }
     html[data-theme="light"] .bg-slate-800,
     html[data-theme="light"] .bg-slate-800\/80,
+    html[data-theme="light"] .bg-slate-800\/70,
     html[data-theme="light"] .bg-slate-800\/60,
     html[data-theme="light"] .hover\:bg-slate-800:hover,
-    html[data-theme="light"] .hover\:bg-slate-800\/70:hover { background-color: #e8ecf6 !important; }
+    html[data-theme="light"] .hover\:bg-slate-800\/70:hover { background-color: #dde3f0 !important; }
     html[data-theme="light"] .bg-slate-700,
-    html[data-theme="light"] .hover\:bg-slate-700:hover { background-color: #dbe1f0 !important; }
+    html[data-theme="light"] .bg-slate-700\/60,
+    html[data-theme="light"] .hover\:bg-slate-700:hover { background-color: #cbd4e6 !important; }
 
-    /* Header buttons on white header bar need subtle tint so they stay distinct */
-    html[data-theme="light"] header .bg-\[\#11064a\] { background-color: #edf0f8 !important; }
-    html[data-theme="light"] header .bg-\[\#080230\] { background-color: #dfe5f4 !important; }
+    /* Distinct control pills on white header & filter bar */
+    html[data-theme="light"] header .bg-\[\#11064a\],
+    html[data-theme="light"] #filterBar .bg-\[\#11064a\] {
+      background-color: #dde3f0 !important;
+      box-shadow: inset 0 0 0 1px rgba(17, 10, 56, 0.14);
+    }
+    html[data-theme="light"] header .bg-\[\#080230\],
+    html[data-theme="light"] #kpiStrip .bg-\[\#11064a\] {
+      background-color: #ffffff !important;
+      box-shadow: inset 0 0 0 1px rgba(17, 10, 56, 0.18);
+    }
 
-    /* Borders */
+    /* Crisp WCAG 1.4.11 UI borders */
     html[data-theme="light"] .border-slate-800,
     html[data-theme="light"] .border-slate-800\/80,
     html[data-theme="light"] .border-slate-700,
     html[data-theme="light"] .border-slate-700\/80,
     html[data-theme="light"] .border-white\/15,
     html[data-theme="light"] .border-white\/14,
-    html[data-theme="light"] .border-white\/10 { border-color: rgba(17, 6, 74, 0.12) !important; }
+    html[data-theme="light"] .border-white\/10 { border-color: rgba(17, 10, 56, 0.22) !important; }
 
-    /* Text colors (keep solid accent buttons & today pill white!) */
+    /* High-contrast text hierarchy (WCAG AAA >= 7:1) */
     html[data-theme="light"] .text-white:not(.btn-accent):not(.bg-teal-600):not(.bg-teal-500):not(.bg-rose-600):not(.bg-emerald-600):not(.bg-\[\#008b68\]) {
-      color: #110a38 !important;
+      color: #0d072b !important;
     }
     html[data-theme="light"] .hover\:text-white:hover:not(.btn-accent):not(.bg-teal-600):not(.bg-rose-600):not(.bg-\[\#008b68\]) {
-      color: #110a38 !important;
+      color: #0d072b !important;
     }
     html[data-theme="light"] .text-slate-100,
     html[data-theme="light"] .text-slate-200,
     html[data-theme="light"] .text-\[\#c7d2fe\],
     html[data-theme="light"] .text-\[\#c7d2fe\]\/90,
-    html[data-theme="light"] .text-\[\#c7d2fe\]\/85 { color: #1a1446 !important; }
+    html[data-theme="light"] .text-\[\#c7d2fe\]\/85 { color: #0d072b !important; }
     html[data-theme="light"] .text-slate-300,
     html[data-theme="light"] .text-\[\#c7d2fe\]\/80,
     html[data-theme="light"] .text-\[\#c7d2fe\]\/78,
-    html[data-theme="light"] .text-\[\#c7d2fe\]\/75 { color: #363b66 !important; }
+    html[data-theme="light"] .text-\[\#c7d2fe\]\/75 { color: #232852 !important; }
     html[data-theme="light"] .text-slate-400,
     html[data-theme="light"] .text-\[\#c7d2fe\]\/65,
-    html[data-theme="light"] .text-\[\#c7d2fe\]\/60 { color: #4e537d !important; }
+    html[data-theme="light"] .text-\[\#c7d2fe\]\/60 { color: #373c63 !important; }
     html[data-theme="light"] .text-slate-500,
     html[data-theme="light"] .text-\[\#c7d2fe\]\/45,
-    html[data-theme="light"] .text-\[\#c7d2fe\]\/40 { color: #6c719a !important; }
+    html[data-theme="light"] .text-\[\#c7d2fe\]\/40 { color: #484e78 !important; }
 
     /* High-contrast semantic accents on light */
     html[data-theme="light"] .text-\[\#6ee7b7\],
     html[data-theme="light"] .text-teal-300,
     html[data-theme="light"] .text-teal-400,
     html[data-theme="light"] .text-emerald-300,
-    html[data-theme="light"] .text-emerald-400 { color: #047857 !important; }
+    html[data-theme="light"] .text-emerald-400 { color: #046c4e !important; }
     html[data-theme="light"] .text-amber-300,
-    html[data-theme="light"] .text-amber-400 { color: #b45309 !important; }
+    html[data-theme="light"] .text-amber-400 { color: #92400e !important; }
     html[data-theme="light"] .text-rose-300,
     html[data-theme="light"] .text-rose-400,
     html[data-theme="light"] .text-\[\#fb7185\],
-    html[data-theme="light"] .text-\[\#fecdd3\] { color: #be123c !important; }
+    html[data-theme="light"] .text-\[\#fecdd3\] { color: #9f1239 !important; }
     html[data-theme="light"] .text-sky-300,
-    html[data-theme="light"] .text-sky-400 { color: #0369a1 !important; }
+    html[data-theme="light"] .text-sky-400 { color: #075985 !important; }
     html[data-theme="light"] .text-indigo-300,
     html[data-theme="light"] .text-purple-300,
-    html[data-theme="light"] .text-violet-300 { color: #4f46e5 !important; }
+    html[data-theme="light"] .text-violet-300 { color: #3730a3 !important; }
 
     /* Author signature colors in Light Theme: Valery (blue) & Alex (lime) */
     html[data-theme="light"] .bg-\[\#0d2340\],
     html[data-theme="light"] .bg-\[\#0d2340\]\/70,
     html[data-theme="light"] .bg-\[\#0d223d\],
-    html[data-theme="light"] .bg-\[\#09182c\] { background-color: #e0f0ff !important; }
+    html[data-theme="light"] .bg-\[\#09182c\] { background-color: #d0e7ff !important; }
     html[data-theme="light"] .text-\[\#6bc0ff\],
     html[data-theme="light"] .text-\[\#64b8f8\],
     html[data-theme="light"] .text-\[\#64b8f8\]\/70,
     html[data-theme="light"] .text-\[\#7dd3fc\],
-    html[data-theme="light"] .text-\[\#8fd0ff\] { color: #0c569e !important; }
+    html[data-theme="light"] .text-\[\#8fd0ff\] { color: #083d77 !important; }
     html[data-theme="light"] .border-\[\#3a8ee0\]\/45,
     html[data-theme="light"] .border-\[\#3a8ee0\]\/60,
     html[data-theme="light"] .border-\[\#3888d8\]\/55,
-    html[data-theme="light"] .border-\[\#5caaf5\]\/75 { border-color: rgba(14, 116, 204, 0.48) !important; }
-    html[data-theme="light"] .border-\[\#6bc0ff\] { border-color: #0284c7 !important; }
+    html[data-theme="light"] .border-\[\#5caaf5\]\/75 { border-color: #1d70b8 !important; }
+    html[data-theme="light"] .border-\[\#6bc0ff\] { border-color: #0369a1 !important; }
 
     html[data-theme="light"] .bg-lime-950,
+    html[data-theme="light"] .bg-lime-950\/80,
+    html[data-theme="light"] .bg-lime-950\/75,
     html[data-theme="light"] .bg-lime-950\/70,
-    html[data-theme="light"] .bg-lime-950\/35 { background-color: #ebf8d6 !important; }
+    html[data-theme="light"] .bg-lime-950\/55 { background-color: #daf2b8 !important; }
+    html[data-theme="light"] .bg-lime-950\/35 { background-color: transparent !important; }
     html[data-theme="light"] .text-lime-300,
     html[data-theme="light"] .text-lime-400,
-    html[data-theme="light"] .text-lime-400\/70 { color: #3f6212 !important; }
+    html[data-theme="light"] .text-lime-400\/70 { color: #29440b !important; }
     html[data-theme="light"] .border-lime-500\/40,
     html[data-theme="light"] .border-lime-500\/45,
-    html[data-theme="light"] .border-lime-500 { border-color: rgba(101, 163, 13, 0.52) !important; }
+    html[data-theme="light"] .border-lime-500 { border-color: #4d7c0f !important; }
+
+    /* Clean active vs inactive state for Actor Switcher in Light Theme */
+    html[data-theme="light"] #actorValeraBtn.bg-\[\#0d2340\] {
+      background-color: #c7e2ff !important;
+      color: #083d77 !important;
+      box-shadow: inset 0 0 0 1px #1d70b8;
+    }
+    html[data-theme="light"] #actorValeraBtn.bg-\[\#09182c\] {
+      background-color: transparent !important;
+      color: #365678 !important;
+    }
+    html[data-theme="light"] #actorValeraBtn.bg-\[\#09182c\]:hover {
+      background-color: #dcecff !important;
+      color: #083d77 !important;
+    }
+    html[data-theme="light"] #actorAlexBtn.bg-lime-950\/80 {
+      background-color: #d4f0ac !important;
+      color: #29440b !important;
+      box-shadow: inset 0 0 0 1px #4d7c0f;
+    }
+    html[data-theme="light"] #actorAlexBtn.bg-lime-950\/35 {
+      background-color: transparent !important;
+      color: #435c26 !important;
+    }
+    html[data-theme="light"] #actorAlexBtn.bg-lime-950\/35:hover {
+      background-color: #e4f6c8 !important;
+      color: #29440b !important;
+    }
 
     /* Overdue & Waiting-for-second cards in Light Theme */
     html[data-theme="light"] .bg-\[\#170e13\],
     html[data-theme="light"] .bg-\[\#180f14\],
     html[data-theme="light"] .bg-\[\#130b0f\]\/80,
-    html[data-theme="light"] .bg-\[\#1a1015\] { background-color: #fff1f3 !important; }
+    html[data-theme="light"] .bg-\[\#1a1015\] { background-color: #ffe4e8 !important; }
     html[data-theme="light"] .bg-\[\#221319\],
     html[data-theme="light"] .bg-\[\#23131a\],
     html[data-theme="light"] .bg-\[\#1e1218\]\/80,
     html[data-theme="light"] .bg-rose-950\/70,
-    html[data-theme="light"] .bg-rose-900\/70 { background-color: #ffe4e8 !important; }
+    html[data-theme="light"] .bg-rose-900\/70 { background-color: #fecdd3 !important; }
     html[data-theme="light"] .border-\[\#331a22\],
     html[data-theme="light"] .border-\[\#341a23\],
     html[data-theme="light"] .border-\[\#361b24\],
     html[data-theme="light"] .border-\[\#381d26\]\/80,
-    html[data-theme="light"] .border-\[\#42202c\] { border-color: #fda4af !important; }
+    html[data-theme="light"] .border-\[\#42202c\] { border-color: #e11d48 !important; }
     html[data-theme="light"] .border-\[\#4c2432\],
     html[data-theme="light"] .border-\[\#4d2533\],
     html[data-theme="light"] .border-\[\#522736\],
-    html[data-theme="light"] .border-\[\#6b3042\] { border-color: #e11d48 !important; }
+    html[data-theme="light"] .border-\[\#6b3042\] { border-color: #be123c !important; }
 
-    /* Soft shadows on cards and modals in Light Theme */
+    /* Soft elevated cards & high-contrast inputs in Light Theme */
     html[data-theme="light"] .task-card {
-      box-shadow: 0 1px 4px rgba(17, 6, 74, 0.05);
+      box-shadow: 0 2px 6px rgba(17, 10, 56, 0.08);
     }
     html[data-theme="light"] input,
     html[data-theme="light"] select,
     html[data-theme="light"] textarea {
       background-color: #ffffff !important;
-      color: #110a38 !important;
-      border-color: rgba(17, 6, 74, 0.18) !important;
+      color: #0d072b !important;
+      border-color: rgba(17, 10, 56, 0.28) !important;
     }
     html[data-theme="light"] .btn-accent,
     html[data-theme="light"] .bg-\[\#008b68\],
     html[data-theme="light"] .bg-teal-600 {
+      background-color: #007558 !important;
       color: #ffffff !important;
+    }
+    html[data-theme="light"] .btn-accent:hover,
+    html[data-theme="light"] .bg-teal-600:hover {
+      background-color: #005e46 !important;
     }
 
   </style>
@@ -532,9 +581,9 @@ font-display: swap;
     <div class="admin-header-top">
       <div class="admin-header-inner">
         <div class="admin-header-left">
-          <a href="panel-742.html#questions" class="shrink-0 flex items-center" title="Перейти на главную админку Мультура">
+          <div class="shrink-0 flex items-center">
             <img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4NCjwhLS0gR2VuZXJhdG9yOiBBZG9iZSBJbGx1c3RyYXRvciAyNi4wLjMsIFNWRyBFeHBvcnQgUGx1Zy1JbiAuIFNWRyBWZXJzaW9uOiA2LjAwIEJ1aWxkIDApICAtLT4NCjxzdmcgdmVyc2lvbj0iMS4xIiBpZD0iTGF5ZXJfMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgeD0iMHB4IiB5PSIwcHgiDQoJIHZpZXdCb3g9IjAgMCAzODEuNzggNTEuMTEiIHN0eWxlPSJlbmFibGUtYmFja2dyb3VuZDpuZXcgMCAwIDM4MS43OCA1MS4xMTsiIHhtbDpzcGFjZT0icHJlc2VydmUiPg0KPHN0eWxlIHR5cGU9InRleHQvY3NzIj4NCgkuc3Qwe2ZpbGw6I0ZGRkZGRjt9DQo8L3N0eWxlPg0KPGc+DQoJPHBhdGggY2xhc3M9InN0MCIgZD0iTTI2LjIzLDM2LjYzbC01LjMyLDExLjJIMi42N0wyNC4wOSwzLjE1aDEuNDFsMTEuMjYsMTYuNzFMNDcuMjksMy4xNWgxLjQxbDIwLjc1LDQ0LjY4SDQ4LjYzbC01LjI2LTExLjI2DQoJCWwtNy45LDExLjg3aC0xLjI5TDI2LjIzLDM2LjYzeiIvPg0KCTxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik02OCwyNS44NkM2OCwxMy4zNyw3Ny42LDMuMTUsOTAuNzYsMy4xNWMxMy4xLDAsMjIuNzcsMTAuMjIsMjIuNzcsMjIuNzFjMCwxMi41NS05LjY3LDIyLjc3LTIyLjc3LDIyLjc3DQoJCUM3Ny42LDQ4LjYzLDY4LDM4LjQxLDY4LDI1Ljg2eiBNOTYuMDMsMjUuODZjMC0yLjg4LTEuOTYtNS4yNi01LjI2LTUuMjZjLTMuMzEsMC01LjI2LDIuMzktNS4yNiw1LjI2YzAsMi44OCwxLjk2LDUuMjYsNS4yNiw1LjI2DQoJCUM5NC4wNywzMS4xMiw5Ni4wMywyOC43NCw5Ni4wMywyNS44NnoiLz4NCgk8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMTE5LjA0LDMuNzZoMTYuNTJ2MjUuMjJjMCwzLjQ5LDEuMjksNC40NywzLjA2LDQuNDdjMS45NiwwLDIuODgtMC45OCwyLjg4LTQuNDdWMy43NmgxNy43NXYyMy42OQ0KCQljMCwxMy41My01Ljk0LDIwLjk5LTIwLjUsMjAuOTljLTEzLjQsMC0xOS43MS03LjIyLTE5LjcxLTIwLjk5VjMuNzZ6Ii8+DQoJPHBhdGggY2xhc3M9InN0MCIgZD0iTTE4My40MywzLjc2aDE3LjJsLTE2LjM0LDI5LjA3aDE2LjM0djE0Ljk5aC00MS45OUwxODMuNDMsMy43NnoiLz4NCgk8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMjAwLjg1LDMuNzZoNDUuNDF2MTVoLTEzLjgzdjI5LjA3aC0xNy43NVYxOC43NmgtMTMuODNWMy43NnoiLz4NCgk8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMjUyLjU1LDMuNzZoMTYuNTN2MjUuMjJjMCwzLjQ5LDEuMjksNC40NywzLjA2LDQuNDdjMS45NiwwLDIuODgtMC45OCwyLjg4LTQuNDdWMy43NmgxNy43NXYyMy42OQ0KCQljMCwxMy41My01Ljk0LDIwLjk5LTIwLjUsMjAuOTljLTEzLjQsMC0xOS43MS03LjIyLTE5LjcxLTIwLjk5VjMuNzZ6Ii8+DQoJPHBhdGggY2xhc3M9InN0MCIgZD0iTTMxNy40Nyw0Ny44M2gtMTcuNzVWMy43NmgxOS40NmMxNC42OSwwLDIxLjExLDYuNTUsMjEuMTEsMTYuMjJjMCwzLjkyLTEuNDEsNy4yOC0zLjkyLDkuOTFsNi4zLDE3LjkzaC0xOS42NQ0KCQlsLTUuNTctMTkuMTZWNDcuODN6IE0zMTcuOTYsMTguMTVoLTAuNDl2OWgwLjU1YzMsMCw0LjUzLTEuODQsNC41My00LjUzQzMyMi41NSwxOS45OCwzMjEuMDIsMTguMTUsMzE3Ljk2LDE4LjE1eiIvPg0KCTxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik0zNzgsMy43NnYxNWgtMTIuMzZ2MTQuMDhIMzc4djE0Ljk5aC0zMC4xMVYzLjc2SDM3OHogTTM2Ni42MSwyNS43NGMwLTIuNTcsMi4xNC00LjY1LDQuNjUtNC42NQ0KCQljMi42MywwLDQuNzEsMi4wOCw0LjcxLDQuNjVjMCwyLjYzLTIuMDgsNC43MS00LjcxLDQuNzFDMzY4Ljc1LDMwLjQ1LDM2Ni42MSwyOC4zNywzNjYuNjEsMjUuNzR6Ii8+DQo8L2c+DQo8L3N2Zz4NCg==" alt="MOULTURE" class="brand-logo" />
-          </a>
+          </div>
           <nav class="admin-site-nav" aria-label="Разделы сайта">
             <span class="admin-nav-link current" aria-current="page">Задачи</span>
             <a class="admin-nav-link" href="panel-742.html#questions">Вопросы</a>
@@ -1194,6 +1243,8 @@ font-display: swap;
         hideRoutine: false,
         checklistFilter: 'all', // all | mine | undone
         selectedTaskId: null,
+        inspectorDirtyTaskId: null,
+        inspectorSaving: false,
         selectedTemplateType: 'main_stream',
         tasks: [],
         templates: JSON.parse(JSON.stringify(DEFAULT_TEMPLATES)),
@@ -1674,9 +1725,77 @@ font-display: swap;
       }
 
       // Mutations
+      function syncSaveButtonState() {
+        const btn = document.getElementById('saveInspectorTaskBtn');
+        if (!btn) return;
+        const isDirty = Boolean(state.selectedTaskId && state.inspectorDirtyTaskId === state.selectedTaskId);
+        const isSaving = Boolean(state.inspectorSaving);
+        btn.disabled = !isDirty || isSaving;
+        btn.textContent = isSaving ? 'Сохранение…' : 'Сохранить';
+        if (isDirty && !isSaving) {
+          btn.className = 'btn-accent px-3 py-1 rounded-lg text-[12px] font-bold whitespace-nowrap transition-all shrink-0 cursor-pointer';
+          btn.title = 'Сохранить изменения карточки';
+        } else if (isSaving) {
+          btn.className = 'btn-accent px-3 py-1 rounded-lg text-[12px] font-bold whitespace-nowrap opacity-80 cursor-wait shrink-0';
+          btn.title = 'Идёт сохранение…';
+        } else {
+          btn.className = 'px-3 py-1 rounded-lg text-[12px] font-semibold bg-slate-800/70 text-slate-500 border border-slate-700/60 opacity-60 cursor-not-allowed whitespace-nowrap shrink-0';
+          btn.title = 'Нет несохранённых изменений';
+        }
+      }
+
+      function markInspectorDirty(taskId) {
+        if (!taskId || state.selectedTaskId !== taskId) return;
+        if (state.inspectorDirtyTaskId !== taskId) {
+          state.inspectorDirtyTaskId = taskId;
+          syncSaveButtonState();
+        }
+      }
+
+      async function manualSaveInspectorTask() {
+        if (!state.selectedTaskId || state.inspectorSaving) return;
+        const task = state.tasks.find(t => t.id === state.selectedTaskId);
+        if (!task) return;
+
+        // Flush any currently edited input/textarea/select fields inside the inspector
+        const panel = document.getElementById('inspectorContent');
+        if (panel) {
+          panel.querySelectorAll('[data-edit-field]').forEach(el => {
+            const field = el.dataset.editField;
+            if (field && task[field] !== el.value) {
+              task[field] = el.value;
+            }
+          });
+        }
+
+        task.updatedAt = new Date().toISOString();
+        task.updatedBy = state.actor;
+        state.inspectorSaving = true;
+        saveLocal();
+        syncSaveButtonState();
+
+        let ok = true;
+        if (state.apiUrl) {
+          const res = await postToSheet({ action: 'upsert_task', task: task, actor: state.actor }, false);
+          ok = Boolean(res && res.ok);
+        } else {
+          await new Promise(r => setTimeout(r, 180));
+        }
+
+        state.inspectorSaving = false;
+        if (ok) {
+          state.inspectorDirtyTaskId = null;
+          renderAll();
+          toast(state.apiUrl ? 'Карточка сохранена в Штабе' : 'Карточка сохранена');
+        } else {
+          syncSaveButtonState();
+        }
+      }
+
       function touchTask(task) {
         task.updatedAt = new Date().toISOString();
         task.updatedBy = state.actor;
+        markInspectorDirty(task.id);
         const p = getProgress(task);
         if (p.total > 0 && p.done === p.total) {
           task.status = 'Готово';
@@ -1748,6 +1867,7 @@ font-display: swap;
         task[field] = value;
         task.updatedAt = new Date().toISOString();
         task.updatedBy = state.actor;
+        markInspectorDirty(task.id);
         saveLocal();
         renderAll();
         postToSheet({ action: 'upsert_task', task: task, actor: state.actor }, true);
@@ -2341,7 +2461,16 @@ font-display: swap;
           '<div class="p-4 border-b space-y-3 shrink-0 ' + hdrCls + '">' +
             '<div class="flex items-start justify-between gap-2">' +
               '<textarea data-edit-field="title" rows="2" class="flex-1 bg-transparent text-sm sm:text-base font-bold text-white border-b border-transparent focus:border-teal-500 focus:outline-none pb-0.5 resize-none leading-snug">' + esc(task.title) + '</textarea>' +
-              '<button type="button" id="closeInspectorBtn" title="Закрыть карточку" class="text-slate-400 hover:text-white text-xl leading-none px-1.5 py-0.5 rounded-md hover:bg-slate-800/70 transition-colors shrink-0">&times;</button>' +
+              '<div class="flex items-center gap-1.5 shrink-0">' +
+                '<button type="button" id="saveInspectorTaskBtn"' +
+                  ((state.inspectorDirtyTaskId === task.id && !state.inspectorSaving)
+                    ? ' title="Сохранить изменения карточки" class="btn-accent px-3 py-1 rounded-lg text-[12px] font-bold whitespace-nowrap transition-all shrink-0 cursor-pointer"'
+                    : (state.inspectorSaving
+                      ? ' disabled title="Идёт сохранение…" class="btn-accent px-3 py-1 rounded-lg text-[12px] font-bold whitespace-nowrap opacity-80 cursor-wait shrink-0"'
+                      : ' disabled title="Нет несохранённых изменений" class="px-3 py-1 rounded-lg text-[12px] font-semibold bg-slate-800/70 text-slate-500 border border-slate-700/60 opacity-60 cursor-not-allowed whitespace-nowrap shrink-0"')) +
+                '>' + (state.inspectorSaving ? 'Сохранение…' : 'Сохранить') + '</button>' +
+                '<button type="button" id="closeInspectorBtn" title="Закрыть карточку" class="text-slate-400 hover:text-white text-xl leading-none px-1.5 py-0.5 rounded-md hover:bg-slate-800/70 transition-colors shrink-0">&times;</button>' +
+              '</div>' +
             '</div>' +
 
             '<div class="space-y-2 text-xs">' +
@@ -2677,9 +2806,17 @@ font-display: swap;
             return;
           }
 
+          // Manual Save button inside inspector card
+          if (e.target.closest('#saveInspectorTaskBtn')) {
+            manualSaveInspectorTask();
+            return;
+          }
+
           // Centered Inspector modal close
           if (e.target.id === 'inspectorBackdrop' || e.target.closest('#closeInspectorBtn')) {
             state.selectedTaskId = null;
+            state.inspectorDirtyTaskId = null;
+            state.inspectorSaving = false;
             renderAll();
             return;
           }
@@ -2698,6 +2835,10 @@ font-display: swap;
           // Select task card (opens centered full card)
           const card = e.target.closest('[data-select-task]');
           if (card) {
+            if (state.selectedTaskId !== card.dataset.selectTask) {
+              state.inspectorDirtyTaskId = null;
+              state.inspectorSaving = false;
+            }
             state.selectedTaskId = card.dataset.selectTask;
             renderAll();
             return;
@@ -2719,7 +2860,14 @@ font-display: swap;
 
           const delItemBtn = e.target.closest('[data-delete-item]');
           if (delItemBtn && state.selectedTaskId) {
-            deleteChecklistItem(state.selectedTaskId, delItemBtn.dataset.deleteItem);
+            const taskId = state.selectedTaskId;
+            const itemId = delItemBtn.dataset.deleteItem;
+            const task = state.tasks.find(t => t.id === taskId);
+            const item = task && (task.checklist || []).find(c => c.id === itemId);
+            const label = item && item.text ? '«' + item.text + '»' : 'этот пункт';
+            showConfirm('Вы уверены?', 'Удалить пункт ' + label + ' из чеклиста?', () => {
+              deleteChecklistItem(taskId, itemId);
+            });
             return;
           }
 
@@ -2769,7 +2917,7 @@ font-display: swap;
           if (delTaskBtn) {
             const tid = delTaskBtn.dataset.deleteTask;
             const task = state.tasks.find(t => t.id === tid);
-            showConfirm('Удалить задачу?', 'Задача «' + (task ? task.title : '') + '» будет удалена без возможности восстановления.', () => {
+            showConfirm('Вы уверены?', 'Задача «' + (task ? task.title : '') + '» будет удалена без возможности восстановления.', () => {
               const deletedAt = new Date().toISOString();
               state.tasks = state.tasks.filter(t => t.id !== tid);
               state.deletedMap = mergeDeletedMaps(state.deletedMap, {
@@ -2928,6 +3076,12 @@ font-display: swap;
         });
 
         // Inspector field edits (delegated)
+        document.addEventListener('input', e => {
+          const el = e.target.closest('[data-edit-field]');
+          if (!el || !state.selectedTaskId) return;
+          markInspectorDirty(state.selectedTaskId);
+        });
+
         document.addEventListener('change', e => {
           const el = e.target.closest('[data-edit-field]');
           if (!el || !state.selectedTaskId) return;
@@ -3097,7 +3251,7 @@ font-display: swap;
         });
 
         document.getElementById('resetSeedBtn').addEventListener('click', () => {
-          showConfirm('Сбросить локальную базу?', 'Локальные задачи вернутся к стартовому набору, перенесённому из планировщика и «Штаба Мультура».', () => {
+          showConfirm('Вы уверены?', 'Локальные задачи вернутся к стартовому набору, перенесённому из планировщика и «Штаба Мультура».', () => {
             state.tasks = getSeedTasks();
             state.templates = JSON.parse(JSON.stringify(DEFAULT_TEMPLATES));
             state.selectedTaskId = state.tasks[0].id;
@@ -3130,6 +3284,8 @@ font-display: swap;
             });
           if (!anyTopModal) {
             state.selectedTaskId = null;
+            state.inspectorDirtyTaskId = null;
+            state.inspectorSaving = false;
             renderAll();
           }
         }
