@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="darkreader-lock" />
+  <title>Эфир — Мультур</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('moulture_admin_theme_v1');
+        var theme = saved === 'light' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #0b0a1f;
+      --surface-subtle: #100f28;
+      --surface: #151432;
+      --surface-hover: #1f1d45;
+      --border: rgba(199, 210, 254, 0.18);
+      --border-strong: rgba(199, 210, 254, 0.30);
+      --text: #edf0ff;
+      --muted: rgba(199, 210, 254, 0.80);
+      --accent: #007e5f;
+      --accent-hover: #006b50;
+      --accent-soft: rgba(0, 126, 95, 0.22);
+      --danger: #f43f5e;
+      --font-body: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      overflow-x: clip;
+    }
+    button, a, input, select, textarea, label {
+      touch-action: manipulation;
+      font-family: inherit;
+    }
+
+    /* === Unified Sticky Header (exact match with panel-742.html & tasks.html) === */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: rgba(11, 10, 31, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .brand-mark img {
+      display: block;
+      height: 22px;
+      width: auto;
+      user-select: none;
+    }
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .site-nav .nav-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      border: none;
+      background: transparent;
+      padding: 6px 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 180ms var(--ease);
+    }
+    .site-nav .nav-link:hover {
+      color: var(--text);
+    }
+    .site-nav .nav-link.current {
+      color: var(--text);
+    }
+    .site-nav .nav-link.current::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 2px;
+      border-radius: 2px;
+      background: #10b981;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 13px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      color: var(--text);
+      background: var(--surface-subtle);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 180ms var(--ease), border-color 180ms var(--ease), color 180ms var(--ease);
+    }
+    .btn:hover {
+      background: var(--surface-hover);
+      border-color: rgba(199, 210, 254, 0.42);
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: transparent;
+      color: var(--text);
+    }
+    .btn-danger-soft {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(251, 113, 133, 0.32);
+      color: #fecdd3;
+    }
+    .btn-danger-soft:hover {
+      background: rgba(244, 63, 94, 0.24);
+      border-color: rgba(251, 113, 133, 0.48);
+    }
+    .theme-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--muted);
+      cursor: pointer;
+      transition: background-color 180ms var(--ease), color 180ms var(--ease), border-color 180ms var(--ease);
+    }
+    .theme-toggle-btn:hover {
+      color: var(--text);
+      background: var(--surface-hover);
+    }
+    .theme-toggle-btn .icon-moon { display: none; }
+    html[data-theme="light"] .theme-toggle-btn .icon-sun { display: none; }
+    html[data-theme="light"] .theme-toggle-btn .icon-moon { display: block; }
+
+    @media (min-width: 901px) {
+      .header-inner {
+        height: 64px;
+        min-height: 64px;
+        padding: 0 20px;
+        flex-wrap: nowrap;
+      }
+      .header-left, .site-nav, .header-right {
+        flex-wrap: nowrap;
+      }
+      .header-right {
+        flex-shrink: 0;
+      }
+    }
+
+    /* === Progressive 3-Stage Scroll Blur Under Sticky Header === */
+    .header-scroll-blur {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: var(--header-blur-top, 64px);
+      height: 92px;
+      pointer-events: none;
+      z-index: 25;
+      opacity: 0;
+      transform: translateY(-10px);
+      transition: opacity 340ms var(--ease), transform 340ms var(--ease);
+      background: linear-gradient(
+        to bottom,
+        rgba(11, 10, 31, 0.62) 0%,
+        rgba(11, 10, 31, 0.34) 28%,
+        rgba(11, 10, 31, 0.14) 56%,
+        rgba(11, 10, 31, 0.04) 80%,
+        rgba(11, 10, 31, 0) 100%
+      );
+      will-change: opacity, transform;
+    }
+    .header-scroll-blur.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .header-scroll-blur .blur-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .header-scroll-blur .blur-layer-1 {
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.68) 16%, rgba(0, 0, 0, 0.22) 34%, rgba(0, 0, 0, 0) 50%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.68) 16%, rgba(0, 0, 0, 0.22) 34%, rgba(0, 0, 0, 0) 50%);
+    }
+    .header-scroll-blur .blur-layer-2 {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.56) 30%, rgba(0, 0, 0, 0.18) 56%, rgba(0, 0, 0, 0) 76%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.56) 30%, rgba(0, 0, 0, 0.18) 56%, rgba(0, 0, 0, 0) 76%);
+    }
+    .header-scroll-blur .blur-layer-3 {
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.52) 38%, rgba(0, 0, 0, 0.2) 68%, rgba(0, 0, 0, 0.05) 86%, rgba(0, 0, 0, 0) 100%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.52) 38%, rgba(0, 0, 0, 0.2) 68%, rgba(0, 0, 0, 0.05) 86%, rgba(0, 0, 0, 0) 100%);
+    }
+
+    /* === Main Content & Sub-Tabs (matching Finance .tabs) === */
+    .wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    .page-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .page-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .sync-meta {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .tab-btn {
+      position: relative;
+      padding: 11px 16px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 180ms var(--ease), border-color 180ms var(--ease);
+    }
+    .tab-btn:hover {
+      color: var(--text);
+    }
+    .tab-btn.active {
+      color: var(--text);
+      border-bottom-color: #10b981;
+    }
+    .tab-panel.hidden {
+      display: none;
+    }
+
+    /* === Episode Header & Toolbar === */
+    .episode-banner {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 18px 22px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .episode-heading {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .episode-submeta {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .episode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .episode-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .toolbar-stats {
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* === Script Blocks === */
+    .blocks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .plan-block {
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      overflow: hidden;
+      transition: opacity 200ms var(--ease), border-color 200ms var(--ease), background-color 200ms var(--ease);
+    }
+    .plan-block.is-collapsed {
+      opacity: 0.52;
+      background: var(--surface-subtle);
+      border-left-color: var(--border-strong);
+    }
+    .plan-block.is-collapsed:hover {
+      opacity: 0.85;
+    }
+    .plan-block-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 160ms var(--ease);
+    }
+    .plan-block-head:hover {
+      background: rgba(255, 255, 255, 0.025);
+    }
+    .plan-block-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .plan-block-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    .plan-block-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .plan-block.is-collapsed .plan-block-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .plan-block-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .plan-block-status {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .plan-block-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 160ms var(--ease), color 160ms var(--ease), border-color 160ms var(--ease);
+    }
+    .plan-block-toggle:hover {
+      color: var(--text);
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+    .plan-block-toggle svg {
+      transition: transform 200ms var(--ease);
+    }
+    .plan-block.is-collapsed .plan-block-toggle svg {
+      transform: rotate(-90deg);
+    }
+    .plan-block-body {
+      padding: 0 16px 14px;
+    }
+    .plan-block.is-collapsed .plan-block-body {
+      display: none;
+    }
+    .plan-textarea {
+      width: 100%;
+      min-height: 82px;
+      padding: 11px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.55;
+      resize: vertical;
+      outline: none;
+      transition: border-color 160ms var(--ease), background-color 160ms var(--ease);
+    }
+    .plan-textarea:focus {
+      border-color: #10b981;
+    }
+    .plan-textarea::placeholder {
+      color: rgba(199, 210, 254, 0.36);
+    }
+
+    /* === Placeholder Cards for Secondary Sub-Tabs === */
+    .placeholder-card {
+      padding: 36px 24px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      text-align: center;
+      color: var(--muted);
+    }
+    .placeholder-card h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .placeholder-card p {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    /* === Toast & Confirm Modal === */
+    .toast-wrap {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast-item {
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(7, 6, 20, 0.76);
+      backdrop-filter: blur(4px);
+    }
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .modal-box h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .modal-box p {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* === Light Theme (WCAG AA/AAA harmonized with panel-742.html & tasks.html) === */
+    html[data-theme="light"] {
+      --bg: #e8ecf5;
+      --surface-subtle: #dde3f0;
+      --surface: #ffffff;
+      --surface-hover: #d3dbec;
+      --border: rgba(17, 10, 56, 0.22);
+      --border-strong: rgba(17, 10, 56, 0.32);
+      --text: #0d072b;
+      --muted: #373c63;
+      --accent: #007558;
+      --accent-hover: #005e46;
+    }
+    html[data-theme="light"] .site-header {
+      background-color: rgba(255, 255, 255, 0.96);
+      border-bottom-color: rgba(17, 10, 56, 0.18);
+      box-shadow: 0 1px 4px rgba(17, 10, 56, 0.06);
+    }
+    html[data-theme="light"] .brand-mark img {
+      filter: brightness(0) saturate(100%) invert(8%) sepia(56%) saturate(4800%) hue-rotate(244deg) brightness(86%) contrast(106%);
+    }
+    html[data-theme="light"] .btn {
+      background: #ffffff;
+      color: #0d072b;
+      border-color: rgba(17, 10, 56, 0.26);
+    }
+    html[data-theme="light"] .btn:hover {
+      background: #dde3f0;
+      border-color: rgba(17, 10, 56, 0.42);
+    }
+    html[data-theme="light"] .btn-primary {
+      background: #007558;
+      border-color: #007558;
+      color: #ffffff;
+    }
+    html[data-theme="light"] .btn-primary:hover {
+      background: #005e46;
+      border-color: #005e46;
+    }
+    html[data-theme="light"] .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: #373c63;
+    }
+    html[data-theme="light"] .btn-ghost:hover {
+      background: rgba(17, 10, 56, 0.06);
+      color: #0d072b;
+    }
+    html[data-theme="light"] .btn-danger-soft {
+      background: rgba(225, 29, 72, 0.10);
+      border-color: rgba(225, 29, 72, 0.30);
+      color: #be123c;
+    }
+    html[data-theme="light"] .theme-toggle-btn {
+      background: #ffffff;
+      color: #373c63;
+      border-color: rgba(17, 10, 56, 0.26);
+    }
+    html[data-theme="light"] .theme-toggle-btn:hover {
+      background: #dde3f0;
+      color: #0d072b;
+    }
+    html[data-theme="light"] .plan-block {
+      box-shadow: 0 2px 6px rgba(17, 10, 56, 0.06);
+    }
+    html[data-theme="light"] .plan-block.is-collapsed {
+      background: #e2e7f3;
+      opacity: 0.7;
+    }
+    html[data-theme="light"] .plan-block-head:hover {
+      background: rgba(17, 10, 56, 0.03);
+    }
+    html[data-theme="light"] .plan-textarea {
+      background: #f8faff;
+      color: #0d072b;
+      border-color: rgba(17, 10, 56, 0.24);
+    }
+    html[data-theme="light"] .plan-textarea::placeholder {
+      color: rgba(55, 60, 99, 0.52);
+    }
+    html[data-theme="light"] .header-scroll-blur {
+      background: linear-gradient(
+        to bottom,
+        rgba(232, 236, 245, 0.72) 0%,
+        rgba(232, 236, 245, 0.4) 28%,
+        rgba(232, 236, 245, 0.16) 56%,
+        rgba(232, 236, 245, 0.04) 80%,
+        rgba(232, 236, 245, 0) 100%
+      );
+    }
+    html[data-theme="light"] .modal-box {
+      background: #ffffff;
+      border-color: rgba(17, 10, 56, 0.24);
+      box-shadow: 0 20px 50px rgba(17, 10, 56, 0.22);
+    }
+
+    /* === Mobile Ergonomics === */
+    .site-nav::-webkit-scrollbar,
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
+    @media (max-width: 768px) {
+      input:not([type="checkbox"]):not([type="radio"]),
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+      .header-inner {
+        padding: 10px 14px;
+        gap: 10px;
+      }
+      .header-left {
+        width: 100%;
+        gap: 10px;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .site-nav {
+        width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 16px;
+        padding-bottom: 2px;
+      }
+      .site-nav .nav-link {
+        flex-shrink: 0;
+        min-height: 36px;
+      }
+      .header-right {
+        width: 100%;
+        justify-content: flex-end;
+        gap: 6px;
+      }
+      .btn {
+        height: 36px;
+        padding: 0 11px;
+      }
+      .wrap {
+        padding: 18px 14px calc(48px + env(safe-area-inset-bottom, 0px));
+      }
+      .page-title {
+        font-size: 24px;
+      }
+      .episode-banner {
+        padding: 14px 16px;
+      }
+      .episode-heading {
+        font-size: 19px;
+      }
+      .tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .tab-btn {
+        flex-shrink: 0;
+        white-space: nowrap;
+        padding: 10px 14px;
+      }
+      .plan-block-head {
+        padding: 11px 12px;
+      }
+      .plan-block-body {
+        padding: 0 12px 12px;
+      }
+      .header-scroll-blur {
+        height: 52px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .header-scroll-blur {
+        transition: none;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <div class="brand-mark">
+          <img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4NCjwhLS0gR2VuZXJhdG9yOiBBZG9iZSBJbGx1c3RyYXRvciAyNi4wLjMsIFNWRyBFeHBvcnQgUGx1Zy1JbiAuIFNWRyBWZXJzaW9uOiA2LjAwIEJ1aWxkIDApICAtLT4NCjxzdmcgdmVyc2lvbj0iMS4xIiBpZD0iTGF5ZXJfMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgeD0iMHB4IiB5PSIwcHgiDQoJIHZpZXdCb3g9IjAgMCAzODEuNzggNTEuMTEiIHN0eWxlPSJlbmFibGUtYmFja2dyb3VuZDpuZXcgMCAwIDM4MS43OCA1MS4xMTsiIHhtbDpzcGFjZT0icHJlc2VydmUiPg0KPHN0eWxlIHR5cGU9InRleHQvY3NzIj4NCgkuc3Qwe2ZpbGw6I0ZGRkZGRjt9DQo8L3N0eWxlPg0KPGc+DQoJPHBhdGggY2xhc3M9InN0MCIgZD0iTTI2LjIzLDM2LjYzbC01LjMyLDExLjJIMi42N0wyNC4wOSwzLjE1aDEuNDFsMTEuMjYsMTYuNzFMNDcuMjksMy4xNWgxLjQxbDIwLjc1LDQ0LjY4SDQ4LjYzbC01LjI2LTExLjI2DQoJCWwtNy45LDExLjg3aC0xLjI5TDI2LjIzLDM2LjYzeiIvPg0KCTxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik02OCwyNS44NkM2OCwxMy4zNyw3Ny42LDMuMTUsOTAuNzYsMy4xNWMxMy4xLDAsMjIuNzcsMTAuMjIsMjIuNzcsMjIuNzFjMCwxMi41NS05LjY3LDIyLjc3LTIyLjc3LDIyLjc3DQoJCUM3Ny42LDQ4LjYzLDY4LDM4LjQxLDY4LDI1Ljg2eiBNOTYuMDMsMjUuODZjMC0yLjg4LTEuOTYtNS4yNi01LjI2LTUuMjZjLTMuMzEsMC01LjI2LDIuMzktNS4yNiw1LjI2YzAsMi44OCwxLjk2LDUuMjYsNS4yNiw1LjI2DQoJCUM5NC4wNywzMS4xMiw5Ni4wMywyOC43NCw5Ni4wMywyNS44NnoiLz4NCgk8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMTE5LjA0LDMuNzZoMTYuNTJ2MjUuMjJjMCwzLjQ5LDEuMjksNC40NywzLjA2LDQuNDdjMS45NiwwLDIuODgtMC45OCwyLjg4LTQuNDdWMy43NmgxNy43NXYyMy42OQ0KCQljMCwxMy41My01Ljk0LDIwLjk5LTIwLjUsMjAuOTljLTEzLjQsMC0xOS43MS03LjIyLTE5LjcxLTIwLjk5VjMuNzZ6Ii8+DQoJPHBhdGggY2xhc3M9InN0MCIgZD0iTTE4My40MywzLjc2aDE3LjJsLTE2LjM0LDI5LjA3aDE2LjM0djE0Ljk5aC00MS45OUwxODMuNDMsMy43NnoiLz4NCgk8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMjAwLjg1LDMuNzZoNDUuNDF2MTVoLTEzLjgzdjI5LjA3aC0xNy43NVYxOC43NmgtMTMuODNWMy43NnoiLz4NCgk8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMjUyLjU1LDMuNzZoMTYuNTN2MjUuMjJjMCwzLjQ5LDEuMjksNC40NywzLjA2LDQuNDdjMS45NiwwLDIuODgtMC45OCwyLjg4LTQuNDdWMy43NmgxNy43NXYyMy42OQ0KCQljMCwxMy41My01Ljk0LDIwLjk5LTIwLjUsMjAuOTljLTEzLjQsMC0xOS43MS03LjIyLTE5LjcxLTIwLjk5VjMuNzZ6Ii8+DQoJPHBhdGggY2xhc3M9InN0MCIgZD0iTTMxNy40Nyw0Ny44M2gtMTcuNzVWMy43NmgxOS40NmMxNC42OSwwLDIxLjExLDYuNTUsMjEuMTEsMTYuMjJjMCwzLjkyLTEuNDEsNy4yOC0zLjkyLDkuOTFsNi4zLDE3LjkzaC0xOS42NQ0KCQlsLTUuNTctMTkuMTZWNDcuODN6IE0zMTcuOTYsMTguMTVoLTAuNDl2OWgwLjU1YzMsMCw0LjUzLTEuODQsNC41My00LjUzQzMyMi41NSwxOS45OCwzMjEuMDIsMTguMTUsMzE3Ljk2LDE4LjE1eiIvPg0KCTxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik0zNzgsMy43NnYxNWgtMTIuMzZ2MTQuMDhIMzc4djE0Ljk5aC0zMC4xMVYzLjc2SDM3OHogTTM2Ni42MSwyNS43NGMwLTIuNTcsMi4xNC00LjY1LDQuNjUtNC42NQ0KCQljMi42MywwLDQuNzEsMi4wOCw0LjcxLDQuNjVjMCwyLjYzLTIuMDgsNC43MS00LjcxLDQuNzFDMzY4Ljc1LDMwLjQ1LDM2Ni42MSwyOC4zNywzNjYuNjEsMjUuNzR6Ii8+DQo8L2c+DQo8L3N2Zz4NCg==" alt="Мультур" />
+        </div>
+        <nav class="site-nav" aria-label="Разделы сайта">
+          <a class="nav-link" href="tasks.html">Задачи</a>
+          <span class="nav-link current" aria-current="page">Эфир</span>
+          <a class="nav-link" href="panel-742.html#questions">Вопросы</a>
+          <a class="nav-link" href="panel-742.html#quiz">Викторина</a>
+          <a class="nav-link" href="panel-742.html#gamequiz">Игроквиз</a>
+          <a class="nav-link" href="panel-742.html#credits">Титры/розыгрыш</a>
+          <a class="nav-link" href="panel-742.html#finance">Финансы</a>
+        </nav>
+      </div>
+      <div class="header-right">
+        <button id="refreshBtn" type="button" class="btn">Обновить</button>
+        <button id="themeToggleBtn" type="button" class="theme-toggle-btn" aria-label="Переключить тему" title="Светлая тема">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <button id="logoutBtn" type="button" class="btn btn-ghost">Выйти</button>
+      </div>
+    </div>
+  </header>
+  <div id="headerScrollBlur" class="header-scroll-blur" aria-hidden="true"><div class="blur-layer blur-layer-3"></div><div class="blur-layer blur-layer-2"></div><div class="blur-layer blur-layer-1"></div></div>
+
+  <main class="wrap">
+    <div class="page-head">
+      <h1 class="page-title">План эфира</h1>
+      <span id="syncStatusText" class="sync-meta"></span>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Формат эфира">
+      <button type="button" class="tab-btn active" data-plan-tab="numbered" role="tab" aria-selected="true">Номерной эфир</button>
+      <button type="button" class="tab-btn" data-plan-tab="gamestream" role="tab" aria-selected="false">Игрострим</button>
+      <button type="button" class="tab-btn" data-plan-tab="guest" role="tab" aria-selected="false">Гостевой эфир</button>
+    </div>
+
+    <!-- Tab 1: Номерной эфир -->
+    <section id="tab-numbered" class="tab-panel" role="tabpanel">
+      <div class="episode-banner">
+        <div>
+          <h2 id="numberedHeading" class="episode-heading">Выпуск —:</h2>
+          <div id="numberedSubmeta" class="episode-submeta"></div>
+        </div>
+      </div>
+
+      <div class="episode-toolbar">
+        <div id="blocksStats" class="toolbar-stats"></div>
+        <div class="toolbar-actions">
+          <button type="button" id="expandAllBtn" class="btn">Развернуть все</button>
+          <button type="button" id="collapseEmptyBtn" class="btn">Свернуть пустые</button>
+          <button type="button" id="copyScriptBtn" class="btn btn-primary">Копировать сценарий</button>
+          <button type="button" id="clearEpisodeBtn" class="btn btn-danger-soft">Очистить выпуск</button>
+        </div>
+      </div>
+
+      <div id="numberedBlocks" class="blocks-list"></div>
+    </section>
+
+    <!-- Tab 2: Игрострим -->
+    <section id="tab-gamestream" class="tab-panel hidden" role="tabpanel">
+      <div id="gamestreamContent" class="placeholder-card">
+        <h3>Игрострим</h3>
+        <p>Структура блоков для игрострима будет добавлена на следующем этапе.</p>
+      </div>
+    </section>
+
+    <!-- Tab 3: Гостевой эфир -->
+    <section id="tab-guest" class="tab-panel hidden" role="tabpanel">
+      <div id="guestContent" class="placeholder-card">
+        <h3>Гостевой эфир</h3>
+        <p>Структура блоков для гостевого эфира будет добавлена на следующем этапе.</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-box">
+      <h3 id="confirmTitle">Очистить выпуск?</h3>
+      <p id="confirmMessage"></p>
+      <div class="modal-actions">
+        <button type="button" id="confirmCancelBtn" class="btn">Отмена</button>
+        <button type="button" id="confirmOkBtn" class="btn btn-danger-soft">Очистить</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const DEFAULT_TASKS_API_URL = 'https://script.google.com/macros/s/AKfycbxOjpm8y3r0PQBsI4iRZ8euflC7jOFJUEU02Zf5EK4twzR9Ot91cFSyfiRRUtRsFa5Fxw/exec';
+      const TASKS_API_KEY = 'moulture_tasks_v1_api_url';
+      const TASKS_STATE_KEY = 'moulture_tasks_v1_state';
+      const PLAN_STATE_KEY = 'moulture_plan_v1_state';
+      const THEME_KEY = 'moulture_admin_theme_v1';
+
+      // Exact ordered block list for «Номерной эфир»
+      const NUMBERED_BLOCKS = [
+        { id: 'greeting', title: 'Приветствие' },
+        { id: 'rubrics', title: 'Рубрики' },
+        { id: 'book_fortune', title: 'Гадание по книгам' },
+        { id: 'grindhouse_announce', title: 'Анонс грайндхауса' },
+        { id: 'mascot', title: 'О талисмане' },
+        { id: 'how_you_watch', title: 'Как вы смотрите «Мультур»' },
+        { id: 'quiz_1', title: 'Викторина' },
+        { id: 'what_happened', title: 'Что случилось' },
+        { id: 'news_1', title: 'Новость 1' },
+        { id: 'news_2', title: 'Новость 2' },
+        { id: 'news_3', title: 'Новость 3' },
+        { id: 'japan_fund', title: 'Сбор на Японию' },
+        { id: 'news_4', title: 'Новость 4' },
+        { id: 'news_5', title: 'Новость 5' },
+        { id: 'news_6', title: 'Новость 6' },
+        { id: 'screening_announce', title: 'Анонс показа' },
+        { id: 'new_video', title: 'У нас вышел ролик' },
+        { id: 'boosters_speech', title: 'Речь под список бустеров' },
+        { id: 'book_giveaway', title: 'Розыгрыш книги' },
+        { id: 'quiz_2', title: 'Викторина' },
+        { id: 'review', title: 'Обзор/рецензия' },
+        { id: 'quiz_3', title: 'Викторина' },
+        { id: 'artifact', title: 'Артефакт' },
+        { id: 'quiz_4', title: 'Викторина' },
+        { id: 'qa_intro', title: 'Q&A: вопросы и ответы' },
+        { id: 'qa_1', title: 'Вопрос 1' },
+        { id: 'qa_2', title: 'Вопрос 2' },
+        { id: 'qa_3', title: 'Вопрос 3' },
+        { id: 'qa_4', title: 'Вопрос 4' },
+        { id: 'quiz_5', title: 'Викторина' },
+        { id: 'farewell', title: 'Прощание' }
+      ];
+
+      // Reserved for preset template texts (next iteration)
+      const DEFAULT_BLOCK_TEMPLATES = {};
+
+      const WEEKDAYS_RU = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
+      const MONTHS_GEN_RU = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+
+      const state = {
+        activeTab: 'numbered',
+        tasks: [],
+        upcomingMain: null,
+        upcomingGame: null,
+        upcomingGuest: null,
+        episodeKey: 'default',
+        episodes: {},
+        confirmCb: null
+      };
+
+      function lsGet(k, fallback) {
+        try {
+          const v = localStorage.getItem(k);
+          return v === null ? fallback : v;
+        } catch (_) {
+          return fallback;
+        }
+      }
+      function lsSet(k, v) {
+        try { localStorage.setItem(k, v); } catch (_) {}
+      }
+      function esc(s) {
+        return String(s || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function showToast(msg) {
+        const wrap = document.getElementById('toastWrap');
+        const el = document.createElement('div');
+        el.className = 'toast-item';
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 250ms ease';
+          setTimeout(() => el.remove(), 260);
+        }, 2400);
+      }
+
+      function openConfirm(title, message, onOk) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        state.confirmCb = onOk;
+        document.getElementById('confirmModal').classList.add('is-open');
+      }
+      function closeConfirm() {
+        state.confirmCb = null;
+        document.getElementById('confirmModal').classList.remove('is-open');
+      }
+
+      function getTodayIso() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
+
+      function parseIsoLocal(iso) {
+        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+        const p = iso.split('-').map(Number);
+        return new Date(p[0], p[1] - 1, p[2]);
+      }
+
+      function formatRussianLongDate(iso) {
+        const d = parseIsoLocal(iso);
+        if (!d) return '';
+        const wd = WEEKDAYS_RU[d.getDay()];
+        const day = d.getDate();
+        const month = MONTHS_GEN_RU[d.getMonth()];
+        const year = d.getFullYear();
+        return wd + ' ' + day + ' ' + month + ' ' + year;
+      }
+
+      function extractEpisodeNumber(title) {
+        const m = String(title || '').match(/(\d+)/);
+        return m ? m[1] : '';
+      }
+
+      function findNearestUpcoming(tasks, type) {
+        const todayIso = getTodayIso();
+        const now = new Date();
+        const nowHm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        const list = (Array.isArray(tasks) ? tasks : []).filter(t => {
+          if (!t || t.archived || t.type !== type || !t.date) return false;
+          if (t.date > todayIso) return true;
+          if (t.date === todayIso) {
+            if (!t.time) return true;
+            // Keep today's stream visible until ~4 hours after start time
+            const parts = String(t.time).split(':').map(Number);
+            if (parts.length === 2 && !isNaN(parts[0])) {
+              const endH = String(Math.min(23, parts[0] + 4)).padStart(2, '0');
+              const endM = String(parts[1] || 0).padStart(2, '0');
+              return nowHm <= (endH + ':' + endM);
+            }
+            return true;
+          }
+          return false;
+        });
+        list.sort((a, b) => {
+          const dc = String(a.date).localeCompare(String(b.date));
+          if (dc !== 0) return dc;
+          return String(a.time || '23:59').localeCompare(String(b.time || '23:59'));
+        });
+        return list[0] || null;
+      }
+
+      function loadPlanState() {
+        try {
+          const raw = JSON.parse(lsGet(PLAN_STATE_KEY, 'null'));
+          if (raw && typeof raw === 'object' && raw.episodes && typeof raw.episodes === 'object') {
+            state.episodes = raw.episodes;
+          }
+        } catch (_) {}
+      }
+
+      function savePlanState() {
+        lsSet(PLAN_STATE_KEY, JSON.stringify({ episodes: state.episodes, updatedAt: new Date().toISOString() }));
+      }
+
+      function loadCachedTasks() {
+        try {
+          const raw = JSON.parse(lsGet(TASKS_STATE_KEY, 'null'));
+          if (raw && Array.isArray(raw.tasks)) {
+            state.tasks = raw.tasks;
+          }
+        } catch (_) {}
+      }
+
+      function getCurrentEpisodeData() {
+        const key = state.episodeKey || 'default';
+        if (!state.episodes[key]) {
+          state.episodes[key] = { texts: {}, collapsed: {} };
+        }
+        const ep = state.episodes[key];
+        if (!ep.texts) ep.texts = {};
+        if (!ep.collapsed) ep.collapsed = {};
+        NUMBERED_BLOCKS.forEach(b => {
+          if (ep.texts[b.id] === undefined && DEFAULT_BLOCK_TEMPLATES[b.id]) {
+            ep.texts[b.id] = DEFAULT_BLOCK_TEMPLATES[b.id];
+          }
+        });
+        return ep;
+      }
+
+      function updateUpcomingFromTasks() {
+        state.upcomingMain = findNearestUpcoming(state.tasks, 'main_stream');
+        state.upcomingGame = findNearestUpcoming(state.tasks, 'game_stream');
+        state.upcomingGuest = findNearestUpcoming(state.tasks, 'guest_stream');
+
+        const main = state.upcomingMain;
+        if (main) {
+          const num = extractEpisodeNumber(main.title);
+          state.episodeKey = num ? ('ep_' + num) : ('task_' + main.id);
+        } else {
+          state.episodeKey = 'default';
+        }
+      }
+
+      function renderEpisodeHeader() {
+        const headingEl = document.getElementById('numberedHeading');
+        const subEl = document.getElementById('numberedSubmeta');
+        const main = state.upcomingMain;
+
+        if (main) {
+          const num = extractEpisodeNumber(main.title) || '—';
+          const dateRu = formatRussianLongDate(main.date);
+          headingEl.textContent = 'Выпуск ' + num + (dateRu ? ' (' + dateRu + ')' : '') + ':';
+          const pills = [];
+          if (main.time) pills.push('<span class="episode-pill">Начало: ' + esc(main.time) + '</span>');
+          if (main.notes) pills.push('<span class="episode-pill">' + esc(main.notes) + '</span>');
+          subEl.innerHTML = pills.join('');
+        } else {
+          headingEl.textContent = 'Выпуск — (ближайший эфир не найден в Задачах):';
+          subEl.innerHTML = '<span class="episode-pill">Создай карточку «Эфир» с датой в разделе «Задачи» и нажми «Обновить»</span>';
+        }
+
+        // Also show nearest upcoming info on secondary tabs when available
+        const gsEl = document.getElementById('gamestreamContent');
+        if (state.upcomingGame) {
+          const dRu = formatRussianLongDate(state.upcomingGame.date);
+          gsEl.innerHTML = '<h3>' + esc(state.upcomingGame.title) + (dRu ? ' (' + esc(dRu) + ')' : '') + '</h3><p>Структура блоков для игрострима будет добавлена на следующем этапе.</p>';
+        }
+        const guEl = document.getElementById('guestContent');
+        if (state.upcomingGuest) {
+          const dRu = formatRussianLongDate(state.upcomingGuest.date);
+          guEl.innerHTML = '<h3>' + esc(state.upcomingGuest.title) + (dRu ? ' (' + esc(dRu) + ')' : '') + '</h3><p>Структура блоков для гостевого эфира будет добавлена на следующем этапе.</p>';
+        }
+      }
+
+      function autoResizeTextarea(ta) {
+        if (!ta) return;
+        ta.style.height = 'auto';
+        ta.style.height = Math.max(82, ta.scrollHeight) + 'px';
+      }
+
+      function updateBlocksStats() {
+        const ep = getCurrentEpisodeData();
+        let activeCount = 0;
+        let filledCount = 0;
+        NUMBERED_BLOCKS.forEach(b => {
+          const isCollapsed = Boolean(ep.collapsed[b.id]);
+          if (!isCollapsed) {
+            activeCount++;
+            if (String(ep.texts[b.id] || '').trim()) filledCount++;
+          }
+        });
+        document.getElementById('blocksStats').innerHTML =
+          '<span>В выпуске: <strong>' + activeCount + '</strong> из ' + NUMBERED_BLOCKS.length + '</span>' +
+          '<span>Заполнено: <strong>' + filledCount + '</strong></span>';
+      }
+
+      function renderNumberedBlocks() {
+        const ep = getCurrentEpisodeData();
+        const container = document.getElementById('numberedBlocks');
+        container.innerHTML = NUMBERED_BLOCKS.map((b, idx) => {
+          const collapsed = Boolean(ep.collapsed[b.id]);
+          const val = String(ep.texts[b.id] || '');
+          const charCount = val.trim().length;
+          const statusText = collapsed
+            ? 'Пропущен'
+            : (charCount > 0 ? (charCount + ' зн.') : 'Пусто');
+          return (
+            '<article class="plan-block' + (collapsed ? ' is-collapsed' : '') + '" data-block-id="' + esc(b.id) + '">' +
+              '<div class="plan-block-head" data-toggle-block="' + esc(b.id) + '">' +
+                '<div class="plan-block-left">' +
+                  '<span class="plan-block-num">' + (idx + 1) + '</span>' +
+                  '<span class="plan-block-title">' + esc(b.title) + '</span>' +
+                '</div>' +
+                '<div class="plan-block-right">' +
+                  '<span class="plan-block-status" data-status-for="' + esc(b.id) + '">' + statusText + '</span>' +
+                  '<button type="button" class="plan-block-toggle" data-toggle-block="' + esc(b.id) + '" aria-expanded="' + (!collapsed) + '">' +
+                    '<span>' + (collapsed ? 'Вернуть' : 'Свернуть') + '</span>' +
+                    '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>' +
+                  '</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="plan-block-body">' +
+                '<textarea class="plan-textarea" data-block-input="' + esc(b.id) + '" placeholder="Текст блока «' + esc(b.title) + '»…">' + esc(val) + '</textarea>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+
+        container.querySelectorAll('.plan-textarea').forEach(autoResizeTextarea);
+        updateBlocksStats();
+      }
+
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        document.querySelectorAll('[data-plan-tab]').forEach(btn => {
+          const isAct = btn.dataset.planTab === tabName;
+          btn.classList.toggle('active', isAct);
+          btn.setAttribute('aria-selected', String(isAct));
+        });
+        ['numbered', 'gamestream', 'guest'].forEach(t => {
+          const sec = document.getElementById('tab-' + t);
+          if (sec) sec.classList.toggle('hidden', t !== tabName);
+        });
+        try {
+          if (window.location.hash !== '#' + tabName) {
+            history.replaceState(null, '', '#' + tabName);
+          }
+        } catch (_) {}
+      }
+
+      async function syncTasksFromApi(silent) {
+        const apiUrl = (lsGet(TASKS_API_KEY, '') || '').trim() || DEFAULT_TASKS_API_URL;
+        const statusEl = document.getElementById('syncStatusText');
+        const refreshBtn = document.getElementById('refreshBtn');
+        statusEl.textContent = 'Синхронизация со Штабом…';
+        refreshBtn.disabled = true;
+        try {
+          const res = await fetch(apiUrl + '?action=get_all&_t=' + Date.now(), { method: 'GET', redirect: 'follow' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.tasks)) {
+            state.tasks = data.tasks;
+            const prevKey = state.episodeKey;
+            updateUpcomingFromTasks();
+            renderEpisodeHeader();
+            if (state.episodeKey !== prevKey) renderNumberedBlocks();
+            const now = new Date();
+            const hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+            statusEl.textContent = 'Обновлено в ' + hm;
+            if (!silent) showToast('Данные ближайшего эфира обновлены');
+          } else {
+            throw new Error((data && data.error) || 'Некорректный ответ');
+          }
+        } catch (err) {
+          console.error('[Plan Sync]', err);
+          statusEl.textContent = 'Локальный кэш Задач';
+          if (!silent) showToast('Не удалось обновить из Штаба (используется кэш)');
+        } finally {
+          refreshBtn.disabled = false;
+        }
+      }
+
+      // Events
+      document.querySelectorAll('[data-plan-tab]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.planTab));
+      });
+
+      document.getElementById('numberedBlocks').addEventListener('click', e => {
+        const toggleEl = e.target.closest('[data-toggle-block]');
+        if (!toggleEl) return;
+        const bid = toggleEl.dataset.toggleBlock;
+        const ep = getCurrentEpisodeData();
+        ep.collapsed[bid] = !ep.collapsed[bid];
+        savePlanState();
+        const card = document.querySelector('.plan-block[data-block-id="' + bid + '"]');
+        if (card) {
+          const collapsed = Boolean(ep.collapsed[bid]);
+          card.classList.toggle('is-collapsed', collapsed);
+          const btn = card.querySelector('.plan-block-toggle');
+          if (btn) {
+            btn.setAttribute('aria-expanded', String(!collapsed));
+            const sp = btn.querySelector('span');
+            if (sp) sp.textContent = collapsed ? 'Вернуть' : 'Свернуть';
+          }
+          const st = card.querySelector('[data-status-for="' + bid + '"]');
+          if (st) {
+            const len = String(ep.texts[bid] || '').trim().length;
+            st.textContent = collapsed ? 'Пропущен' : (len > 0 ? (len + ' зн.') : 'Пусто');
+          }
+          if (!collapsed) {
+            const ta = card.querySelector('.plan-textarea');
+            if (ta) autoResizeTextarea(ta);
+          }
+        }
+        updateBlocksStats();
+      });
+
+      document.getElementById('numberedBlocks').addEventListener('input', e => {
+        const ta = e.target.closest('[data-block-input]');
+        if (!ta) return;
+        const bid = ta.dataset.blockInput;
+        const ep = getCurrentEpisodeData();
+        ep.texts[bid] = ta.value;
+        savePlanState();
+        autoResizeTextarea(ta);
+        const st = document.querySelector('[data-status-for="' + bid + '"]');
+        if (st && !ep.collapsed[bid]) {
+          const len = ta.value.trim().length;
+          st.textContent = len > 0 ? (len + ' зн.') : 'Пусто';
+        }
+        updateBlocksStats();
+      });
+
+      document.getElementById('expandAllBtn').addEventListener('click', () => {
+        const ep = getCurrentEpisodeData();
+        NUMBERED_BLOCKS.forEach(b => { ep.collapsed[b.id] = false; });
+        savePlanState();
+        renderNumberedBlocks();
+        showToast('Все блоки развёрнуты');
+      });
+
+      document.getElementById('collapseEmptyBtn').addEventListener('click', () => {
+        const ep = getCurrentEpisodeData();
+        NUMBERED_BLOCKS.forEach(b => {
+          if (!String(ep.texts[b.id] || '').trim()) ep.collapsed[b.id] = true;
+        });
+        savePlanState();
+        renderNumberedBlocks();
+        showToast('Пустые блоки свёрнуты');
+      });
+
+      document.getElementById('copyScriptBtn').addEventListener('click', async () => {
+        const ep = getCurrentEpisodeData();
+        const heading = document.getElementById('numberedHeading').textContent;
+        const parts = [heading];
+        NUMBERED_BLOCKS.forEach(b => {
+          if (ep.collapsed[b.id]) return;
+          const txt = String(ep.texts[b.id] || '').trim();
+          if (!txt) return;
+          parts.push('=== ' + b.title + ' ===\n' + txt);
+        });
+        const full = parts.join('\n\n');
+        try {
+          await navigator.clipboard.writeText(full);
+          showToast('Сценарий скопирован в буфер обмена');
+        } catch (_) {
+          showToast('Не удалось скопировать в буфер');
+        }
+      });
+
+      document.getElementById('clearEpisodeBtn').addEventListener('click', () => {
+        openConfirm(
+          'Очистить текущий выпуск?',
+          'Все тексты в блоках этого выпуска будут очищены, а свёрнутые блоки возвращены.',
+          () => {
+            state.episodes[state.episodeKey] = { texts: {}, collapsed: {} };
+            savePlanState();
+            renderNumberedBlocks();
+            showToast('Выпуск очищен');
+          }
+        );
+      });
+
+      document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+      document.getElementById('confirmModal').addEventListener('click', e => {
+        if (e.target.id === 'confirmModal') closeConfirm();
+      });
+      document.getElementById('confirmOkBtn').addEventListener('click', () => {
+        const cb = state.confirmCb;
+        closeConfirm();
+        if (typeof cb === 'function') cb();
+      });
+
+      document.getElementById('refreshBtn').addEventListener('click', () => syncTasksFromApi(false));
+
+      // Theme toggle
+      function applyTheme(t) {
+        const theme = t === 'light' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+        lsSet(THEME_KEY, theme);
+        const btn = document.getElementById('themeToggleBtn');
+        if (btn) btn.title = theme === 'light' ? 'Тёмная тема' : 'Светлая тема';
+      }
+      applyTheme(lsGet(THEME_KEY, 'dark'));
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        const cur = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+        applyTheme(cur === 'light' ? 'dark' : 'light');
+      });
+
+      // Logout
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        try {
+          localStorage.removeItem('moulture_db_conn_v1');
+          localStorage.removeItem('moulture_db_data_cache_v1');
+        } catch (_) {}
+        window.location.href = 'panel-742.html';
+      });
+
+      // Progressive scroll blur under sticky header
+      (function initHeaderScrollBlur() {
+        const header = document.querySelector('header.site-header');
+        const blurEl = document.getElementById('headerScrollBlur');
+        if (!header || !blurEl) return;
+        let rafId = 0;
+        function sync() {
+          rafId = 0;
+          const topPx = Math.max(0, Math.round(header.getBoundingClientRect().bottom));
+          blurEl.style.setProperty('--header-blur-top', topPx + 'px');
+          const scrolled = (window.scrollY || window.pageYOffset || 0) > 6;
+          blurEl.classList.toggle('is-visible', scrolled && topPx > 0);
+        }
+        function schedule() {
+          if (!rafId) rafId = requestAnimationFrame(sync);
+        }
+        window.addEventListener('scroll', schedule, { passive: true });
+        window.addEventListener('resize', schedule, { passive: true });
+        if (typeof ResizeObserver === 'function') new ResizeObserver(schedule).observe(header);
+        sync();
+      })();
+
+      // Init
+      loadPlanState();
+      loadCachedTasks();
+      updateUpcomingFromTasks();
+      renderEpisodeHeader();
+      renderNumberedBlocks();
+      const h = (window.location.hash || '').replace('#', '');
+      if (h === 'gamestream' || h === 'guest' || h === 'numbered') switchTab(h);
+      syncTasksFromApi(true);
+    })();
+  </script>
+</body>
+</html>
