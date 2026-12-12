@@ -749,6 +749,7 @@
 
   <script>
     const STORAGE_KEY = 'moulture_gamequiz_config_v1';
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbyK0q2-Wr1_kZGhxrd9aUMl04LQz1uZIsmo_SWd3VV-nu_oDj7dceiTr7IgZR8SEnuN6Q/exec';
     const POLL_MS = 2000;
 
     const obs = {
@@ -1056,8 +1057,10 @@
       }
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-        obs.apiUrl = (saved.apiUrl || '').trim();
-      } catch (e) {}
+        obs.apiUrl = (saved.apiUrl || '').trim() || DEFAULT_API_URL;
+      } catch (e) {
+        obs.apiUrl = DEFAULT_API_URL;
+      }
     }
 
     function renderBankStatus() {

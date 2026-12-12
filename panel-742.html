@@ -3519,6 +3519,7 @@ html[data-theme="light"] .admin-confirm-box {
       // Вставь сюда URL своего веб-приложения Google Apps Script один раз перед публикацией:
       const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbyo35I9YpgR0VXRgtMg4sfD-wVFiAwoDp8pl3iwzYzEQ_eGON6tAKGv051uEhp8sEEQug/exec';
       const CONN_KEY = 'moulture_db_conn_v1';
+      const DEFAULT_TASKS_API_URL = 'https://script.google.com/macros/s/AKfycbxOjpm8y3r0PQBsI4iRZ8euflC7jOFJUEU02Zf5EK4twzR9Ot91cFSyfiRRUtRsFa5Fxw/exec';
       const TASKS_API_KEY = 'moulture_tasks_v1_api_url';
       const DATA_CACHE_KEY = 'moulture_db_data_cache_v1';
       const DEMO_KEY = 'moulture_db_demo_v3';
@@ -4413,7 +4414,7 @@ html[data-theme="light"] .admin-confirm-box {
         document.getElementById('setPassword').value = state.password;
         const tasksApiEl = document.getElementById('setTasksApiUrl');
         if (tasksApiEl) {
-          try { tasksApiEl.value = localStorage.getItem(TASKS_API_KEY) || ''; } catch (_) {}
+          try { tasksApiEl.value = localStorage.getItem(TASKS_API_KEY) || DEFAULT_TASKS_API_URL; } catch (_) { tasksApiEl.value = DEFAULT_TASKS_API_URL; }
         }
         if (state.apiUrl) {
           document.getElementById('tributeHookHint').classList.remove('hidden');
@@ -4834,8 +4835,11 @@ html[data-theme="light"] .admin-confirm-box {
         const val = el.value.trim();
         try {
           if (val) localStorage.setItem(TASKS_API_KEY, val);
-          else localStorage.removeItem(TASKS_API_KEY);
-          if (showFeedback) toast(val ? 'URL API задач сохранён' : 'URL API задач очищен');
+          else {
+            localStorage.removeItem(TASKS_API_KEY);
+            el.value = DEFAULT_TASKS_API_URL;
+          }
+          if (showFeedback) toast(val ? 'URL API задач сохранён' : 'URL API задач сброшен к значению по умолчанию');
         } catch (ex) {
           if (showFeedback) toast('Не удалось сохранить URL задач', true);
         }
@@ -6446,6 +6450,7 @@ html[data-theme="light"] .admin-confirm-box {
         const STORAGE_KEY = opts.storageKey;
         const OBS_FILENAME = opts.obsFilename;
         const DEFAULT_SEASON = opts.defaultSeason;
+        const DEFAULT_QUIZ_API_URL = (opts.defaultApiUrl || '').trim();
         const SUBTITLE_SUFFIX = opts.subtitleSuffix;
         const STANDBY_TITLE = opts.standbyTitle || 'Викторина!';
 
@@ -6516,7 +6521,7 @@ html[data-theme="light"] .admin-confirm-box {
             saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
           } catch (e) {}
 
-          ctrl.apiUrl = urlApi || (saved.apiUrl || '').trim();
+          ctrl.apiUrl = urlApi || (saved.apiUrl || '').trim() || DEFAULT_QUIZ_API_URL;
           ctrl.pin = urlPin || (saved.pin || '').trim();
 
           if (urlApi) saveLocalConfig();
@@ -6811,7 +6816,8 @@ html[data-theme="light"] .admin-confirm-box {
         $('BtnSync').addEventListener('click', apiSync);
 
         $('BtnSaveSettings').addEventListener('click', async () => {
-          ctrl.apiUrl = $('InputApiUrl').value.trim();
+          ctrl.apiUrl = $('InputApiUrl').value.trim() || DEFAULT_QUIZ_API_URL;
+          $('InputApiUrl').value = ctrl.apiUrl;
           ctrl.pin = $('InputPin').value.trim();
           saveLocalConfig();
           const season = $('InputSeason').value.trim() || DEFAULT_SEASON;
@@ -6895,7 +6901,8 @@ html[data-theme="light"] .admin-confirm-box {
         viewName: 'quiz',
         defaultSeason: 'Зимний кубок',
         subtitleSuffix: 'управление экраном OBS из браузера',
-        standbyTitle: 'Викторина!'
+        standbyTitle: 'Викторина!',
+        defaultApiUrl: 'https://script.google.com/macros/s/AKfycbw2CGRyYwIZrozn7udgEbP93ByR-rxFAC1Z9p67_LL_SYttoRvmjVQd6ejDSFTdiomY/exec'
       });
 
       window.__moultureGameQuiz = createQuizController({
@@ -6907,7 +6914,8 @@ html[data-theme="light"] .admin-confirm-box {
         viewName: 'gamequiz',
         defaultSeason: 'Игровой сезон',
         subtitleSuffix: 'игровой экран OBS (gamequiz-obs.html)',
-        standbyTitle: 'Игроквиз'
+        standbyTitle: 'Игроквиз',
+        defaultApiUrl: 'https://script.google.com/macros/s/AKfycbyK0q2-Wr1_kZGhxrd9aUMl04LQz1uZIsmo_SWd3VV-nu_oDj7dceiTr7IgZR8SEnuN6Q/exec'
       });
     })();
   </script>

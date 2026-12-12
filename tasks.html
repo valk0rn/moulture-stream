@@ -850,6 +850,7 @@ font-display: swap;
       const STORAGE_KEY = 'moulture_tasks_v1_state';
       const BACKUP_KEY = 'moulture_tasks_v1_last_backup';
       const ACTOR_KEY = 'moulture_tasks_v1_actor';
+      const DEFAULT_TASKS_API_URL = 'https://script.google.com/macros/s/AKfycbxOjpm8y3r0PQBsI4iRZ8euflC7jOFJUEU02Zf5EK4twzR9Ot91cFSyfiRRUtRsFa5Fxw/exec';
       const API_KEY = 'moulture_tasks_v1_api_url';
       const AUTOSYNC_KEY = 'moulture_tasks_v1_autosync';
       const REPEAT_RULES_KEY = 'moulture_tasks_v1_repeats';
@@ -1235,7 +1236,7 @@ font-display: swap;
             return qApi;
           }
         } catch (_) {}
-        return lsGet(API_KEY, '');
+        return (lsGet(API_KEY, '') || '').trim() || DEFAULT_TASKS_API_URL;
       }
 
       // Application State
@@ -3657,7 +3658,7 @@ font-display: swap;
 
       window.addEventListener('storage', e => {
         if (e.key === API_KEY) {
-          const nextUrl = (e.newValue || '').trim();
+          const nextUrl = (e.newValue || '').trim() || DEFAULT_TASKS_API_URL;
           if (nextUrl !== state.apiUrl) {
             state.apiUrl = nextUrl;
             const inp = document.getElementById('apiUrlInput');
