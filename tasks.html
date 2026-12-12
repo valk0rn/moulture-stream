@@ -2511,7 +2511,10 @@ font-display: swap;
           const sameSeries = (
             t.repeatSourceId === seriesRootId ||
             (task.repeatSourceId && t.id === seriesRootId) ||
-            (normTitle && String(t.title || '').trim().toLowerCase() === normTitle && t.type === task.type)
+            (normTitle && t.type === task.type && (
+              String(t.title || '').trim().toLowerCase() === normTitle ||
+              normalizeSeriesKey(t.title) === normalizeSeriesKey(task.title)
+            ))
           );
           if (!sameSeries) return false;
           if (t.date > oldDate) return true;
@@ -2750,6 +2753,61 @@ font-display: swap;
         if (task.status === 'В работе' || task.status === 'Ждет второго' || task.status === 'Ждёт второго') return true;
         if (String(task.notes || '').trim().length > 0) return true;
         return false;
+      }
+
+      function getRepeatStepIndex(srcDateIso, targetDateIso, rule) {
+        const sMs = parseIsoDateUtc(srcDateIso);
+        const tMs = parseIsoDateUtc(targetDateIso);
+        if (sMs === null || tMs === null || tMs <= sMs) return 0;
+        if (rule === 'weekly') return Math.max(1, Math.round((tMs - sMs) / (7 * 86400000)));
+        if (rule === 'daily') return Math.max(1, Math.round((tMs - sMs) / 86400000));
+        if (rule === 'monthly') {
+          const sp = String(srcDateIso).split('-').map(Number);
+          const tp = String(targetDateIso).split('-').map(Number);
+          return Math.max(1, (tp[0] - sp[0]) * 12 + (tp[1] - sp[1]));
+        }
+        return 1;
+      }
+
+      function buildRepeatedTitle(src, targetDateIso) {
+        const raw = String((src && src.title) || '').trim();
+        if (!raw) return raw;
+        const step = getRepeatStepIndex(src.date, targetDateIso, src.repeat || 'weekly');
+        if (step <= 0) return raw;
+
+        // 1) Грайндхаус 46: Majocco Club -> Грайндхаус 47 (clean subtitle & increment)
+        const ghMatch = raw.match(/^(грайндхаус(?:\s*(?:№|#))?\s*)(\d+)(?:[\s:—–-].*)?$/i);
+        if (ghMatch || (src.type === 'grindhouse' && /\d+/.test(raw))) {
+          if (ghMatch) {
+            return ghMatch[1] + (Number(ghMatch[2]) + step);
+          }
+          const numM = raw.match(/^(.*?)(\d+)/);
+          if (numM) return (numM[1] + (Number(numM[2]) + step)).trim();
+        }
+
+        // 2) Эфир 238 -> Эфир 239; Опрос после эфира 238 -> Опрос после эфира 239
+        const epMatch = raw.match(/^((?:опрос\s+после\s+эфира|эфир)(?:\s*(?:№|#))?\s*)(\d+)(.*)$/i);
+        if (epMatch) {
+          return epMatch[1] + (Number(epMatch[2]) + step) + epMatch[3];
+        }
+
+        // 3) Fallback for any Poll or Main Stream card containing a stream number (e.g., "... эфира 238 ...")
+        if (src.type === 'main_stream' || /опрос/i.test(raw)) {
+          const anyNum = raw.match(/^(.*?)(\d+)(.*)$/);
+          if (anyNum) {
+            return anyNum[1] + (Number(anyNum[2]) + step) + anyNum[3];
+          }
+        }
+
+        return raw;
+      }
+
+      function normalizeSeriesKey(title) {
+        let s = String(title || '').trim().toLowerCase().replace(/ё/g, 'е');
+        if (/^грайндхаус/.test(s)) return 'грайндхаус';
+        if (/^опрос\s+после\s+эфира/.test(s)) return 'опрос после эфира';
+        if (/^эфир/.test(s)) return 'эфир';
+        return s.replace(/\s+/g, ' ');
       }
 
       function getRepeatDatesForMonth(srcDateIso, rule, year, month) {
@@ -3140,15 +3198,21 @@ font-display: swap;
             if (qLower && !String(src.title || '').toLowerCase().includes(qLower)) return;
             const dates = getRepeatDatesForMonth(src.date, src.repeat, year, month);
             dates.forEach(rDate => {
+              const repTitle = buildRepeatedTitle(src, rDate);
               const existing = byDate[rDate] || [];
+              const srcSeriesKey = normalizeSeriesKey(src.title);
               const alreadyReal = existing.some(t =>
                 t.repeatSourceId === src.id ||
-                (t.type === src.type && String(t.title || '').trim() === String(src.title || '').trim())
+                (t.type === src.type && (
+                  String(t.title || '').trim() === String(src.title || '').trim() ||
+                  String(t.title || '').trim() === repTitle ||
+                  normalizeSeriesKey(t.title) === srcSeriesKey
+                ))
               );
               if (alreadyReal) return;
               if (!repeatsByDate[rDate]) repeatsByDate[rDate] = [];
               if (!repeatsByDate[rDate].some(r => r.src.id === src.id)) {
-                repeatsByDate[rDate].push({ src: src, date: rDate });
+                repeatsByDate[rDate].push({ src: src, date: rDate, title: repTitle });
               }
             });
           });
@@ -3200,10 +3264,11 @@ font-display: swap;
                   const isOtherAuthor = src.assignee !== 'Оба' && getTaskAuthorKey(src) !== state.actor;
                   const opacityCls = isOtherAuthor ? ' opacity-[0.15] blur-[0.75px] hover:opacity-100 hover:blur-none' : '';
                   const ruleLabel = src.repeat === 'daily' ? 'ежедневно' : (src.repeat === 'weekly' ? 'еженедельно' : 'ежемесячно');
+                  const displayTitle = rep.title || src.title;
                   return (
-                    '<button type="button" data-open-repeat="' + esc(src.id) + '" data-repeat-date="' + rep.date + '" title="' + esc('Повтор (' + ruleLabel + '): ' + src.title + '. Кликни, чтобы открыть и отредактировать') + '" class="w-full text-left px-1.5 py-1 rounded-md border border-dashed text-[11px] leading-tight transition-all flex items-start gap-1.5 bg-slate-950/85 text-[#c7d2fe]/80 ' + getAuthorBorder(src, false) + opacityCls + '">' +
+                    '<button type="button" data-open-repeat="' + esc(src.id) + '" data-repeat-date="' + rep.date + '" title="' + esc('Повтор (' + ruleLabel + '): ' + displayTitle + '. Кликни, чтобы открыть и отредактировать') + '" class="w-full text-left px-1.5 py-1 rounded-md border border-dashed text-[11px] leading-tight transition-all flex items-start gap-1.5 bg-slate-950/85 text-[#c7d2fe]/80 ' + getAuthorBorder(src, false) + opacityCls + '">' +
                       '<span class="w-1.5 h-1.5 rounded-full mt-1 shrink-0 ' + cfg.dot + '"></span>' +
-                      '<span class="line-clamp-2 break-words"><span class="opacity-70 mr-0.5">↻</span>' + esc(compactTitle(src.title)) + '</span>' +
+                      '<span class="line-clamp-2 break-words"><span class="opacity-70 mr-0.5">↻</span>' + esc(compactTitle(displayTitle)) + '</span>' +
                     '</button>'
                   );
                 }).join('') : '') +
@@ -3934,7 +3999,7 @@ font-display: swap;
               }));
               const newTask = {
                 id: newId,
-                title: src.title,
+                title: buildRepeatedTitle(src, repDate),
                 type: src.type,
                 date: repDate,
                 time: src.time || '',
@@ -3956,6 +4021,7 @@ font-display: swap;
               state.selectedTaskId = newId;
               state.inspectorDirtyTaskId = null;
               state.inspectorSaving = false;
+              captureInspectorBase(newTask);
               saveLocal();
               renderAll();
               postToSheet({ action: 'upsert_task', task: newTask, actor: state.actor }, true);
