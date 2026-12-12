@@ -532,25 +532,65 @@ font-display: swap;
     .plan-block.is-collapsed .plan-block-body {
       display: none;
     }
-    .plan-textarea {
+    .plan-editor-wrap {
+      display: grid;
+      position: relative;
       width: 100%;
-      min-height: 82px;
-      padding: 11px 13px;
       border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--surface-subtle);
-      color: var(--text);
-      font-size: 14px;
-      line-height: 1.55;
-      resize: vertical;
-      outline: none;
       transition: border-color 160ms var(--ease), background-color 160ms var(--ease);
     }
-    .plan-textarea:focus {
+    .plan-editor-wrap:focus-within {
       border-color: #10b981;
+    }
+    .plan-editor-backdrop,
+    .plan-textarea {
+      grid-area: 1 / 1;
+      width: 100%;
+      min-height: 64px;
+      margin: 0;
+      padding: 11px 13px;
+      border: none;
+      border-radius: 9px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      font-size: 14.5px;
+      font-weight: 400;
+      line-height: 1.6;
+      letter-spacing: 0;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      box-sizing: border-box;
+    }
+    .plan-editor-backdrop {
+      pointer-events: none;
+      color: var(--text);
+      user-select: none;
+    }
+    .plan-editor-backdrop .spk-vk {
+      color: var(--text);
+    }
+    .plan-editor-backdrop .spk-al {
+      color: var(--muted);
+    }
+    .plan-textarea {
+      background: transparent;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      caret-color: var(--text);
+      resize: none;
+      overflow: hidden;
+      outline: none;
+    }
+    .plan-textarea::selection {
+      background: rgba(0, 126, 95, 0.38);
+      color: transparent;
+      -webkit-text-fill-color: transparent;
     }
     .plan-textarea::placeholder {
       color: rgba(199, 210, 254, 0.36);
+      -webkit-text-fill-color: rgba(199, 210, 254, 0.36);
     }
 
     /* === Placeholder Cards for Secondary Sub-Tabs === */
@@ -707,13 +747,16 @@ font-display: swap;
     html[data-theme="light"] .plan-block-head:hover {
       background: rgba(17, 10, 56, 0.03);
     }
-    html[data-theme="light"] .plan-textarea {
+    html[data-theme="light"] .plan-editor-wrap {
       background: #f8faff;
-      color: #0d072b;
       border-color: rgba(17, 10, 56, 0.24);
+    }
+    html[data-theme="light"] .plan-textarea {
+      caret-color: #0d072b;
     }
     html[data-theme="light"] .plan-textarea::placeholder {
       color: rgba(55, 60, 99, 0.52);
+      -webkit-text-fill-color: rgba(55, 60, 99, 0.52);
     }
     html[data-theme="light"] .header-scroll-blur::before {
       background: linear-gradient(
@@ -739,7 +782,8 @@ font-display: swap;
     @media (max-width: 768px) {
       input:not([type="checkbox"]):not([type="radio"]),
       select,
-      textarea {
+      textarea,
+      .plan-editor-backdrop {
         font-size: 16px !important;
       }
       .header-inner {
@@ -1186,10 +1230,35 @@ font-display: swap;
         }
       }
 
-      function autoResizeTextarea(ta) {
+      function renderHighlightedScript(text) {
+        const raw = String(text || '');
+        if (!raw) return '';
+        const lines = raw.split('\n');
+        let currentSpeaker = 'vk';
+        const htmlLines = lines.map(line => {
+          const trimmed = line.trim();
+          if (/^АЛ\s*:/i.test(trimmed)) {
+            currentSpeaker = 'al';
+          } else if (/^ВК\s*:/i.test(trimmed)) {
+            currentSpeaker = 'vk';
+          } else if (!trimmed) {
+            currentSpeaker = 'vk';
+          }
+          const cls = currentSpeaker === 'al' ? 'spk-al' : 'spk-vk';
+          return '<span class="' + cls + '">' + (line ? esc(line) : '&nbsp;') + '</span>';
+        });
+        return htmlLines.join('\n') + (raw.endsWith('\n') ? '\n&nbsp;' : '');
+      }
+
+      function syncEditorBackdrop(ta) {
         if (!ta) return;
-        ta.style.height = 'auto';
-        ta.style.height = Math.max(82, ta.scrollHeight) + 'px';
+        const wrap = ta.closest('.plan-editor-wrap');
+        const bd = wrap ? wrap.querySelector('.plan-editor-backdrop') : null;
+        if (bd) bd.innerHTML = renderHighlightedScript(ta.value);
+      }
+
+      function autoResizeTextarea(ta) {
+        syncEditorBackdrop(ta);
       }
 
       function updateBlocksStats() {}
@@ -1219,7 +1288,10 @@ font-display: swap;
                 '</div>' +
               '</div>' +
               '<div class="plan-block-body">' +
-                '<textarea class="plan-textarea" data-block-input="' + esc(b.id) + '" placeholder="Текст блока «' + esc(b.title) + '»…">' + esc(val) + '</textarea>' +
+                '<div class="plan-editor-wrap">' +
+                  '<div class="plan-editor-backdrop" aria-hidden="true">' + renderHighlightedScript(val) + '</div>' +
+                  '<textarea class="plan-textarea" rows="1" data-block-input="' + esc(b.id) + '" placeholder="Текст блока «' + esc(b.title) + '»…">' + esc(val) + '</textarea>' +
+                '</div>' +
               '</div>' +
             '</article>'
           );
