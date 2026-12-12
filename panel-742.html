@@ -2331,37 +2331,84 @@ html[data-theme="light"] .admin-confirm-box {
   text-security: disc;
 }
 
-/* === Progressive Scroll Blur Under Sticky Header (~2 cm / 76px) === */
+/* === Progressive Scroll Blur Under Sticky Header (~2.4 cm / 92px, 3-stage optical falloff) === */
 .header-scroll-blur {
   position: fixed;
   left: 0;
   right: 0;
   top: var(--header-blur-top, 64px);
-  height: 76px;
+  height: 92px;
   pointer-events: none;
   z-index: 25;
   opacity: 0;
   transform: translateY(-10px);
-  transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1), transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
-  background: linear-gradient(to bottom, rgba(11, 10, 31, 0.52) 0%, rgba(11, 10, 31, 0.18) 55%, rgba(11, 10, 31, 0) 100%);
-  backdrop-filter: blur(11px);
-  -webkit-backdrop-filter: blur(11px);
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.78) 28%, rgba(0, 0, 0, 0.32) 64%, rgba(0, 0, 0, 0) 100%);
-  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.78) 28%, rgba(0, 0, 0, 0.32) 64%, rgba(0, 0, 0, 0) 100%);
+  transition: opacity 340ms cubic-bezier(0.22, 1, 0.36, 1), transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  background: linear-gradient(
+    to bottom,
+    rgba(11, 10, 31, 0.62) 0%,
+    rgba(11, 10, 31, 0.34) 28%,
+    rgba(11, 10, 31, 0.14) 56%,
+    rgba(11, 10, 31, 0.04) 80%,
+    rgba(11, 10, 31, 0) 100%
+  );
   will-change: opacity, transform;
 }
 .header-scroll-blur.is-visible {
   opacity: 1;
   transform: translateY(0);
 }
+.header-scroll-blur .blur-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.header-scroll-blur .blur-layer-1 {
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.68) 16%, rgba(0, 0, 0, 0.22) 34%, rgba(0, 0, 0, 0) 50%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.68) 16%, rgba(0, 0, 0, 0.22) 34%, rgba(0, 0, 0, 0) 50%);
+}
+.header-scroll-blur .blur-layer-2 {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.56) 30%, rgba(0, 0, 0, 0.18) 56%, rgba(0, 0, 0, 0) 76%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.56) 30%, rgba(0, 0, 0, 0.18) 56%, rgba(0, 0, 0, 0) 76%);
+}
+.header-scroll-blur .blur-layer-3 {
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.52) 38%, rgba(0, 0, 0, 0.2) 68%, rgba(0, 0, 0, 0.05) 86%, rgba(0, 0, 0, 0) 100%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.52) 38%, rgba(0, 0, 0, 0.2) 68%, rgba(0, 0, 0, 0.05) 86%, rgba(0, 0, 0, 0) 100%);
+}
 body.is-gamequiz .header-scroll-blur {
-  background: linear-gradient(to bottom, rgba(21, 11, 33, 0.56) 0%, rgba(21, 11, 33, 0.2) 55%, rgba(21, 11, 33, 0) 100%);
+  background: linear-gradient(
+    to bottom,
+    rgba(21, 11, 33, 0.66) 0%,
+    rgba(21, 11, 33, 0.36) 28%,
+    rgba(21, 11, 33, 0.15) 56%,
+    rgba(21, 11, 33, 0.04) 80%,
+    rgba(21, 11, 33, 0) 100%
+  );
 }
 html[data-theme="light"] .header-scroll-blur {
-  background: linear-gradient(to bottom, rgba(232, 236, 245, 0.62) 0%, rgba(232, 236, 245, 0.22) 55%, rgba(232, 236, 245, 0) 100%);
+  background: linear-gradient(
+    to bottom,
+    rgba(232, 236, 245, 0.72) 0%,
+    rgba(232, 236, 245, 0.4) 28%,
+    rgba(232, 236, 245, 0.16) 56%,
+    rgba(232, 236, 245, 0.04) 80%,
+    rgba(232, 236, 245, 0) 100%
+  );
 }
 html[data-theme="light"] body.is-gamequiz .header-scroll-blur {
-  background: linear-gradient(to bottom, rgba(237, 230, 247, 0.64) 0%, rgba(237, 230, 247, 0.22) 55%, rgba(237, 230, 247, 0) 100%);
+  background: linear-gradient(
+    to bottom,
+    rgba(237, 230, 247, 0.74) 0%,
+    rgba(237, 230, 247, 0.42) 28%,
+    rgba(237, 230, 247, 0.16) 56%,
+    rgba(237, 230, 247, 0.04) 80%,
+    rgba(237, 230, 247, 0) 100%
+  );
 }
 @media (prefers-reduced-motion: reduce) {
   .header-scroll-blur {
@@ -2437,7 +2484,7 @@ html[data-theme="light"] body.is-gamequiz .header-scroll-blur {
         </div>
       </div>
     </header>
-    <div id="headerScrollBlur" class="header-scroll-blur" aria-hidden="true"></div>
+    <div id="headerScrollBlur" class="header-scroll-blur" aria-hidden="true"><div class="blur-layer blur-layer-3"></div><div class="blur-layer blur-layer-2"></div><div class="blur-layer blur-layer-1"></div></div>
 
     <main class="container">
       <div id="financeSection">
