@@ -4432,9 +4432,18 @@ html[data-theme="light"] .admin-confirm-box {
         el.addEventListener('change', () => { state.qLimit = 50; renderQuestionsSection(); });
       });
 
-      document.getElementById('questionsList').addEventListener('change', (e) => {
+      document.getElementById('questionsList').addEventListener('change', async (e) => {
         if (!e.target.classList.contains('ans-cb')) return;
-        toggleQuestionAnswered(e.target.dataset.id, e.target.checked);
+        const cb = e.target;
+        const nextChecked = cb.checked;
+        if (nextChecked) {
+          const ok = await window.moultureConfirm('Отметить этот вопрос как отвеченный?', 'Да, отвечен', 'Уверен?');
+          if (!ok) {
+            cb.checked = false;
+            return;
+          }
+        }
+        toggleQuestionAnswered(cb.dataset.id, nextChecked);
       });
 
       document.getElementById('thermoEditForm').addEventListener('submit', async (e) => {
@@ -6915,15 +6924,16 @@ html[data-theme="light"] .admin-confirm-box {
         if (e.key === 'Escape' && resolver) close(false);
       });
 
-      window.moultureConfirm = function (message, okLabel) {
+      window.moultureConfirm = function (message, okLabel, title) {
         return new Promise((resolve) => {
+          const heading = title || 'Вы уверены?';
           if (!overlay || !msgEl) {
-            resolve(window.confirm('Вы уверены? ' + (message || '')));
+            resolve(window.confirm(heading + ' ' + (message || '')));
             return;
           }
           if (resolver) close(false);
           resolver = resolve;
-          if (titleEl) titleEl.textContent = 'Вы уверены?';
+          if (titleEl) titleEl.textContent = heading;
           msgEl.textContent = message || 'Это действие нельзя отменить.';
           if (okBtn) okBtn.textContent = okLabel || 'Удалить';
           overlay.classList.remove('hidden');
