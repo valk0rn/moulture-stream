@@ -1957,6 +1957,7 @@ animation-duration: 0.01ms !important;
 }
 }
 html {
+  color-scheme: dark;
   overflow-y: scroll;
   scrollbar-gutter: stable;
   scrollbar-width: thin;
@@ -1964,9 +1965,10 @@ html {
   background-color: var(--bg);
 }
 body {
-  position: relative;
-  z-index: 0;
   min-height: 100vh;
+  background-color: var(--bg);
+  background-image: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(0, 139, 104, 0.12), transparent 65%);
+  background-repeat: no-repeat;
 }
 ::-webkit-scrollbar { width: 7px; height: 7px; }
 ::-webkit-scrollbar-track { background: #07012b; }
@@ -1977,32 +1979,14 @@ body {
 #questionsSection, #financeSection, #creditsSection, .quiz-module, #gamequizSection { width: 100%; }
 .header-inner { min-height: 60px; }
 
-body { transition: background-color 420ms var(--ease); }
-body::before,
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: -1;
-  transition: opacity 420ms var(--ease);
-}
-body::before {
-  background: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(0, 139, 104, 0.12), transparent 65%);
-  opacity: 1;
-}
-body::after {
-  background: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(255, 70, 222, 0.08), transparent 65%);
-  opacity: 0;
-}
 body.is-gamequiz {
   --bg: #180026;
   --surface: #220336;
   --surface-subtle: #11001d;
   --surface-hover: #2d0647;
+  background-color: #180026;
+  background-image: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(255, 70, 222, 0.08), transparent 65%);
 }
-body.is-gamequiz::before { opacity: 0; }
-body.is-gamequiz::after { opacity: 1; }
 body.is-gamequiz .site-header {
   background-color: rgba(24, 0, 38, 0.93);
 }
@@ -2069,9 +2053,9 @@ html[data-theme="light"] .theme-toggle-btn:hover {
 }
 
 html[data-theme="light"] {
-  color-scheme: light;
+  color-scheme: light !important;
   --bg: #e8ecf5;
-  background-color: #e8ecf5;
+  background-color: #e8ecf5 !important;
   --surface: #ffffff;
   --surface-subtle: #dde3f0;
   --surface-hover: #d1d9eb;
@@ -2097,21 +2081,17 @@ html[data-theme="light"] ::-webkit-scrollbar-track { background: #e8ecf5; }
 html[data-theme="light"] ::-webkit-scrollbar-thumb { background: rgba(17, 10, 56, 0.28); }
 html[data-theme="light"] ::-webkit-scrollbar-thumb:hover { background: rgba(17, 10, 56, 0.48); }
 
-html[data-theme="light"] body::before {
-  background: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(0, 117, 88, 0.08), transparent 65%);
-}
-html[data-theme="light"] body::after {
-  background: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(124, 58, 237, 0.12), transparent 65%);
-}
 html[data-theme="light"] body {
-  background-color: #e8ecf5;
+  background-color: #e8ecf5 !important;
+  background-image: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(0, 117, 88, 0.08), transparent 65%) !important;
 }
 html[data-theme="light"] body.is-gamequiz {
   --bg: #ede6f7;
   --surface: #ffffff;
   --surface-subtle: #e2d6f4;
   --surface-hover: #d5c4ee;
-  background-color: #ede6f7;
+  background-color: #ede6f7 !important;
+  background-image: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(124, 58, 237, 0.10), transparent 65%) !important;
 }
 html[data-theme="light"] #gamequizSection {
   --qz-alex: #a21caf;
@@ -4286,6 +4266,7 @@ html[data-theme="light"] .admin-confirm-box {
         document.getElementById('quizSection').classList.toggle('hidden', !isZ);
         document.getElementById('gamequizSection').classList.toggle('hidden', !isG);
         document.body.classList.toggle('is-gamequiz', isG);
+        if (typeof window.__syncAdminThemeBg === 'function') window.__syncAdminThemeBg();
         document.getElementById('qAutoPollWrap').classList.toggle('hidden', !isQ);
         document.getElementById('modePill').classList.toggle('hidden', !state.isDemo || isC || isZ || isG);
         document.getElementById('refreshBtn').classList.toggle('hidden', isC || isZ || isG);
@@ -4612,15 +4593,22 @@ html[data-theme="light"] .admin-confirm-box {
         function readStoredTheme() {
           try { return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark'; } catch (_) { return 'dark'; }
         }
+        function syncThemeBgColors() {
+          const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+          const isG = document.body && document.body.classList.contains('is-gamequiz');
+          const bg = isLight ? (isG ? '#ede6f7' : '#e8ecf5') : (isG ? '#180026' : '#07012b');
+          document.documentElement.style.backgroundColor = bg;
+          if (document.body) document.body.style.backgroundColor = bg;
+        }
+        window.__syncAdminThemeBg = syncThemeBgColors;
         function applyTheme(theme) {
           const isLight = theme === 'light';
           if (isLight) {
             document.documentElement.setAttribute('data-theme', 'light');
-            document.documentElement.style.backgroundColor = '#e8ecf5';
           } else {
             document.documentElement.removeAttribute('data-theme');
-            document.documentElement.style.backgroundColor = '#07012b';
           }
+          syncThemeBgColors();
           if (btn) {
             btn.title = isLight ? 'Тёмная тема' : 'Светлая тема';
             btn.setAttribute('aria-label', isLight ? 'Переключить на тёмную тему' : 'Переключить на светлую тему');
