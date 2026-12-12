@@ -9,6 +9,9 @@
       try {
         if (localStorage.getItem('moulture_admin_theme_v1') === 'light') {
           document.documentElement.setAttribute('data-theme', 'light');
+          document.documentElement.style.backgroundColor = '#e8ecf5';
+        } else {
+          document.documentElement.style.backgroundColor = '#07012b';
         }
       } catch (_) {}
     })();
@@ -52,11 +55,16 @@ font-display: swap;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
     html {
+      color-scheme: dark;
       overflow-y: scroll;
       scrollbar-gutter: stable;
       scrollbar-width: thin;
       scrollbar-color: rgba(199, 210, 254, 0.25) #07012b;
       background-color: var(--bg);
+    }
+    input[type="date"],
+    input[type="time"] {
+      cursor: pointer;
     }
     body {
       font-family: var(--font-body);
@@ -331,6 +339,7 @@ font-display: swap;
     html[data-theme="light"] {
       color-scheme: light;
       --bg: #e8ecf5;
+      background-color: #e8ecf5;
       --surface: #ffffff;
       --surface-subtle: #dde3f0;
       --surface-hover: #d1d9eb;
@@ -1804,6 +1813,7 @@ font-display: swap;
         } else if (p.done < p.total && task.status === 'Готово') {
           task.status = 'В работе';
         }
+        syncWaitingStatusAfterChecklistChange(task);
       }
 
       function toggleChecklistItem(taskId, itemId) {
@@ -1835,6 +1845,41 @@ font-display: swap;
         }, true);
       }
 
+      function syncWaitingStatusAfterChecklistChange(task) {
+        if (!task || task.archived) return false;
+        const cl = task.checklist || [];
+        const undone = cl.filter(c => !c.done);
+        const doneCount = cl.length - undone.length;
+        let metaChanged = false;
+
+        if (undone.length === 0) {
+          if (task.status === 'Ждет второго' || task.status === 'Ждёт второго') {
+            task.status = cl.length > 0 ? 'Готово' : 'В планах';
+            metaChanged = true;
+          }
+          return metaChanged;
+        }
+
+        const owners = new Set(undone.map(c => c.assignee).filter(Boolean));
+        if (owners.size === 1 && !owners.has('Оба')) {
+          const soleOwner = Array.from(owners)[0];
+          // If all remaining items belong to a single author (2+ items), align card assignee too
+          if (undone.length >= 2 && task.assignee !== 'Оба' && task.assignee !== soleOwner) {
+            task.assignee = soleOwner;
+            metaChanged = true;
+          }
+          // Clear "Ждет второго" status once there is no second author left to wait for
+          if (task.status === 'Ждет второго' || task.status === 'Ждёт второго') {
+            const stillOther = (task.assignee === 'Валера' || task.assignee === 'Алекс') && task.assignee !== soleOwner;
+            if (!stillOther) {
+              task.status = doneCount > 0 ? 'В работе' : 'В планах';
+              metaChanged = true;
+            }
+          }
+        }
+        return metaChanged;
+      }
+
       function cycleItemAssignee(taskId, itemId) {
         const task = state.tasks.find(t => t.id === taskId);
         if (!task) return;
@@ -1847,18 +1892,24 @@ font-display: swap;
         item.updatedAt = new Date().toISOString();
         task.updatedAt = item.updatedAt;
         task.updatedBy = state.actor;
+        const metaChanged = syncWaitingStatusAfterChecklistChange(task);
+        markInspectorDirty(task.id);
         saveLocal();
         renderAll();
 
-        postToSheet({
-          action: 'toggle_item',
-          taskId: task.id,
-          itemId: item.id,
-          done: item.done,
-          assignee: item.assignee,
-          actor: state.actor,
-          fallbackChecklist: task.checklist
-        }, true);
+        if (metaChanged) {
+          postToSheet({ action: 'upsert_task', task: task, actor: state.actor }, true);
+        } else {
+          postToSheet({
+            action: 'toggle_item',
+            taskId: task.id,
+            itemId: item.id,
+            done: item.done,
+            assignee: item.assignee,
+            actor: state.actor,
+            fallbackChecklist: task.checklist
+          }, true);
+        }
       }
 
       function updateTaskField(taskId, field, value) {
@@ -2440,6 +2491,54 @@ font-display: swap;
           '</div>';
       }
 
+      function formatDeadlineBadge(dateStr, timeStr) {
+        if (!dateStr && !timeStr) {
+          return { text: 'Без дедлайна', cls: 'text-slate-400' };
+        }
+        if (!dateStr && timeStr) {
+          return { text: 'Без даты · ' + timeStr, cls: 'text-amber-300' };
+        }
+        const parts = String(dateStr).split('-').map(Number);
+        if (parts.length !== 3 || !parts[0]) {
+          return { text: dateStr + (timeStr ? ' · ' + timeStr : ''), cls: 'text-slate-200' };
+        }
+        const d = new Date(parts[0], parts[1] - 1, parts[2]);
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const diffDays = Math.round((d - today) / 86400000);
+        const wd = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'][d.getDay()];
+        const mon = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'][d.getMonth()];
+        const datePretty = wd + ', ' + d.getDate() + ' ' + mon;
+
+        let rel = '';
+        let cls = 'text-slate-200';
+        if (diffDays === 0) {
+          rel = 'сегодня';
+          cls = 'text-[#6ee7b7] font-semibold';
+        } else if (diffDays === 1) {
+          rel = 'завтра';
+          cls = 'text-sky-300 font-semibold';
+        } else if (diffDays === -1) {
+          rel = 'вчера';
+          cls = 'text-rose-300 font-semibold';
+        } else if (diffDays > 1) {
+          rel = 'через ' + diffDays + ' дн.';
+          cls = 'text-slate-200';
+        } else {
+          rel = 'просрочено ' + Math.abs(diffDays) + ' дн.';
+          cls = 'text-rose-300 font-semibold';
+        }
+
+        const timePart = timeStr ? ' · ' + timeStr : '';
+        return { text: datePretty + ' (' + rel + ')' + timePart, cls: cls };
+      }
+
+      function getQuickDateIso(offsetDays) {
+        const now = new Date();
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offsetDays);
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
       function buildInspectorHtml(task, isMobile) {
         if (!task) {
           return '<div class="p-8 text-center text-xs text-slate-500">Выбери любую задачу слева, чтобы открыть чеклист, назначить ответственного по пунктам и обновить статус.</div>';
@@ -2494,19 +2593,58 @@ font-display: swap;
                   '</select>' +
                 '</div>' +
               '</div>' +
-              '<div class="grid grid-cols-2 gap-2">' +
-                '<div>' +
-                  '<div class="flex items-center justify-between mb-0.5">' +
-                    '<label class="text-[10px] text-slate-500">Дата</label>' +
-                    (task.date ? '<button type="button" data-clear-date="1" title="Убрать дедлайн (сделать без даты)" class="text-[10px] text-slate-400 hover:text-rose-300 leading-none">убрать</button>' : '<span class="text-[9px] text-teal-400/80">без даты</span>') +
-                  '</div>' +
-                  '<input data-edit-field="date" type="date" value="' + esc(task.date || '') + '" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-slate-100 focus:outline-none focus:border-teal-500" />' +
-                '</div>' +
-                '<div>' +
-                  '<label class="block text-[10px] text-slate-500 mb-0.5">Время</label>' +
-                  '<input data-edit-field="time" type="time" value="' + esc(task.time || '') + '" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-slate-100 focus:outline-none focus:border-teal-500" />' +
-                '</div>' +
-              '</div>' +
+              (function () {
+                const dl = formatDeadlineBadge(task.date, task.time);
+                const quickDates = [
+                  { label: 'Сегодня', iso: getQuickDateIso(0) },
+                  { label: 'Завтра', iso: getQuickDateIso(1) },
+                  { label: '+3 дня', iso: getQuickDateIso(3) },
+                  { label: '+1 нед.', iso: getQuickDateIso(7) }
+                ];
+                const quickTimes = ['12:00', '18:00', '19:00', '20:00', '21:00'];
+                return (
+                  '<div class="rounded-lg border border-slate-800 bg-slate-950/60 p-2.5 space-y-2">' +
+                    '<div class="flex items-center justify-between gap-2 flex-wrap">' +
+                      '<div class="flex items-center gap-1.5 min-w-0">' +
+                        '<span class="text-[10px] uppercase tracking-wide text-slate-500 font-semibold">Дедлайн:</span>' +
+                        '<span class="text-[12px] truncate ' + dl.cls + '">' + esc(dl.text) + '</span>' +
+                      '</div>' +
+                      ((task.date || task.time)
+                        ? '<button type="button" data-clear-date="1" title="Удалить дату и время дедлайна (сделать без даты)" class="text-[11px] text-rose-300/90 hover:text-rose-300 hover:underline leading-none shrink-0">Удалить дату дедлайна</button>'
+                        : '') +
+                    '</div>' +
+                    '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
+                      '<div>' +
+                        '<label class="block text-[10px] text-slate-500 mb-1">Дата</label>' +
+                        '<input data-edit-field="date" data-open-picker="1" type="date" value="' + esc(task.date || '') + '" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-[12px] text-slate-100 focus:outline-none focus:border-teal-500" />' +
+                        '<div class="flex items-center gap-1 flex-wrap mt-1.5">' +
+                          quickDates.map(qd => {
+                            const act = task.date === qd.iso;
+                            return '<button type="button" data-quick-date="' + qd.iso + '" class="px-2 py-0.5 rounded-md text-[10px] font-medium transition-colors ' +
+                              (act ? 'bg-teal-600 text-white' : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white') +
+                            '">' + qd.label + '</button>';
+                          }).join('') +
+                        '</div>' +
+                      '</div>' +
+                      '<div>' +
+                        '<label class="block text-[10px] text-slate-500 mb-1">Время (необязательно)</label>' +
+                        '<input data-edit-field="time" data-open-picker="1" type="time" value="' + esc(task.time || '') + '" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-[12px] text-slate-100 focus:outline-none focus:border-teal-500" />' +
+                        '<div class="flex items-center gap-1 flex-wrap mt-1.5">' +
+                          quickTimes.map(qt => {
+                            const act = task.time === qt;
+                            return '<button type="button" data-quick-time="' + qt + '" class="px-2 py-0.5 rounded-md text-[10px] font-medium tabular-nums transition-colors ' +
+                              (act ? 'bg-teal-600 text-white' : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white') +
+                            '">' + qt + '</button>';
+                          }).join('') +
+                          (task.time
+                            ? '<button type="button" data-quick-time="" title="Убрать только время, оставить дату" class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-800/60 text-slate-400 hover:text-rose-300 transition-colors">без времени</button>'
+                            : '') +
+                        '</div>' +
+                      '</div>' +
+                    '</div>' +
+                  '</div>'
+                );
+              })() +
             '</div>' +
 
             '<div class="space-y-1.5">' +
@@ -2935,18 +3073,42 @@ font-display: swap;
             return;
           }
 
-          // Clear deadline on task
+          // Open native date/time picker on direct click anywhere in input
+          const pickerInp = e.target.closest('input[data-open-picker]');
+          if (pickerInp && typeof pickerInp.showPicker === 'function') {
+            try { pickerInp.showPicker(); } catch (_) {}
+          }
+
+          // Quick date preset in inspector
+          const qDateBtn = e.target.closest('[data-quick-date]');
+          if (qDateBtn && state.selectedTaskId) {
+            updateTaskField(state.selectedTaskId, 'date', qDateBtn.dataset.quickDate);
+            return;
+          }
+
+          // Quick time preset in inspector
+          const qTimeBtn = e.target.closest('[data-quick-time]');
+          if (qTimeBtn && state.selectedTaskId) {
+            updateTaskField(state.selectedTaskId, 'time', qTimeBtn.dataset.quickTime);
+            return;
+          }
+
+          // Clear deadline on task (date + time, with confirmation + activates Save button)
           if (e.target.closest('[data-clear-date]') && state.selectedTaskId) {
-            const task = state.tasks.find(t => t.id === state.selectedTaskId);
+            const taskId = state.selectedTaskId;
+            const task = state.tasks.find(t => t.id === taskId);
             if (task) {
-              task.date = '';
-              task.time = '';
-              task.updatedAt = new Date().toISOString();
-              task.updatedBy = state.actor;
-              saveLocal();
-              renderAll();
-              toast('Дедлайн убран — карточка теперь без даты');
-              postToSheet({ action: 'upsert_task', task: task, actor: state.actor }, true);
+              showConfirm('Вы уверены?', 'Удалить дату и время дедлайна у задачи «' + task.title + '»?', () => {
+                task.date = '';
+                task.time = '';
+                task.updatedAt = new Date().toISOString();
+                task.updatedBy = state.actor;
+                markInspectorDirty(task.id);
+                saveLocal();
+                renderAll();
+                toast('Дата и время дедлайна удалены — карточка теперь без даты');
+                postToSheet({ action: 'upsert_task', task: task, actor: state.actor }, true);
+              });
             }
             return;
           }
@@ -3313,16 +3475,24 @@ font-display: swap;
       (function initThemeToggle() {
         const THEME_KEY = 'moulture_admin_theme_v1';
         const btn = document.getElementById('themeToggleBtn');
+        function readStoredTheme() {
+          try { return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark'; } catch (_) { return 'dark'; }
+        }
         function applyTheme(theme) {
           const isLight = theme === 'light';
-          if (isLight) document.documentElement.setAttribute('data-theme', 'light');
-          else document.documentElement.removeAttribute('data-theme');
+          if (isLight) {
+            document.documentElement.setAttribute('data-theme', 'light');
+            document.documentElement.style.backgroundColor = '#e8ecf5';
+          } else {
+            document.documentElement.removeAttribute('data-theme');
+            document.documentElement.style.backgroundColor = '#07012b';
+          }
           if (btn) {
             btn.title = isLight ? 'Тёмная тема' : 'Светлая тема';
             btn.setAttribute('aria-label', isLight ? 'Переключить на тёмную тему' : 'Переключить на светлую тему');
           }
         }
-        applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+        applyTheme(readStoredTheme());
         if (btn) {
           btn.addEventListener('click', () => {
             const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
@@ -3332,6 +3502,9 @@ font-display: swap;
         }
         window.addEventListener('storage', e => {
           if (e.key === THEME_KEY) applyTheme(e.newValue === 'light' ? 'light' : 'dark');
+        });
+        window.addEventListener('pageshow', () => {
+          applyTheme(readStoredTheme());
         });
       })();
 
