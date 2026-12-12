@@ -799,7 +799,7 @@ font-display: swap;
         <div class="space-y-2 bg-slate-950/80 border border-slate-800 rounded-lg p-3.5">
           <label class="block font-medium text-slate-200">URL веб-приложения Google Apps Script</label>
           <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-teal-500" />
-          <p class="text-[11px] text-slate-400">Адрес синхронизирован с разделом «Финансы → Настройки» в Главной Админке.</p>
+          <p class="text-[11px] text-slate-400">Отдельный скрипт таблицы «Штаб Мультура» (не связан с базой донатов). В развёртывании Apps Script должен стоять доступ «Все».</p>
           <div class="flex flex-wrap items-center gap-2 pt-1">
             <button type="button" id="saveApiAndPullBtn" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-semibold">Сохранить и загрузить из Штаба</button>
             <button type="button" id="pushAllToSheetBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium">Залить локальную базу в Штаб</button>
@@ -1641,9 +1641,16 @@ font-display: swap;
         updateSyncBadge();
         try {
           const url = state.apiUrl + (state.apiUrl.includes('?') ? '&' : '?') + 'action=get_all&_t=' + Date.now();
-          const res = await fetch(url);
+          const res = await fetch(url, { method: 'GET', redirect: 'follow' });
           if (!res.ok) throw new Error('HTTP ' + res.status);
-          const data = await res.json();
+          const rawText = await res.text();
+          let data;
+          try {
+            data = JSON.parse(rawText);
+          } catch (_) {
+            if (/^\s*</.test(rawText)) throw new Error('Скрипт вернул HTML вместо JSON (проверь доступ «Все» в Apps Script)');
+            throw new Error('Некорректный ответ Штаба');
+          }
           if (!data.ok) throw new Error(data.error || 'Ошибка скрипта');
 
           // Save safety snapshot before merging cloud data
@@ -1708,20 +1715,30 @@ font-display: swap;
         try {
           const res = await fetch(state.apiUrl, {
             method: 'POST',
+            redirect: 'follow',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify(payload)
           });
           if (!res.ok) throw new Error('HTTP ' + res.status);
-          const data = await res.json();
+          const rawText = await res.text();
+          let data;
+          try {
+            data = JSON.parse(rawText);
+          } catch (_) {
+            if (/^\s*</.test(rawText)) throw new Error('Скрипт вернул HTML вместо JSON (проверь доступ «Все» в Apps Script)');
+            throw new Error('Некорректный ответ Штаба');
+          }
           if (!data.ok) throw new Error(data.error || 'Ошибка записи');
           state.syncState = 'synced';
           state.lastSyncedAt = data.serverTime || new Date().toISOString();
           updateSyncBadge();
           return data;
         } catch (err) {
+          console.error('[Tasks Sync POST]', err);
           state.syncState = 'error';
           updateSyncBadge();
-          if (!silent) toast('Сохранено локально (нет связи со Штабом)', 'error');
+          const reason = err && err.message ? err.message : 'ошибка сети';
+          if (!silent) toast('Нет связи со Штабом: ' + reason, 'error');
           return null;
         }
       }

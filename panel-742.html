@@ -2906,19 +2906,6 @@ html[data-theme="light"] .admin-confirm-box {
             <input id="setPassword" type="password" />
           </div>
           <button id="saveConnBtn" type="button" class="btn btn-primary">Сохранить и подключиться</button>
-          <div style="margin-top:20px; padding-top:18px; border-top:1px solid var(--border);">
-            <div class="form-group" style="margin-bottom:10px;">
-              <label for="setTasksApiUrl">URL API задач («Штаб Мультура»)</label>
-              <input id="setTasksApiUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
-            </div>
-            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-              <button id="saveTasksApiBtn" type="button" class="btn btn-sm">Сохранить URL задач</button>
-              <a href="tasks.html" class="btn btn-ghost btn-sm" style="text-decoration:none;">Открыть «Задачи» →</a>
-            </div>
-            <p style="margin:8px 0 0; font-size:var(--text-xs); color:var(--muted);">
-              Общий адрес с разделом «Задачи» (<code>tasks.html</code>): сохраняется локально в браузере для обеих страниц.
-            </p>
-          </div>
           <div id="tributeHookHint" class="hidden" style="margin-top:18px; padding-top:16px; border-top:1px solid var(--border); font-size:var(--text-sm); color:var(--muted);">
             URL вебхука для Tribute: <br /><code id="tributeHookUrl" style="display:inline-block; margin-top:8px; word-break:break-all;"></code>
           </div>
@@ -3519,8 +3506,6 @@ html[data-theme="light"] .admin-confirm-box {
       // Вставь сюда URL своего веб-приложения Google Apps Script один раз перед публикацией:
       const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbyo35I9YpgR0VXRgtMg4sfD-wVFiAwoDp8pl3iwzYzEQ_eGON6tAKGv051uEhp8sEEQug/exec';
       const CONN_KEY = 'moulture_db_conn_v1';
-      const DEFAULT_TASKS_API_URL = 'https://script.google.com/macros/s/AKfycbxOjpm8y3r0PQBsI4iRZ8euflC7jOFJUEU02Zf5EK4twzR9Ot91cFSyfiRRUtRsFa5Fxw/exec';
-      const TASKS_API_KEY = 'moulture_tasks_v1_api_url';
       const DATA_CACHE_KEY = 'moulture_db_data_cache_v1';
       const DEMO_KEY = 'moulture_db_demo_v3';
       const PLATFORMS = [
@@ -4412,10 +4397,6 @@ html[data-theme="light"] .admin-confirm-box {
         document.getElementById('setApiUrl').value = state.apiUrl;
         document.getElementById('setLogin').value = state.login;
         document.getElementById('setPassword').value = state.password;
-        const tasksApiEl = document.getElementById('setTasksApiUrl');
-        if (tasksApiEl) {
-          try { tasksApiEl.value = localStorage.getItem(TASKS_API_KEY) || DEFAULT_TASKS_API_URL; } catch (_) { tasksApiEl.value = DEFAULT_TASKS_API_URL; }
-        }
         if (state.apiUrl) {
           document.getElementById('tributeHookHint').classList.remove('hidden');
           document.getElementById('tributeHookUrl').textContent = state.apiUrl + (state.apiUrl.includes('?') ? '&' : '?') + 'source=tribute';
@@ -4828,27 +4809,6 @@ html[data-theme="light"] .admin-confirm-box {
           toast('Ошибка: ' + ex.message, true);
         }
       });
-
-      function saveTasksApiFromSettings(showFeedback) {
-        const el = document.getElementById('setTasksApiUrl');
-        if (!el) return;
-        const val = el.value.trim();
-        try {
-          if (val) localStorage.setItem(TASKS_API_KEY, val);
-          else {
-            localStorage.removeItem(TASKS_API_KEY);
-            el.value = DEFAULT_TASKS_API_URL;
-          }
-          if (showFeedback) toast(val ? 'URL API задач сохранён' : 'URL API задач сброшен к значению по умолчанию');
-        } catch (ex) {
-          if (showFeedback) toast('Не удалось сохранить URL задач', true);
-        }
-      }
-
-      const saveTasksApiBtn = document.getElementById('saveTasksApiBtn');
-      if (saveTasksApiBtn) {
-        saveTasksApiBtn.addEventListener('click', () => saveTasksApiFromSettings(true));
-      }
 
       document.getElementById('saveConnBtn').addEventListener('click', async () => {
         state.apiUrl = document.getElementById('setApiUrl').value.trim();
