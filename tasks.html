@@ -3,7 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Мультур · Задачи (tasks.html)</title>
+  <title>Задачи — Мультур</title>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('moulture_admin_theme_v1') === 'light') {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      } catch (_) {}
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
     tailwind.config = {
@@ -45,6 +54,8 @@ font-display: swap;
     html {
       overflow-y: scroll;
       scrollbar-gutter: stable;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(199, 210, 254, 0.25) #07012b;
       background-color: var(--bg);
     }
     body {
@@ -77,6 +88,7 @@ font-display: swap;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
     .admin-header-inner {
+      width: 100%;
       max-width: 1220px;
       margin: 0 auto;
       padding: 12px 20px;
@@ -100,6 +112,7 @@ font-display: swap;
       flex-wrap: wrap;
     }
     .admin-subbar-inner {
+      width: 100%;
       max-width: 1220px;
       margin: 0 auto;
       padding: 8px 20px;
@@ -110,6 +123,7 @@ font-display: swap;
       flex-wrap: wrap;
     }
     .tasks-main {
+      width: 100%;
       max-width: 1220px;
       margin: 0 auto;
       padding: 20px 20px 64px;
@@ -285,6 +299,198 @@ font-display: swap;
         animation-duration: 0.01ms !important;
       }
     }
+
+    /* === Theme Toggle Button & Harmonized Light Theme (Dark Theme Untouched) === */
+    .theme-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 160ms var(--ease), color 160ms var(--ease);
+    }
+    .theme-toggle-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+    }
+    .theme-toggle-btn .icon-moon { display: none; }
+    html[data-theme="light"] .theme-toggle-btn .icon-sun { display: none; }
+    html[data-theme="light"] .theme-toggle-btn .icon-moon { display: block; }
+    html[data-theme="light"] .theme-toggle-btn:hover {
+      background: rgba(17, 6, 74, 0.07);
+      color: var(--text);
+    }
+
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f3f5fb;
+      --surface: #ffffff;
+      --surface-subtle: #edf0f8;
+      --surface-hover: #e4e9f5;
+      --border: rgba(17, 6, 74, 0.12);
+      --border-strong: rgba(17, 6, 74, 0.22);
+      --text: #110a38;
+      --muted: #4e537d;
+      --accent: #008b68;
+      --accent-hover: #007356;
+      --accent-soft: rgba(0, 139, 104, 0.12);
+      --emerald: #047857;
+      --amber: #b45309;
+      --rose: #be123c;
+      --sky: #0369a1;
+      scrollbar-color: rgba(17, 6, 74, 0.22) #f3f5fb;
+    }
+    html[data-theme="light"] ::-webkit-scrollbar-track { background: #f3f5fb; }
+    html[data-theme="light"] ::-webkit-scrollbar-thumb { background: rgba(17, 6, 74, 0.20); }
+    html[data-theme="light"] ::-webkit-scrollbar-thumb:hover { background: rgba(17, 6, 74, 0.36); }
+    html[data-theme="light"] body::before {
+      background: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(0, 139, 104, 0.08), transparent 65%);
+    }
+    html[data-theme="light"] .site-header {
+      background-color: rgba(255, 255, 255, 0.92);
+      border-bottom-color: rgba(17, 6, 74, 0.10);
+    }
+    html[data-theme="light"] .admin-header-top {
+      border-bottom-color: rgba(17, 6, 74, 0.08);
+    }
+    html[data-theme="light"] .brand-logo {
+      filter: brightness(0) saturate(100%) invert(8%) sepia(56%) saturate(4800%) hue-rotate(244deg) brightness(90%) contrast(108%);
+    }
+    html[data-theme="light"] .admin-nav-link.current {
+      color: #3730a3;
+    }
+    html[data-theme="light"] #logoutBtn {
+      color: #4e537d;
+    }
+    html[data-theme="light"] #logoutBtn:hover {
+      background-color: rgba(17, 6, 74, 0.06);
+      color: #110a38;
+    }
+
+    /* Light surfaces & utility remapping */
+    html[data-theme="light"] .bg-\[\#11064a\] { background-color: #edf0f8 !important; }
+    html[data-theme="light"] .bg-\[\#080230\] { background-color: #e3e8f5 !important; }
+    html[data-theme="light"] .bg-\[\#180b5e\],
+    html[data-theme="light"] .hover\:bg-\[\#180b5e\]:hover { background-color: #dfe5f4 !important; }
+    html[data-theme="light"] .bg-\[\#07012b\]\/80 { background-color: rgba(17, 10, 56, 0.42) !important; }
+    html[data-theme="light"] .bg-slate-900,
+    html[data-theme="light"] .bg-slate-900\/95,
+    html[data-theme="light"] .bg-slate-900\/85,
+    html[data-theme="light"] .bg-slate-900\/80,
+    html[data-theme="light"] .bg-slate-900\/70,
+    html[data-theme="light"] .bg-slate-900\/60,
+    html[data-theme="light"] .bg-slate-900\/50 { background-color: #ffffff !important; }
+    html[data-theme="light"] .bg-slate-950,
+    html[data-theme="light"] .bg-slate-950\/90,
+    html[data-theme="light"] .bg-slate-950\/85,
+    html[data-theme="light"] .bg-slate-950\/80,
+    html[data-theme="light"] .bg-slate-950\/70,
+    html[data-theme="light"] .bg-slate-950\/60,
+    html[data-theme="light"] .bg-slate-950\/50,
+    html[data-theme="light"] .bg-slate-950\/40 { background-color: #f6f8fc !important; }
+    html[data-theme="light"] .bg-slate-800,
+    html[data-theme="light"] .bg-slate-800\/80,
+    html[data-theme="light"] .bg-slate-800\/60,
+    html[data-theme="light"] .hover\:bg-slate-800:hover,
+    html[data-theme="light"] .hover\:bg-slate-800\/70:hover { background-color: #e8ecf6 !important; }
+    html[data-theme="light"] .bg-slate-700,
+    html[data-theme="light"] .hover\:bg-slate-700:hover { background-color: #dbe1f0 !important; }
+
+    /* Borders */
+    html[data-theme="light"] .border-slate-800,
+    html[data-theme="light"] .border-slate-800\/80,
+    html[data-theme="light"] .border-slate-700,
+    html[data-theme="light"] .border-slate-700\/80,
+    html[data-theme="light"] .border-white\/15,
+    html[data-theme="light"] .border-white\/14,
+    html[data-theme="light"] .border-white\/10 { border-color: rgba(17, 6, 74, 0.13) !important; }
+
+    /* Text colors (keep solid accent buttons white!) */
+    html[data-theme="light"] .text-white:not(.btn-accent):not(.bg-teal-600):not(.bg-teal-500):not(.bg-rose-600):not(.bg-emerald-600):not(.bg-\[\#008b68\]) {
+      color: #110a38 !important;
+    }
+    html[data-theme="light"] .hover\:text-white:hover:not(.btn-accent):not(.bg-teal-600):not(.bg-rose-600):not(.bg-\[\#008b68\]) {
+      color: #110a38 !important;
+    }
+    html[data-theme="light"] .text-slate-100,
+    html[data-theme="light"] .text-slate-200 { color: #1a1446 !important; }
+    html[data-theme="light"] .text-slate-300,
+    html[data-theme="light"] .text-\[\#c7d2fe\],
+    html[data-theme="light"] .text-\[\#c7d2fe\]\/90,
+    html[data-theme="light"] .text-\[\#c7d2fe\]\/80,
+    html[data-theme="light"] .text-\[\#c7d2fe\]\/78 { color: #3c416a !important; }
+    html[data-theme="light"] .text-slate-400,
+    html[data-theme="light"] .text-slate-500 { color: #5c618a !important; }
+
+    /* High-contrast semantic accents on light */
+    html[data-theme="light"] .text-\[\#6ee7b7\],
+    html[data-theme="light"] .text-teal-300,
+    html[data-theme="light"] .text-teal-400,
+    html[data-theme="light"] .text-emerald-300,
+    html[data-theme="light"] .text-emerald-400 { color: #047857 !important; }
+    html[data-theme="light"] .text-amber-300,
+    html[data-theme="light"] .text-amber-400 { color: #b45309 !important; }
+    html[data-theme="light"] .text-rose-300,
+    html[data-theme="light"] .text-rose-400 { color: #be123c !important; }
+    html[data-theme="light"] .text-sky-300,
+    html[data-theme="light"] .text-sky-400 { color: #0369a1 !important; }
+    html[data-theme="light"] .text-indigo-300,
+    html[data-theme="light"] .text-purple-300,
+    html[data-theme="light"] .text-violet-300 { color: #4f46e5 !important; }
+
+    /* Author signature colors in Light Theme: Valery (blue) & Alex (lime) */
+    html[data-theme="light"] .bg-\[\#0d2340\],
+    html[data-theme="light"] .bg-\[\#0d223d\],
+    html[data-theme="light"] .bg-\[\#0d2340\]\/45,
+    html[data-theme="light"] .bg-\[\#0d2340\]\/50 { background-color: #e0f0ff !important; }
+    html[data-theme="light"] .text-\[\#6bc0ff\],
+    html[data-theme="light"] .text-\[\#64b8f8\] { color: #0c569e !important; }
+    html[data-theme="light"] .border-\[\#3a8ee0\]\/45,
+    html[data-theme="light"] .border-\[\#3888d8\]\/55 { border-color: rgba(14, 116, 204, 0.48) !important; }
+    html[data-theme="light"] .border-\[\#6bc0ff\] { border-color: #0284c7 !important; }
+
+    html[data-theme="light"] .bg-lime-950,
+    html[data-theme="light"] .bg-lime-950\/70,
+    html[data-theme="light"] .bg-lime-950\/35 { background-color: #ebf8d6 !important; }
+    html[data-theme="light"] .text-lime-300,
+    html[data-theme="light"] .text-lime-400,
+    html[data-theme="light"] .text-lime-400\/70 { color: #3f6212 !important; }
+    html[data-theme="light"] .border-lime-500\/40,
+    html[data-theme="light"] .border-lime-500\/45,
+    html[data-theme="light"] .border-lime-500 { border-color: rgba(101, 163, 13, 0.52) !important; }
+
+    /* Overdue & Waiting-for-second cards in Light Theme */
+    html[data-theme="light"] .bg-\[\#180f14\] { background-color: #fff1f3 !important; }
+    html[data-theme="light"] .bg-\[\#221319\],
+    html[data-theme="light"] .bg-rose-950\/70,
+    html[data-theme="light"] .bg-rose-900\/70 { background-color: #ffe4e8 !important; }
+    html[data-theme="light"] .border-\[\#341a23\] { border-color: #fda4af !important; }
+    html[data-theme="light"] .border-\[\#6b3042\] { border-color: #e11d48 !important; }
+
+    /* Soft shadows on cards and modals in Light Theme */
+    html[data-theme="light"] .task-card {
+      box-shadow: 0 1px 4px rgba(17, 6, 74, 0.05);
+    }
+    html[data-theme="light"] input,
+    html[data-theme="light"] select,
+    html[data-theme="light"] textarea {
+      background-color: #ffffff !important;
+      color: #110a38 !important;
+      border-color: rgba(17, 6, 74, 0.18) !important;
+    }
+    html[data-theme="light"] .btn-accent,
+    html[data-theme="light"] .bg-\[\#008b68\],
+    html[data-theme="light"] .bg-teal-600 {
+      color: #ffffff !important;
+    }
+
   </style>
 </head>
 <body class="min-h-screen text-white antialiased selection:bg-[#008b68]/40 selection:text-[#6ee7b7]">
@@ -314,6 +520,15 @@ font-display: swap;
           </button>
           <button type="button" id="openSettingsBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-bold bg-[#11064a] text-[#c7d2fe]/90 hover:text-white hover:bg-[#180b5e] transition-colors whitespace-nowrap">
             <span>Штаб / API</span>
+          </button>
+          <button id="themeToggleBtn" type="button" class="theme-toggle-btn" aria-label="Переключить тему" title="Светлая тема">
+            <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
           </button>
           <button type="button" id="logoutBtn" class="inline-flex items-center px-3 py-1.5 rounded-lg text-[13px] font-medium text-[#c7d2fe]/80 hover:text-white hover:bg-white/[0.06] transition-colors whitespace-nowrap">Выйти</button>
         </div>
@@ -2904,6 +3119,33 @@ font-display: swap;
           }
         }
       });
+
+
+      // Theme switcher (shared with tasks.html)
+      (function initThemeToggle() {
+        const THEME_KEY = 'moulture_admin_theme_v1';
+        const btn = document.getElementById('themeToggleBtn');
+        function applyTheme(theme) {
+          const isLight = theme === 'light';
+          if (isLight) document.documentElement.setAttribute('data-theme', 'light');
+          else document.documentElement.removeAttribute('data-theme');
+          if (btn) {
+            btn.title = isLight ? 'Тёмная тема' : 'Светлая тема';
+            btn.setAttribute('aria-label', isLight ? 'Переключить на тёмную тему' : 'Переключить на светлую тему');
+          }
+        }
+        applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+        if (btn) {
+          btn.addEventListener('click', () => {
+            const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+            try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
+            applyTheme(next);
+          });
+        }
+        window.addEventListener('storage', e => {
+          if (e.key === THEME_KEY) applyTheme(e.newValue === 'light' ? 'light' : 'dark');
+        });
+      })();
 
       const logoutBtn = document.getElementById('logoutBtn');
       if (logoutBtn) {
