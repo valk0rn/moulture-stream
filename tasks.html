@@ -1215,6 +1215,7 @@ font-display: swap;
       const AUTOSYNC_KEY = 'moulture_tasks_v2_autosync';
       const REPEAT_RULES_KEY = 'moulture_tasks_v1_repeats';
       const MOVED_REPEATS_KEY = 'moulture_tasks_v1_moved_repeats';
+      const SKIPPED_REPEATS_KEY = 'moulture_tasks_v1_skipped_repeats';
 
       const TYPE_CONFIG = {
         main_stream:  { label: 'Эфир',            short: 'Эфир',     defaultAssignee: 'Оба',    badge: 'bg-teal-500/15 text-teal-300 border-teal-500/30',     dot: 'bg-teal-400' },
@@ -2920,6 +2921,52 @@ font-display: swap;
         lsSet(MOVED_REPEATS_KEY, JSON.stringify(map));
       }
 
+      function loadSkippedRepeatDates() {
+        try {
+          const parsed = JSON.parse(lsGet(SKIPPED_REPEATS_KEY, '{}') || '{}');
+          return (parsed && typeof parsed === 'object') ? parsed : {};
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function addSkippedRepeatDate(seriesKey, dateIso) {
+        if (!seriesKey || !dateIso) return;
+        const map = loadSkippedRepeatDates();
+        const arr = Array.isArray(map[seriesKey]) ? map[seriesKey] : [];
+        if (!arr.includes(dateIso)) {
+          arr.push(dateIso);
+          arr.sort();
+          map[seriesKey] = arr;
+          lsSet(SKIPPED_REPEATS_KEY, JSON.stringify(map));
+        }
+      }
+
+      function countSkippedBetween(seriesKey, fromDateIso, toDateIso) {
+        if (!seriesKey || !fromDateIso || !toDateIso) return 0;
+        const map = loadSkippedRepeatDates();
+        const arr = Array.isArray(map[seriesKey]) ? map[seriesKey] : [];
+        return arr.filter(d => d > fromDateIso && d < toDateIso).length;
+      }
+
+      function isNumberedSeriesKey(seriesKey) {
+        return seriesKey === 'эфир' || seriesKey === 'грайндхаус' || seriesKey === 'опрос после эфира';
+      }
+
+      function extractSeriesNumber(title) {
+        const raw = String(title || '').trim();
+        const m = raw.match(/^(?:грайндхаус|опрос\s+после\s+эфира|эфир)(?:\s*(?:№|#))?\s*(\d+)/i);
+        return m ? Number(m[1]) : null;
+      }
+
+      function shiftSeriesTitleNumber(title, delta) {
+        const raw = String(title || '').trim();
+        const m = raw.match(/^((?:грайндхаус|опрос\s+после\s+эфира|эфир)(?:\s*(?:№|#))?\s*)(\d+)(.*)$/i);
+        if (!m) return raw;
+        const nextNum = Math.max(1, Number(m[2]) + delta);
+        return m[1] + nextNum + m[3];
+      }
+
       function hasMovedIterationForTitle(srcId, type, repTitle, srcTitle) {
         const cleanRep = String(repTitle || '').trim().toLowerCase().replace(/ё/g, 'е');
         const cleanSrc = String(srcTitle || '').trim().toLowerCase().replace(/ё/g, 'е');
@@ -2953,8 +3000,11 @@ font-display: swap;
       function buildRepeatedTitle(src, targetDateIso) {
         const raw = String((src && src.title) || '').trim();
         if (!raw) return raw;
-        const step = getRepeatStepIndex(src.date, targetDateIso, src.repeat || 'weekly');
-        if (step <= 0) return raw;
+        const rawStep = getRepeatStepIndex(src.date, targetDateIso, src.repeat || 'weekly');
+        if (rawStep <= 0) return raw;
+        const sKey = normalizeSeriesKey(raw);
+        const skippedBefore = isNumberedSeriesKey(sKey) ? countSkippedBetween(sKey, src.date, targetDateIso) : 0;
+        const step = Math.max(1, rawStep - skippedBefore);
 
         // 0) Игрострим -> всегда "Игрострим:" без динамического номера (название игры вписывается вручную)
         if (src.type === 'game_stream' || /^игрострим(?:\s|:|—|–|-|\(|$)/i.test(raw)) {
@@ -3379,6 +3429,7 @@ font-display: swap;
         // Virtual recurring task occurrences for this month (do not count toward "/ в работе")
         applySavedRepeatRules(state.tasks);
         const movedSlots = loadMovedRepeatSlots();
+        const skippedMap = loadSkippedRepeatDates();
         const repeatsByDate = {};
         if (allowStubStatus) {
           const qLower = String(state.search || '').trim().toLowerCase();
@@ -3388,7 +3439,10 @@ font-display: swap;
             if (state.categoryFilter !== 'all' && src.type !== state.categoryFilter) return;
             if (qLower && !String(src.title || '').toLowerCase().includes(qLower)) return;
             const dates = getRepeatDatesForMonth(src.date, src.repeat, year, month);
+            const srcSeriesKeyForSkip = normalizeSeriesKey(src.title);
+            const skippedForSeries = Array.isArray(skippedMap[srcSeriesKeyForSkip]) ? skippedMap[srcSeriesKeyForSkip] : [];
             dates.forEach(rDate => {
+              if (skippedForSeries.includes(rDate)) return;
               const repTitle = buildRepeatedTitle(src, rDate);
               if (movedSlots[src.id + '|' + rDate]) return;
               if (hasMovedIterationForTitle(src.id, src.type, repTitle, src.title)) return;
@@ -4154,18 +4208,81 @@ font-display: swap;
             const task = state.tasks.find(t => t.id === tid);
             showConfirm('Вы уверены?', 'Задача «' + (task ? task.title : '') + '» будет удалена без возможности восстановления.', () => {
               const deletedAt = new Date().toISOString();
+              cancelPendingSilentUpsert(tid);
+
+              const delSeriesKey = task ? normalizeSeriesKey(task.title) : '';
+              const delNum = task ? extractSeriesNumber(task.title) : null;
+              const delDate = task ? (task.originalRepeatDate || task.date || '') : '';
+              const wasRepeatingRule = task ? (task.repeat || '') : '';
+              const wasType = task ? task.type : '';
+
+              if (task && delDate) {
+                if (task.repeatSourceId) {
+                  markMovedRepeatSlot(task.repeatSourceId, delDate, 'deleted_' + tid);
+                } else {
+                  state.tasks.forEach(src => {
+                    if (src && src.repeat && src.id !== tid && src.type === task.type && normalizeSeriesKey(src.title) === delSeriesKey) {
+                      markMovedRepeatSlot(src.id, delDate, 'deleted_' + tid);
+                    }
+                  });
+                }
+                if (isNumberedSeriesKey(delSeriesKey)) {
+                  addSkippedRepeatDate(delSeriesKey, delDate);
+                }
+              }
+              if (wasRepeatingRule) {
+                saveRepeatRule(tid, '');
+              }
+
               state.tasks = state.tasks.filter(t => t.id !== tid);
               state.deletedMap = mergeDeletedMaps(state.deletedMap, {
                 [tid]: { deletedAt: deletedAt, deletedBy: state.actor }
               });
+
+              // Renumber all subsequent materialized Эфиры / Грайндхаусы / Опросы by -1
+              const renumbered = [];
+              if (task && !task.archived && isNumberedSeriesKey(delSeriesKey) && delNum !== null && delDate) {
+                const subsequent = state.tasks
+                  .filter(t =>
+                    t && !t.archived && t.type === wasType &&
+                    normalizeSeriesKey(t.title) === delSeriesKey &&
+                    t.date && t.date > delDate
+                  )
+                  .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+
+                subsequent.forEach(t => {
+                  const tNum = extractSeriesNumber(t.title);
+                  if (tNum !== null && tNum > delNum) {
+                    t.title = shiftSeriesTitleNumber(t.title, -1);
+                    t.manuallyEdited = true;
+                    t.updatedAt = deletedAt;
+                    t.updatedBy = state.actor;
+                    renumbered.push(t);
+                  }
+                });
+
+                // If the deleted card was the repeating master, pass the repeat rule to the next card in series
+                if (wasRepeatingRule && subsequent.length > 0) {
+                  subsequent[0].repeat = wasRepeatingRule;
+                  saveRepeatRule(subsequent[0].id, wasRepeatingRule);
+                  if (!renumbered.includes(subsequent[0])) renumbered.push(subsequent[0]);
+                }
+              }
+
               if (state.selectedTaskId === tid) {
                 state.selectedTaskId = null;
+                state.inspectorDirtyTaskId = null;
+                state.inspectorSaving = false;
+                captureInspectorBase(null);
               }
               saveLocal();
               renderArchiveList();
               renderAll();
-              toast('Задача удалена');
+              toast(renumbered.length > 0 ? ('Задача удалена, перенумеровано следующих: ' + renumbered.length) : 'Задача удалена');
               postToSheet({ action: 'delete_task', taskId: tid, actor: state.actor, deletedAt: deletedAt }, true);
+              renumbered.forEach(t => {
+                postToSheet({ action: 'upsert_task', task: t, actor: state.actor }, true);
+              });
             });
             return;
           }
