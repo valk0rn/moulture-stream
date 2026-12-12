@@ -378,6 +378,9 @@ font-display: swap;
       color: var(--text);
       line-height: 1.3;
     }
+    .episode-heading-meta {
+      color: var(--muted);
+    }
     .episode-submeta {
       margin-top: 6px;
       font-size: 13px;
@@ -432,14 +435,12 @@ font-display: swap;
       border-radius: 12px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-left: 3px solid var(--accent);
       overflow: hidden;
       transition: opacity 200ms var(--ease), border-color 200ms var(--ease), background-color 200ms var(--ease);
     }
     .plan-block.is-collapsed {
       opacity: 0.52;
       background: var(--surface-subtle);
-      border-left-color: var(--border-strong);
     }
     .plan-block.is-collapsed:hover {
       opacity: 0.85;
@@ -956,11 +957,25 @@ font-display: swap;
         { id: 'farewell', title: 'Прощание' }
       ];
 
-      // Reserved for preset template texts (next iteration)
-      const DEFAULT_BLOCK_TEMPLATES = {};
-
       const WEEKDAYS_RU = ['ВС', 'ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ'];
+      const WEEKDAYS_FULL_RU = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
       const MONTHS_GEN_RU = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+
+      function buildGreetingTemplate() {
+        const main = state.upcomingMain;
+        const dateStr = (main && main.date) ? formatRussianSpokenDate(main.date) : '[день недели число месяца года]';
+        const num = main ? extractEpisodeNumber(main.title) : '';
+        const numStr = num || '[номер]';
+        return (
+          'ВК: Здравствуйте, меня зовут Валерий Корнеев, и я сегодня узнал (...). Вы смотрите прямой эфир. Рядом можно наблюдать моего постоянного соавтора и соведущего Алекса Лапшина.\n\n' +
+          'АЛ: (Представляется. «А я сегодня узнал...»)\n\n' +
+          'ВК: Сегодня ' + dateStr + '. Это ' + numStr + '-й выпуск разговорно-познавательной программы «Корнеев и Лапшин» на канале Мультур. Здесь мы обычно раз в неделю, несмотря ни на какие ужасы реального мира, предаемся здравому эскапизму — спокойно и доброжелательно беседуем об аниме, манге, японской и не только японской популярной культуре. И предлагаем делать это вместе с нами. Стараемся, чтобы стрим длился не больше двух с половиной часов, но тут как повезет, часто вылезаем за эту границу.'
+        );
+      }
+
+      const DEFAULT_BLOCK_TEMPLATES = {
+        greeting: buildGreetingTemplate
+      };
 
       const state = {
         activeTab: 'numbered',
@@ -1040,6 +1055,16 @@ font-display: swap;
         return wd + ' ' + day + ' ' + month + ' ' + year;
       }
 
+      function formatRussianSpokenDate(iso) {
+        const d = parseIsoLocal(iso);
+        if (!d) return '';
+        const wd = WEEKDAYS_FULL_RU[d.getDay()];
+        const day = d.getDate();
+        const month = MONTHS_GEN_RU[d.getMonth()];
+        const year = d.getFullYear();
+        return wd + ', ' + day + ' ' + month + ' ' + year + ' года';
+      }
+
       function extractEpisodeNumber(title) {
         const m = String(title || '').match(/(\d+)/);
         return m ? m[1] : '';
@@ -1098,14 +1123,17 @@ font-display: swap;
       function getCurrentEpisodeData() {
         const key = state.episodeKey || 'default';
         if (!state.episodes[key]) {
-          state.episodes[key] = { texts: {}, collapsed: {} };
+          state.episodes[key] = { texts: {}, collapsed: {}, edited: {} };
         }
         const ep = state.episodes[key];
         if (!ep.texts) ep.texts = {};
         if (!ep.collapsed) ep.collapsed = {};
+        if (!ep.edited) ep.edited = {};
         NUMBERED_BLOCKS.forEach(b => {
-          if (ep.texts[b.id] === undefined && DEFAULT_BLOCK_TEMPLATES[b.id]) {
-            ep.texts[b.id] = DEFAULT_BLOCK_TEMPLATES[b.id];
+          const tpl = DEFAULT_BLOCK_TEMPLATES[b.id];
+          if (!tpl) return;
+          if (!ep.edited[b.id]) {
+            ep.texts[b.id] = typeof tpl === 'function' ? tpl() : tpl;
           }
         });
         return ep;
@@ -1136,11 +1164,11 @@ font-display: swap;
           const metaParts = [];
           if (main.time) metaParts.push(main.time);
           if (dateRu) metaParts.push(dateRu);
-          headingEl.textContent = 'Выпуск ' + num + (metaParts.length ? ' (' + metaParts.join(' ') + ')' : '');
+          headingEl.innerHTML = 'Выпуск ' + esc(num) + (metaParts.length ? ' <span class="episode-heading-meta">(' + esc(metaParts.join(' ')) + ')</span>' : '');
           subEl.innerHTML = '';
           subEl.style.display = 'none';
         } else {
-          headingEl.textContent = 'Выпуск — (ближайший эфир не найден в Задачах)';
+          headingEl.innerHTML = 'Выпуск — <span class="episode-heading-meta">(ближайший эфир не найден в Задачах)</span>';
           subEl.innerHTML = '<span class="episode-pill">Создай карточку «Эфир» с датой в разделе «Задачи» и нажми «Обновить»</span>';
           subEl.style.display = '';
         }
@@ -1232,9 +1260,15 @@ font-display: swap;
           if (data && data.ok && Array.isArray(data.tasks)) {
             state.tasks = data.tasks;
             const prevKey = state.episodeKey;
+            const prevDate = state.upcomingMain && state.upcomingMain.date;
+            const prevTitle = state.upcomingMain && state.upcomingMain.title;
             updateUpcomingFromTasks();
             renderEpisodeHeader();
-            if (state.episodeKey !== prevKey) renderNumberedBlocks();
+            const nextDate = state.upcomingMain && state.upcomingMain.date;
+            const nextTitle = state.upcomingMain && state.upcomingMain.title;
+            if (state.episodeKey !== prevKey || nextDate !== prevDate || nextTitle !== prevTitle) {
+              renderNumberedBlocks();
+            }
             const now = new Date();
             const hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
             statusEl.textContent = 'Обновлено в ' + hm;
@@ -1292,6 +1326,7 @@ font-display: swap;
         const bid = ta.dataset.blockInput;
         const ep = getCurrentEpisodeData();
         ep.texts[bid] = ta.value;
+        ep.edited[bid] = true;
         savePlanState();
         autoResizeTextarea(ta);
         const st = document.querySelector('[data-status-for="' + bid + '"]');
@@ -1344,7 +1379,7 @@ font-display: swap;
           'Очистить текущий выпуск?',
           'Все тексты в блоках этого выпуска будут очищены, а свёрнутые блоки возвращены.',
           () => {
-            state.episodes[state.episodeKey] = { texts: {}, collapsed: {} };
+            state.episodes[state.episodeKey] = { texts: {}, collapsed: {}, edited: {} };
             savePlanState();
             renderNumberedBlocks();
             showToast('Выпуск очищен');
