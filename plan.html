@@ -151,6 +151,38 @@ font-display: swap;
       gap: 8px;
       flex-wrap: wrap;
     }
+    .poll-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      line-height: 1;
+      color: var(--muted);
+      cursor: pointer;
+      margin: 0 4px 0 0;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .poll-toggle input {
+      width: 16px;
+      height: 16px;
+      padding: 0;
+      margin: 0;
+      flex-shrink: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .poll-toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+    .poll-toggle-icon {
+      display: block;
+      flex-shrink: 0;
+      transform: translateY(0.5px);
+    }
     .btn {
       display: inline-flex;
       align-items: center;
@@ -938,6 +970,10 @@ font-display: swap;
         </nav>
       </div>
       <div class="header-right">
+        <label id="planAutoSaveWrap" class="poll-toggle" title="Автосохранение каждые 30 секунд">
+          <input id="planAutoSaveCb" type="checkbox" checked />
+          <span class="poll-toggle-label">Авто<svg class="poll-toggle-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></span>
+        </label>
         <button id="refreshBtn" type="button" class="btn">Обновить</button>
         <button id="themeToggleBtn" type="button" class="theme-toggle-btn" aria-label="Переключить тему" title="Светлая тема">
           <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -979,7 +1015,8 @@ font-display: swap;
         <div class="toolbar-actions">
           <button type="button" id="expandAllBtn" class="btn">Развернуть все</button>
           <button type="button" id="collapseEmptyBtn" class="btn">Свернуть пустые</button>
-          <button type="button" id="copyScriptBtn" class="btn btn-primary">Копировать сценарий</button>
+          <button type="button" id="saveEpisodeBtn" class="btn btn-primary">Сохранить</button>
+          <button type="button" id="copyScriptBtn" class="btn">Копировать сценарий</button>
           <button type="button" id="clearEpisodeBtn" class="btn btn-danger-soft">Очистить выпуск</button>
         </div>
       </div>
@@ -1006,11 +1043,11 @@ font-display: swap;
 
   <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
     <div class="modal-box">
-      <h3 id="confirmTitle">Очистить выпуск?</h3>
+      <h3 id="confirmTitle">Уверен?</h3>
       <p id="confirmMessage"></p>
       <div class="modal-actions">
-        <button type="button" id="confirmCancelBtn" class="btn">Отмена</button>
-        <button type="button" id="confirmOkBtn" class="btn btn-danger-soft">Очистить</button>
+        <button type="button" id="confirmCancelBtn" class="btn">Нет</button>
+        <button type="button" id="confirmOkBtn" class="btn btn-danger-soft">Да</button>
       </div>
     </div>
   </div>
@@ -1028,6 +1065,7 @@ font-display: swap;
       const DONATIONS_CONN_KEY = 'moulture_db_conn_v1';
       const DONATIONS_CACHE_KEY = 'moulture_db_data_cache_v1';
       const PLAN_STATE_KEY = 'moulture_plan_v1_state';
+      const PLAN_AUTOSAVE_KEY = 'moulture_plan_v1_autosave';
       const THEME_KEY = 'moulture_admin_theme_v1';
 
       // Exact ordered block list for «Номерной эфир»
@@ -1494,10 +1532,6 @@ font-display: swap;
         container.innerHTML = orderedBlocks.map((b, idx) => {
           const collapsed = Boolean(ep.collapsed[b.id]);
           const val = String(ep.texts[b.id] || '');
-          const charCount = val.trim().length;
-          const statusText = collapsed
-            ? 'Пропущен'
-            : (charCount > 0 ? (charCount + ' зн.') : 'Пусто');
           return (
             '<article class="plan-block' + (collapsed ? ' is-collapsed' : '') + '" data-block-id="' + esc(b.id) + '">' +
               '<div class="plan-block-head" data-toggle-block="' + esc(b.id) + '">' +
@@ -1512,7 +1546,6 @@ font-display: swap;
                   '<span class="plan-block-title">' + esc(b.title) + '</span>' +
                 '</div>' +
                 '<div class="plan-block-right">' +
-                  '<span class="plan-block-status" data-status-for="' + esc(b.id) + '">' + statusText + '</span>' +
                   '<button type="button" class="plan-block-toggle" data-toggle-block="' + esc(b.id) + '" aria-expanded="' + (!collapsed) + '">' +
                     '<span>' + (collapsed ? 'Вернуть' : 'Свернуть') + '</span>' +
                     '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>' +
@@ -1819,11 +1852,7 @@ font-display: swap;
             const sp = btn.querySelector('span');
             if (sp) sp.textContent = collapsed ? 'Вернуть' : 'Свернуть';
           }
-          const st = card.querySelector('[data-status-for="' + bid + '"]');
-          if (st) {
-            const len = String(ep.texts[bid] || '').trim().length;
-            st.textContent = collapsed ? 'Пропущен' : (len > 0 ? (len + ' зн.') : 'Пусто');
-          }
+
           if (!collapsed) {
             const ta = card.querySelector('.plan-textarea');
             if (ta) autoResizeTextarea(ta);
@@ -1839,13 +1868,8 @@ font-display: swap;
         const ep = getCurrentEpisodeData();
         ep.texts[bid] = ta.value;
         ep.edited[bid] = true;
-        savePlanState();
+        state.dirty = true;
         autoResizeTextarea(ta);
-        const st = document.querySelector('[data-status-for="' + bid + '"]');
-        if (st && !ep.collapsed[bid]) {
-          const len = ta.value.trim().length;
-          st.textContent = len > 0 ? (len + ' зн.') : 'Пусто';
-        }
         updateBlocksStats();
       });
 
@@ -1868,11 +1892,12 @@ font-display: swap;
       });
 
       document.getElementById('copyScriptBtn').addEventListener('click', async () => {
+        syncAllVisibleInputsToState();
         const ep = getCurrentEpisodeData();
         const heading = document.getElementById('numberedHeading').textContent;
         const parts = [heading];
         getOrderedBlocks(ep).forEach(b => {
-          if (ep.collapsed[b.id]) return;
+          if (ep.collapsed && ep.collapsed[b.id]) return;
           const txt = String(ep.texts[b.id] || '').trim();
           if (!txt) return;
           parts.push('=== ' + b.title + ' ===\n' + txt);
@@ -1886,15 +1911,80 @@ font-display: swap;
         }
       });
 
+      function syncAllVisibleInputsToState() {
+        const ep = getCurrentEpisodeData();
+        document.querySelectorAll('#numberedBlocks [data-block-input]').forEach(ta => {
+          const bid = ta.dataset.blockInput;
+          if (!bid) return;
+          if (ep.edited[bid] || ta.value !== String(ep.texts[bid] || '')) {
+            ep.texts[bid] = ta.value;
+            ep.edited[bid] = true;
+          }
+        });
+      }
+
+      function saveCurrentPlan(isAuto) {
+        syncAllVisibleInputsToState();
+        savePlanState();
+        state.dirty = false;
+        const now = new Date();
+        const hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        const statusEl = document.getElementById('syncStatusText');
+        if (statusEl) {
+          statusEl.textContent = (isAuto ? 'Автосохранено в ' : 'Сохранено в ') + hm;
+        }
+        if (!isAuto) showToast('Сценарий сохранён');
+      }
+
+      let planAutoSaveTimer = null;
+      const planAutoSaveCb = document.getElementById('planAutoSaveCb');
+      function applyAutoSavePreference(enabled) {
+        if (planAutoSaveTimer) {
+          clearInterval(planAutoSaveTimer);
+          planAutoSaveTimer = null;
+        }
+        lsSet(PLAN_AUTOSAVE_KEY, enabled ? '1' : '0');
+        if (enabled) {
+          planAutoSaveTimer = setInterval(() => {
+            if (state.dirty) {
+              saveCurrentPlan(true);
+            } else {
+              savePlanState();
+            }
+          }, 30000);
+        }
+      }
+      if (planAutoSaveCb) {
+        const savedAuto = lsGet(PLAN_AUTOSAVE_KEY, '1');
+        planAutoSaveCb.checked = savedAuto !== '0';
+        applyAutoSavePreference(planAutoSaveCb.checked);
+        planAutoSaveCb.addEventListener('change', () => {
+          applyAutoSavePreference(planAutoSaveCb.checked);
+          showToast(planAutoSaveCb.checked ? 'Автосохранение каждые 30 сек включено' : 'Автосохранение выключено');
+        });
+      }
+      window.addEventListener('beforeunload', () => {
+        if (planAutoSaveCb && planAutoSaveCb.checked && state.dirty) {
+          syncAllVisibleInputsToState();
+          savePlanState();
+        }
+      });
+
+      document.getElementById('saveEpisodeBtn').addEventListener('click', () => {
+        saveCurrentPlan(false);
+      });
+
       document.getElementById('clearEpisodeBtn').addEventListener('click', () => {
         openConfirm(
-          'Очистить текущий выпуск?',
-          'Все тексты в блоках этого выпуска будут очищены, а свёрнутые блоки возвращены.',
+          'Уверен?',
+          'Все введённые тексты будут сброшены к шаблонам, а порядок и свёрнутые блоки восстановлены.',
           () => {
-            state.episodes[state.episodeKey] = { texts: {}, collapsed: {}, edited: {} };
+            state.episodes[state.episodeKey] = { texts: {}, collapsed: {}, edited: {}, order: [] };
+            getCurrentEpisodeData();
             savePlanState();
+            state.dirty = false;
             renderNumberedBlocks();
-            showToast('Выпуск очищен');
+            showToast('Выпуск сброшен к шаблонам');
           }
         );
       });
