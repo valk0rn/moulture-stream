@@ -374,11 +374,14 @@ font-display: swap;
       color: #110a38;
     }
 
-    /* Light surfaces & utility remapping */
-    html[data-theme="light"] .bg-\[\#11064a\] { background-color: #edf0f8 !important; }
-    html[data-theme="light"] .bg-\[\#080230\] { background-color: #e3e8f5 !important; }
+    /* Light surfaces & utility remapping (complete coverage including Calendar cells) */
+    html[data-theme="light"] .bg-\[\#11064a\],
+    html[data-theme="light"] .bg-\[\#11064a\]\/85 { background-color: #ffffff !important; }
+    html[data-theme="light"] .bg-\[\#0b033b\]\/80 { background-color: #f8f9fd !important; }
+    html[data-theme="light"] .bg-\[\#07012b\]\/70 { background-color: #eef1f8 !important; }
+    html[data-theme="light"] .bg-\[\#080230\] { background-color: #edf0f8 !important; }
     html[data-theme="light"] .bg-\[\#180b5e\],
-    html[data-theme="light"] .hover\:bg-\[\#180b5e\]:hover { background-color: #dfe5f4 !important; }
+    html[data-theme="light"] .hover\:bg-\[\#180b5e\]:hover { background-color: #e4e9f6 !important; }
     html[data-theme="light"] .bg-\[\#07012b\]\/80 { background-color: rgba(17, 10, 56, 0.42) !important; }
     html[data-theme="light"] .bg-slate-900,
     html[data-theme="light"] .bg-slate-900\/95,
@@ -403,6 +406,10 @@ font-display: swap;
     html[data-theme="light"] .bg-slate-700,
     html[data-theme="light"] .hover\:bg-slate-700:hover { background-color: #dbe1f0 !important; }
 
+    /* Header buttons on white header bar need subtle tint so they stay distinct */
+    html[data-theme="light"] header .bg-\[\#11064a\] { background-color: #edf0f8 !important; }
+    html[data-theme="light"] header .bg-\[\#080230\] { background-color: #dfe5f4 !important; }
+
     /* Borders */
     html[data-theme="light"] .border-slate-800,
     html[data-theme="light"] .border-slate-800\/80,
@@ -410,9 +417,9 @@ font-display: swap;
     html[data-theme="light"] .border-slate-700\/80,
     html[data-theme="light"] .border-white\/15,
     html[data-theme="light"] .border-white\/14,
-    html[data-theme="light"] .border-white\/10 { border-color: rgba(17, 6, 74, 0.13) !important; }
+    html[data-theme="light"] .border-white\/10 { border-color: rgba(17, 6, 74, 0.12) !important; }
 
-    /* Text colors (keep solid accent buttons white!) */
+    /* Text colors (keep solid accent buttons & today pill white!) */
     html[data-theme="light"] .text-white:not(.btn-accent):not(.bg-teal-600):not(.bg-teal-500):not(.bg-rose-600):not(.bg-emerald-600):not(.bg-\[\#008b68\]) {
       color: #110a38 !important;
     }
@@ -420,14 +427,20 @@ font-display: swap;
       color: #110a38 !important;
     }
     html[data-theme="light"] .text-slate-100,
-    html[data-theme="light"] .text-slate-200 { color: #1a1446 !important; }
-    html[data-theme="light"] .text-slate-300,
+    html[data-theme="light"] .text-slate-200,
     html[data-theme="light"] .text-\[\#c7d2fe\],
     html[data-theme="light"] .text-\[\#c7d2fe\]\/90,
+    html[data-theme="light"] .text-\[\#c7d2fe\]\/85 { color: #1a1446 !important; }
+    html[data-theme="light"] .text-slate-300,
     html[data-theme="light"] .text-\[\#c7d2fe\]\/80,
-    html[data-theme="light"] .text-\[\#c7d2fe\]\/78 { color: #3c416a !important; }
+    html[data-theme="light"] .text-\[\#c7d2fe\]\/78,
+    html[data-theme="light"] .text-\[\#c7d2fe\]\/75 { color: #363b66 !important; }
     html[data-theme="light"] .text-slate-400,
-    html[data-theme="light"] .text-slate-500 { color: #5c618a !important; }
+    html[data-theme="light"] .text-\[\#c7d2fe\]\/65,
+    html[data-theme="light"] .text-\[\#c7d2fe\]\/60 { color: #4e537d !important; }
+    html[data-theme="light"] .text-slate-500,
+    html[data-theme="light"] .text-\[\#c7d2fe\]\/45,
+    html[data-theme="light"] .text-\[\#c7d2fe\]\/40 { color: #6c719a !important; }
 
     /* High-contrast semantic accents on light */
     html[data-theme="light"] .text-\[\#6ee7b7\],
@@ -438,7 +451,9 @@ font-display: swap;
     html[data-theme="light"] .text-amber-300,
     html[data-theme="light"] .text-amber-400 { color: #b45309 !important; }
     html[data-theme="light"] .text-rose-300,
-    html[data-theme="light"] .text-rose-400 { color: #be123c !important; }
+    html[data-theme="light"] .text-rose-400,
+    html[data-theme="light"] .text-\[\#fb7185\],
+    html[data-theme="light"] .text-\[\#fecdd3\] { color: #be123c !important; }
     html[data-theme="light"] .text-sky-300,
     html[data-theme="light"] .text-sky-400 { color: #0369a1 !important; }
     html[data-theme="light"] .text-indigo-300,
@@ -447,13 +462,18 @@ font-display: swap;
 
     /* Author signature colors in Light Theme: Valery (blue) & Alex (lime) */
     html[data-theme="light"] .bg-\[\#0d2340\],
+    html[data-theme="light"] .bg-\[\#0d2340\]\/70,
     html[data-theme="light"] .bg-\[\#0d223d\],
-    html[data-theme="light"] .bg-\[\#0d2340\]\/45,
-    html[data-theme="light"] .bg-\[\#0d2340\]\/50 { background-color: #e0f0ff !important; }
+    html[data-theme="light"] .bg-\[\#09182c\] { background-color: #e0f0ff !important; }
     html[data-theme="light"] .text-\[\#6bc0ff\],
-    html[data-theme="light"] .text-\[\#64b8f8\] { color: #0c569e !important; }
+    html[data-theme="light"] .text-\[\#64b8f8\],
+    html[data-theme="light"] .text-\[\#64b8f8\]\/70,
+    html[data-theme="light"] .text-\[\#7dd3fc\],
+    html[data-theme="light"] .text-\[\#8fd0ff\] { color: #0c569e !important; }
     html[data-theme="light"] .border-\[\#3a8ee0\]\/45,
-    html[data-theme="light"] .border-\[\#3888d8\]\/55 { border-color: rgba(14, 116, 204, 0.48) !important; }
+    html[data-theme="light"] .border-\[\#3a8ee0\]\/60,
+    html[data-theme="light"] .border-\[\#3888d8\]\/55,
+    html[data-theme="light"] .border-\[\#5caaf5\]\/75 { border-color: rgba(14, 116, 204, 0.48) !important; }
     html[data-theme="light"] .border-\[\#6bc0ff\] { border-color: #0284c7 !important; }
 
     html[data-theme="light"] .bg-lime-950,
@@ -467,11 +487,23 @@ font-display: swap;
     html[data-theme="light"] .border-lime-500 { border-color: rgba(101, 163, 13, 0.52) !important; }
 
     /* Overdue & Waiting-for-second cards in Light Theme */
-    html[data-theme="light"] .bg-\[\#180f14\] { background-color: #fff1f3 !important; }
+    html[data-theme="light"] .bg-\[\#170e13\],
+    html[data-theme="light"] .bg-\[\#180f14\],
+    html[data-theme="light"] .bg-\[\#130b0f\]\/80,
+    html[data-theme="light"] .bg-\[\#1a1015\] { background-color: #fff1f3 !important; }
     html[data-theme="light"] .bg-\[\#221319\],
+    html[data-theme="light"] .bg-\[\#23131a\],
+    html[data-theme="light"] .bg-\[\#1e1218\]\/80,
     html[data-theme="light"] .bg-rose-950\/70,
     html[data-theme="light"] .bg-rose-900\/70 { background-color: #ffe4e8 !important; }
-    html[data-theme="light"] .border-\[\#341a23\] { border-color: #fda4af !important; }
+    html[data-theme="light"] .border-\[\#331a22\],
+    html[data-theme="light"] .border-\[\#341a23\],
+    html[data-theme="light"] .border-\[\#361b24\],
+    html[data-theme="light"] .border-\[\#381d26\]\/80,
+    html[data-theme="light"] .border-\[\#42202c\] { border-color: #fda4af !important; }
+    html[data-theme="light"] .border-\[\#4c2432\],
+    html[data-theme="light"] .border-\[\#4d2533\],
+    html[data-theme="light"] .border-\[\#522736\],
     html[data-theme="light"] .border-\[\#6b3042\] { border-color: #e11d48 !important; }
 
     /* Soft shadows on cards and modals in Light Theme */
