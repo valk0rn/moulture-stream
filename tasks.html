@@ -41,10 +41,8 @@ font-display: swap;
       --surface: #151432;
       --surface-subtle: #100f28;
       --surface-hover: #1f1d45;
-      --border: rgba(199, 210, 254, 0.14);
-      --border-hairline: rgba(199, 210, 254, 0.08);
-      --border-soft: rgba(199, 210, 254, 0.14);
-      --border-strong: rgba(199, 210, 254, 0.24);
+      --border: rgba(199, 210, 254, 0.18);
+      --border-strong: rgba(199, 210, 254, 0.30);
       --text: #edf0ff;
       --muted: rgba(199, 210, 254, 0.80);
       --accent: #007e5f;
@@ -55,9 +53,6 @@ font-display: swap;
       --rose: #fb7185;
       --sky: #7dd3fc;
       --font-body: "Story", -apple-system, BlinkMacSystemFont, sans-serif;
-      --text-heading: 1.125rem;
-      --text-body: 0.9375rem;
-      --text-sm: 0.8125rem;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
     html {
@@ -72,11 +67,8 @@ font-display: swap;
     input[type="time"] {
       cursor: pointer;
     }
-    html, body, button, input, select, textarea {
-      font-family: var(--font-body);
-    }
     body {
-      font-size: var(--text-body);
+      font-family: var(--font-body);
       background-color: var(--bg);
       color: var(--text);
       -webkit-font-smoothing: antialiased;
@@ -171,6 +163,22 @@ font-display: swap;
       .admin-nav-link { font-size: 0.8125rem; padding: 6px 0; }
       .admin-subbar-inner { padding: 8px 14px; }
       .tasks-main { padding: 16px 14px 48px; }
+    }
+    .admin-site-nav {
+        flex-wrap: nowrap;
+      }
+      .admin-header-right {
+        flex-wrap: nowrap;
+        flex-shrink: 0;
+        height: 36px;
+      }
+    }
+    @media (max-width: 640px) {
+      .admin-header-inner { padding: 12px 14px; gap: 12px; }
+      .admin-header-left { gap: 14px; width: 100%; justify-content: space-between; }
+      .admin-site-nav { gap: 14px; width: 100%; }
+      .admin-nav-link { font-size: 0.8125rem; padding: 6px 0; }
+      .admin-subbar-inner { padding: 0 14px 10px; }
     }
     .admin-site-nav {
       display: flex;
@@ -366,14 +374,14 @@ font-display: swap;
     html:not([data-theme="light"]) .bg-slate-700\/60,
     html:not([data-theme="light"]) .hover\:bg-slate-700:hover { background-color: #292659 !important; }
 
-    /* Soft hairline borders & WCAG AA contrast for muted labels */
+    /* Crisp tinted borders & WCAG AA contrast for muted labels */
     html:not([data-theme="light"]) .border-slate-800,
     html:not([data-theme="light"]) .border-slate-800\/80,
-    html:not([data-theme="light"]) .border-white\/10 { border-color: rgba(199, 210, 254, 0.08) !important; }
+    html:not([data-theme="light"]) .border-white\/10 { border-color: rgba(199, 210, 254, 0.16) !important; }
     html:not([data-theme="light"]) .border-slate-700,
     html:not([data-theme="light"]) .border-slate-700\/80,
     html:not([data-theme="light"]) .border-white\/15,
-    html:not([data-theme="light"]) .border-white\/14 { border-color: rgba(199, 210, 254, 0.14) !important; }
+    html:not([data-theme="light"]) .border-white\/14 { border-color: rgba(199, 210, 254, 0.26) !important; }
     html:not([data-theme="light"]) .text-slate-500 { color: #9aa5c4 !important; }
     html:not([data-theme="light"]) .text-white:not(.btn-accent):not(.bg-teal-600):not(.bg-rose-600):not(.bg-emerald-600) { color: #edf0ff; }
     html:not([data-theme="light"]) .bg-teal-600 { background-color: #007e5f !important; }
@@ -393,10 +401,8 @@ font-display: swap;
       --surface: #ffffff;
       --surface-subtle: #dde3f0;
       --surface-hover: #d1d9eb;
-      --border: rgba(17, 10, 56, 0.14);
-      --border-hairline: rgba(17, 10, 56, 0.08);
-      --border-soft: rgba(17, 10, 56, 0.13);
-      --border-strong: rgba(17, 10, 56, 0.24);
+      --border: rgba(17, 10, 56, 0.22);
+      --border-strong: rgba(17, 10, 56, 0.36);
       --text: #0d072b;
       --muted: #373c63;
       --accent: #007558;
@@ -484,14 +490,14 @@ font-display: swap;
       box-shadow: inset 0 0 0 1px rgba(17, 10, 56, 0.18);
     }
 
-    /* Soft UI hairlines in Light Theme */
+    /* Crisp WCAG 1.4.11 UI borders */
     html[data-theme="light"] .border-slate-800,
     html[data-theme="light"] .border-slate-800\/80,
-    html[data-theme="light"] .border-white\/10 { border-color: rgba(17, 10, 56, 0.09) !important; }
     html[data-theme="light"] .border-slate-700,
     html[data-theme="light"] .border-slate-700\/80,
     html[data-theme="light"] .border-white\/15,
-    html[data-theme="light"] .border-white\/14 { border-color: rgba(17, 10, 56, 0.14) !important; }
+    html[data-theme="light"] .border-white\/14,
+    html[data-theme="light"] .border-white\/10 { border-color: rgba(17, 10, 56, 0.22) !important; }
 
     /* High-contrast text hierarchy (WCAG AAA >= 7:1) */
     html[data-theme="light"] .text-white:not(.btn-accent):not(.bg-teal-600):not(.bg-teal-500):not(.bg-rose-600):not(.bg-emerald-600):not(.bg-\[\#008b68\]) {
@@ -805,338 +811,6 @@ font-display: swap;
   transform: translateY(0.5px);
 }
 
-    /* === Harmonized Surfaces, Calendar, Cards & Modals (aligned with panel-742.html & plan.html) === */
-    .cal-shell {
-      background: var(--surface);
-      border: 1px solid var(--border-hairline);
-      border-radius: 14px;
-      overflow: hidden;
-    }
-    .cal-topbar {
-      padding: 14px 18px;
-      border-bottom: 1px solid var(--border-hairline);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--surface);
-    }
-    .cal-nav-btn {
-      padding: 6px 12px;
-      border-radius: 8px;
-      background: var(--surface-subtle);
-      color: var(--muted);
-      font-size: var(--text-sm);
-      font-weight: 700;
-      border: none;
-      cursor: pointer;
-      transition: background-color 150ms var(--ease), color 150ms var(--ease);
-    }
-    .cal-nav-btn:hover {
-      background: var(--surface-hover);
-      color: var(--text);
-    }
-    .cal-weekdays {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      background: var(--surface-subtle);
-      border-bottom: 1px solid var(--border-hairline);
-    }
-    .cal-weekday {
-      padding: 9px 8px;
-      font-size: var(--text-sm);
-      font-weight: 700;
-      text-align: center;
-      color: var(--muted);
-    }
-    .cal-weekday.is-weekend {
-      opacity: 0.65;
-    }
-    .cal-cell {
-      min-height: 112px;
-      padding: 8px;
-      border-right: 1px solid var(--border-hairline);
-      border-bottom: 1px solid var(--border-hairline);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      background: var(--surface);
-    }
-    .cal-cell:nth-child(7n) {
-      border-right: none;
-    }
-    .cal-cell-weekend {
-      background: rgba(16, 15, 40, 0.72);
-    }
-    .cal-cell-out {
-      background: rgba(11, 10, 31, 0.55);
-      opacity: 0.42;
-    }
-    .cal-item {
-      width: 100%;
-      text-align: left;
-      padding: 5px 7px;
-      border-radius: 7px;
-      border: none;
-      border-left: 2.5px solid rgba(199, 210, 254, 0.35);
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text);
-      font-size: 12px;
-      line-height: 1.3;
-      display: flex;
-      align-items: flex-start;
-      gap: 6px;
-      cursor: pointer;
-      transition: background-color 150ms var(--ease), opacity 150ms var(--ease);
-    }
-    .cal-item:hover {
-      background: rgba(255, 255, 255, 0.09);
-    }
-    .cal-item-vk {
-      border-left-color: #3a8ee0;
-      background: rgba(58, 142, 224, 0.11);
-    }
-    .cal-item-vk:hover {
-      background: rgba(58, 142, 224, 0.19);
-    }
-    .cal-item-al {
-      border-left-color: #84cc16;
-      background: rgba(132, 204, 22, 0.11);
-    }
-    .cal-item-al:hover {
-      background: rgba(132, 204, 22, 0.19);
-    }
-    .cal-item-both {
-      border-left-color: #f59e0b;
-      background: rgba(245, 158, 11, 0.10);
-    }
-    .cal-item-both:hover {
-      background: rgba(245, 158, 11, 0.18);
-    }
-    .cal-item-overdue {
-      border-left-color: #fb7185;
-      background: rgba(251, 113, 133, 0.13);
-      color: #ffe4e6;
-    }
-    .cal-item-overdue:hover {
-      background: rgba(251, 113, 133, 0.22);
-    }
-    .cal-item-selected {
-      box-shadow: inset 0 0 0 1px var(--accent);
-      background: rgba(0, 126, 95, 0.22);
-    }
-    .cal-item-done {
-      opacity: 0.65;
-      text-decoration: line-through;
-    }
-    .cal-item-stub {
-      background: transparent;
-      border: 1px dashed rgba(199, 210, 254, 0.20);
-      border-left: 2.5px dashed rgba(199, 210, 254, 0.38);
-      color: var(--muted);
-    }
-    .cal-item-stub.cal-item-vk { border-left-color: rgba(58, 142, 224, 0.72); }
-    .cal-item-stub.cal-item-al { border-left-color: rgba(132, 204, 22, 0.72); }
-    .cal-item-stub.cal-item-both { border-left-color: rgba(245, 158, 11, 0.72); }
-    .cal-item-stub:hover {
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--text);
-    }
-
-    /* Breathable borderless List Cards */
-    .tasks-card {
-      background: var(--surface);
-      border: none;
-      border-left: 3px solid rgba(199, 210, 254, 0.28);
-      border-radius: 12px;
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      cursor: pointer;
-      transition: background-color 160ms var(--ease), transform 160ms var(--ease), box-shadow 160ms var(--ease);
-    }
-    .tasks-card:hover {
-      background: var(--surface-hover);
-      transform: translateY(-1px);
-    }
-    .tasks-card-vk { border-left-color: #3a8ee0; }
-    .tasks-card-al { border-left-color: #84cc16; }
-    .tasks-card-both { border-left-color: #f59e0b; }
-    .tasks-card-overdue {
-      border-left-color: #fb7185;
-      background: rgba(159, 18, 57, 0.16);
-    }
-    .tasks-card-overdue:hover {
-      background: rgba(159, 18, 57, 0.24);
-    }
-    .tasks-card-selected {
-      box-shadow: inset 0 0 0 1.5px var(--accent);
-    }
-
-    /* Harmonized Modals, Fields & Flat Checklist Rows */
-    .tasks-modal-box {
-      background: var(--surface);
-      border: 1px solid var(--border-hairline);
-      border-radius: 16px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-      overflow: hidden;
-    }
-    .tasks-modal-header {
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--border-hairline);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .tasks-field {
-      width: 100%;
-      background: var(--surface-subtle);
-      border: 1px solid transparent;
-      border-radius: 9px;
-      padding: 8px 12px;
-      font-size: 14px;
-      color: var(--text);
-      transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
-    }
-    .tasks-field:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-    .tasks-field::placeholder {
-      color: rgba(199, 210, 254, 0.45);
-    }
-    .tasks-pill-btn {
-      padding: 5px 11px;
-      border-radius: 8px;
-      border: none;
-      background: var(--surface-subtle);
-      color: var(--muted);
-      font-size: var(--text-sm);
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color 150ms var(--ease), color 150ms var(--ease);
-    }
-    .tasks-pill-btn:hover {
-      background: var(--surface-hover);
-      color: var(--text);
-    }
-    .tasks-pill-btn.is-active {
-      background: var(--accent);
-      color: #ffffff;
-    }
-    .inspector-deadline-section {
-      padding-top: 12px;
-      border-top: 1px solid var(--border-hairline);
-    }
-    .inspector-check-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 9px 10px;
-      border-bottom: 1px solid var(--border-hairline);
-      border-radius: 8px;
-      transition: background-color 140ms var(--ease);
-    }
-    .inspector-check-row:last-child {
-      border-bottom: none;
-    }
-    .inspector-check-row:hover {
-      background: rgba(255, 255, 255, 0.035);
-    }
-
-    /* Light Theme Overrides for Harmonized Components */
-    html[data-theme="light"] .cal-shell {
-      border-color: rgba(17, 10, 56, 0.10);
-      box-shadow: 0 2px 10px rgba(17, 10, 56, 0.05);
-    }
-    html[data-theme="light"] .cal-cell-weekend {
-      background: #f5f7fc;
-    }
-    html[data-theme="light"] .cal-cell-out {
-      background: #eceff7;
-    }
-    html[data-theme="light"] .cal-item {
-      background: #f4f6fc;
-      color: #0d072b;
-    }
-    html[data-theme="light"] .cal-item:hover {
-      background: #e7ecf7;
-    }
-    html[data-theme="light"] .cal-item-vk {
-      border-left-color: #1d70b8;
-      background: rgba(29, 112, 184, 0.09);
-    }
-    html[data-theme="light"] .cal-item-vk:hover {
-      background: rgba(29, 112, 184, 0.16);
-    }
-    html[data-theme="light"] .cal-item-al {
-      border-left-color: #4d7c0f;
-      background: rgba(77, 124, 15, 0.10);
-    }
-    html[data-theme="light"] .cal-item-al:hover {
-      background: rgba(77, 124, 15, 0.18);
-    }
-    html[data-theme="light"] .cal-item-both {
-      border-left-color: #b45309;
-      background: rgba(180, 83, 9, 0.09);
-    }
-    html[data-theme="light"] .cal-item-overdue {
-      border-left-color: #be123c;
-      background: #ffe4e8;
-      color: #881337;
-    }
-    html[data-theme="light"] .cal-item-selected {
-      background: rgba(0, 117, 88, 0.14);
-    }
-    html[data-theme="light"] .cal-item-stub {
-      background: transparent;
-      border-color: rgba(17, 10, 56, 0.18);
-      color: #373c63;
-    }
-    html[data-theme="light"] .cal-item-stub:hover {
-      background: #eef2fa;
-      color: #0d072b;
-    }
-    html[data-theme="light"] .tasks-card {
-      background: #ffffff;
-      box-shadow: 0 1px 4px rgba(17, 10, 56, 0.06);
-    }
-    html[data-theme="light"] .tasks-card:hover {
-      background: #f8faff;
-      box-shadow: 0 4px 14px rgba(17, 10, 56, 0.09);
-    }
-    html[data-theme="light"] .tasks-card-vk { border-left-color: #1d70b8; }
-    html[data-theme="light"] .tasks-card-al { border-left-color: #4d7c0f; }
-    html[data-theme="light"] .tasks-card-both { border-left-color: #b45309; }
-    html[data-theme="light"] .tasks-card-overdue {
-      border-left-color: #be123c;
-      background: #fff1f3;
-    }
-    html[data-theme="light"] .tasks-modal-box {
-      background: #ffffff;
-      border-color: rgba(17, 10, 56, 0.10);
-      box-shadow: 0 20px 50px rgba(13, 7, 43, 0.16);
-    }
-    html[data-theme="light"] .tasks-field {
-      background: #f4f6fc !important;
-      border-color: rgba(17, 10, 56, 0.16) !important;
-      color: #0d072b !important;
-    }
-    html[data-theme="light"] .tasks-field:focus {
-      background: #ffffff !important;
-      border-color: #007558 !important;
-    }
-    html[data-theme="light"] .tasks-field::placeholder {
-      color: #6b7294;
-    }
-    html[data-theme="light"] .inspector-check-row:hover {
-      background: rgba(17, 10, 56, 0.035);
-    }
-
     /* === Mobile Ergonomics & Touch Optimization === */
     body {
       overflow-x: clip;
@@ -1356,31 +1030,31 @@ font-display: swap;
   <!-- Centered Full Task Card Modal -->
   <div id="inspectorModal" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-6">
     <div id="inspectorBackdrop" class="absolute inset-0 bg-[#07012b]/80 backdrop-blur-sm"></div>
-    <div id="inspectorPanel" class="tasks-modal-box relative z-10 w-full max-w-2xl max-h-[88vh] flex flex-col fade-in">
+    <div id="inspectorPanel" class="relative z-10 w-full max-w-2xl max-h-[88vh] bg-slate-900/95 border border-slate-800 rounded-xl overflow-hidden shadow-2xl flex flex-col fade-in">
       <!-- Populated dynamically -->
     </div>
   </div>
 
   <!-- Modal: New Task -->
   <div id="newTaskModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#07012b]/80 backdrop-blur-sm">
-    <div class="tasks-modal-box w-full max-w-lg fade-in">
-      <div class="tasks-modal-header">
-        <h2 class="text-[18px] font-bold text-white">Новая задача</h2>
-        <button type="button" data-close-modal="newTaskModal" class="text-slate-400 hover:text-white text-xl leading-none px-1.5 py-0.5 rounded-lg hover:bg-slate-800/70 transition-colors">&times;</button>
+    <div class="bg-[#11064a] border border-white/15 rounded-xl w-full max-w-lg shadow-2xl overflow-hidden fade-in">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
+        <h2 class="text-sm font-semibold text-white">Новая задача</h2>
+        <button type="button" data-close-modal="newTaskModal" class="text-slate-400 hover:text-white text-lg leading-none px-1">&times;</button>
       </div>
-      <form id="newTaskForm" class="p-5 space-y-4 text-[13px]">
+      <form id="newTaskForm" class="p-5 space-y-3.5 text-xs">
         <div>
-          <label class="block text-slate-400 mb-1.5">Название</label>
-          <input id="ntTitle" type="text" required placeholder="Например: Эфир 241 или Ролик про мангу 90-х" class="tasks-field" />
+          <label class="block text-slate-400 mb-1">Название</label>
+          <input id="ntTitle" type="text" required placeholder="Например: Эфир 241 или Ролик про мангу 90-х" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-teal-500" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-slate-400 mb-1.5">Тип (подтянет шаблон)</label>
-            <select id="ntType" class="tasks-field"></select>
+            <label class="block text-slate-400 mb-1">Тип (подтянет шаблон)</label>
+            <select id="ntType" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-slate-100 focus:outline-none focus:border-teal-500"></select>
           </div>
           <div>
-            <label class="block text-slate-400 mb-1.5">Ответственный</label>
-            <select id="ntAssignee" class="tasks-field">
+            <label class="block text-slate-400 mb-1">Ответственный</label>
+            <select id="ntAssignee" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-slate-100 focus:outline-none focus:border-teal-500">
               <option value="Валера">ВК</option>
               <option value="Алекс">АЛ</option>
               <option value="Оба">Оба</option>
@@ -1389,31 +1063,31 @@ font-display: swap;
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <div class="flex items-center justify-between mb-1.5">
+            <div class="flex items-center justify-between mb-1">
               <label class="text-slate-400">Дата</label>
-              <label class="inline-flex items-center gap-1.5 text-[13px] text-teal-300 cursor-pointer select-none">
-                <input id="ntNoDate" type="checkbox" class="rounded accent-[#007e5f]" />
+              <label class="inline-flex items-center gap-1 text-[10px] text-teal-300 cursor-pointer select-none">
+                <input id="ntNoDate" type="checkbox" class="rounded border-slate-700 bg-slate-950 text-teal-500" />
                 <span>Без даты</span>
               </label>
             </div>
-            <input id="ntDate" type="date" class="tasks-field disabled:opacity-40" />
+            <input id="ntDate" type="date" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-slate-100 focus:outline-none focus:border-teal-500 disabled:opacity-40" />
           </div>
           <div>
-            <label class="block text-slate-400 mb-1.5">Время</label>
-            <input id="ntTime" type="time" class="tasks-field disabled:opacity-40" />
+            <label class="block text-slate-400 mb-1">Время</label>
+            <input id="ntTime" type="time" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-slate-100 focus:outline-none focus:border-teal-500 disabled:opacity-40" />
           </div>
         </div>
         <div>
-          <label class="block text-slate-400 mb-1.5">Заметка / контекст</label>
-          <textarea id="ntNotes" rows="2" placeholder="Темы, ссылки, что нужно от второго ведущего..." class="tasks-field"></textarea>
+          <label class="block text-slate-400 mb-1">Заметка / контекст</label>
+          <textarea id="ntNotes" rows="2" placeholder="Темы, ссылки, что нужно от второго ведущего..." class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-teal-500"></textarea>
         </div>
         <label class="flex items-center gap-2 text-slate-300 cursor-pointer">
-          <input id="ntUseTemplate" type="checkbox" checked class="rounded accent-[#007e5f]" />
+          <input id="ntUseTemplate" type="checkbox" checked class="rounded border-slate-700 bg-slate-950 text-teal-500" />
           <span>Заполнить чеклист из шаблона выбранного типа</span>
         </label>
-        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-800">
-          <button type="button" data-close-modal="newTaskModal" class="tasks-pill-btn px-4 py-2">Отмена</button>
-          <button type="submit" class="btn-accent px-4 py-2 rounded-lg text-[13px] font-bold">Создать</button>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+          <button type="button" data-close-modal="newTaskModal" class="px-3.5 py-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white">Отмена</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-semibold">Создать</button>
         </div>
       </form>
     </div>
@@ -1421,20 +1095,20 @@ font-display: swap;
 
   <!-- Modal: Bulk Edit Checklist -->
   <div id="bulkModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#07012b]/80 backdrop-blur-sm">
-    <div class="tasks-modal-box w-full max-w-xl fade-in">
-      <div class="tasks-modal-header">
+    <div class="bg-[#11064a] border border-white/15 rounded-xl w-full max-w-xl shadow-2xl overflow-hidden fade-in">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
         <div>
-          <h2 class="text-[18px] font-bold text-white">Редактирование чеклиста списком</h2>
-          <p class="text-[13px] text-slate-400 mt-0.5">Одна строка — один пункт. Галочки существующих пунктов сохранятся.</p>
+          <h2 class="text-sm font-semibold text-white">Редактирование чеклиста списком</h2>
+          <p class="text-[11px] text-slate-400 mt-0.5">Одна строка — один пункт. Галочки существующих пунктов сохранятся.</p>
         </div>
-        <button type="button" data-close-modal="bulkModal" class="text-slate-400 hover:text-white text-xl leading-none px-1.5 py-0.5 rounded-lg hover:bg-slate-800/70 transition-colors">&times;</button>
+        <button type="button" data-close-modal="bulkModal" class="text-slate-400 hover:text-white text-lg leading-none px-1">&times;</button>
       </div>
-      <div class="p-5 space-y-4 text-[13px]">
-        <textarea id="bulkTextarea" rows="12" class="tasks-field leading-relaxed"></textarea>
-        <div class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-800">
-          <button type="button" data-close-modal="bulkModal" class="tasks-pill-btn px-4 py-2">Отмена</button>
-          <button type="button" id="bulkSaveOnlyBtn" class="btn-accent px-4 py-2 rounded-lg text-[13px] font-bold">Сохранить только здесь</button>
-          <button type="button" id="bulkSaveTemplateBtn" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[13px] font-bold transition-colors">Сохранить + обновить шаблон</button>
+      <div class="p-5 space-y-3 text-xs">
+        <textarea id="bulkTextarea" rows="12" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-slate-100 font-mono text-xs leading-relaxed focus:outline-none focus:border-teal-500"></textarea>
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-800">
+          <button type="button" data-close-modal="bulkModal" class="px-3 py-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white">Отмена</button>
+          <button type="button" id="bulkSaveOnlyBtn" class="px-3.5 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-semibold">Сохранить только здесь</button>
+          <button type="button" id="bulkSaveTemplateBtn" class="px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-semibold">Сохранить + обновить шаблон</button>
         </div>
       </div>
     </div>
@@ -1442,50 +1116,50 @@ font-display: swap;
 
   <!-- Modal: Archive -->
   <div id="archiveModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#07012b]/80 backdrop-blur-sm">
-    <div class="tasks-modal-box w-full max-w-2xl max-h-[82vh] flex flex-col fade-in">
-      <div class="tasks-modal-header">
-        <h2 class="text-[18px] font-bold text-white">Архив выполненных задач</h2>
-        <button type="button" data-close-modal="archiveModal" class="text-slate-400 hover:text-white text-xl leading-none px-1.5 py-0.5 rounded-lg hover:bg-slate-800/70 transition-colors">&times;</button>
+    <div class="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-2xl max-h-[82vh] shadow-2xl flex flex-col overflow-hidden fade-in">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
+        <h2 class="text-sm font-semibold text-white">Архив выполненных задач</h2>
+        <button type="button" data-close-modal="archiveModal" class="text-slate-400 hover:text-white text-lg leading-none px-1">&times;</button>
       </div>
-      <div id="archiveList" class="p-5 overflow-y-auto space-y-2.5 flex-1"></div>
+      <div id="archiveList" class="p-4 overflow-y-auto space-y-2 flex-1"></div>
     </div>
   </div>
 
   <!-- Modal: Settings / Штаб Мультура API -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#07012b]/80 backdrop-blur-sm">
-    <div class="tasks-modal-box w-full max-w-xl max-h-[88vh] flex flex-col fade-in">
-      <div class="tasks-modal-header">
+    <div class="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-xl max-h-[88vh] shadow-2xl flex flex-col overflow-hidden fade-in">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
         <div>
-          <h2 class="text-[18px] font-bold text-white">Подключение к «Штабу Мультура» и бэкап</h2>
-          <p class="text-[13px] text-slate-400 mt-0.5">Синхронизация ВК и АЛ через Google Apps Script</p>
+          <h2 class="text-sm font-semibold text-white">Подключение к «Штабу Мультура» и бэкап</h2>
+          <p class="text-[11px] text-slate-400 mt-0.5">Синхронизация ВК и АЛ через Google Apps Script</p>
         </div>
-        <button type="button" data-close-modal="settingsModal" class="text-slate-400 hover:text-white text-xl leading-none px-1.5 py-0.5 rounded-lg hover:bg-slate-800/70 transition-colors">&times;</button>
+        <button type="button" data-close-modal="settingsModal" class="text-slate-400 hover:text-white text-lg leading-none px-1">&times;</button>
       </div>
-      <div class="p-5 overflow-y-auto space-y-5 text-[13px]">
-        <div class="space-y-2.5">
-          <label class="block font-bold text-[15px] text-slate-200">URL веб-приложения Google Apps Script</label>
-          <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="tasks-field" />
-          <p class="text-[13px] text-slate-400 leading-relaxed">Отдельный скрипт таблицы «Штаб Мультура» (не связан с базой донатов). В развёртывании Apps Script должен стоять доступ «Все».</p>
+      <div class="p-5 overflow-y-auto space-y-4 text-xs">
+        <div class="space-y-2 bg-slate-950/80 border border-slate-800 rounded-lg p-3.5">
+          <label class="block font-medium text-slate-200">URL веб-приложения Google Apps Script</label>
+          <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-teal-500" />
+          <p class="text-[11px] text-slate-400">Отдельный скрипт таблицы «Штаб Мультура» (не связан с базой донатов). В развёртывании Apps Script должен стоять доступ «Все».</p>
           <div class="flex flex-wrap items-center gap-2 pt-1">
-            <button type="button" id="saveApiAndPullBtn" class="btn-accent px-3.5 py-2 rounded-lg text-[13px] font-bold">Сохранить и загрузить из Штаба</button>
-            <button type="button" id="pushAllToSheetBtn" class="tasks-pill-btn px-3.5 py-2">Залить локальную базу в Штаб</button>
+            <button type="button" id="saveApiAndPullBtn" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-semibold">Сохранить и загрузить из Штаба</button>
+            <button type="button" id="pushAllToSheetBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium">Залить локальную базу в Штаб</button>
           </div>
           <label class="flex items-center gap-2 text-slate-400 pt-1 cursor-pointer">
-            <input id="autoSyncToggle" type="checkbox" class="rounded accent-[#007e5f]" />
+            <input id="autoSyncToggle" type="checkbox" class="rounded border-slate-700 bg-slate-900 text-teal-500" />
             <span>Автообновление из Штаба каждые 30 секунд</span>
           </label>
         </div>
 
-        <div class="space-y-2.5 pt-4 border-t border-slate-800">
-          <div class="font-bold text-[15px] text-slate-200">Бэкап и импорт из старого планировщика</div>
-          <p class="text-slate-400 leading-relaxed">Можно экспортировать текущее состояние в JSON или загрузить файл <span class="text-teal-300 font-semibold">moulture_planner_sync.json</span> — поддерживаются оба формата.</p>
+        <div class="space-y-2 bg-slate-950/80 border border-slate-800 rounded-lg p-3.5">
+          <div class="font-medium text-slate-200">Бэкап и импорт из старого планировщика</div>
+          <p class="text-slate-400 leading-relaxed">Можно экспортировать текущее состояние в JSON или загрузить файл <code class="text-teal-300">moulture_planner_sync.json</code> — поддерживаются оба формата.</p>
           <div class="flex flex-wrap items-center gap-2 pt-1">
-            <button type="button" id="exportJsonBtn" class="tasks-pill-btn px-3.5 py-2">Скачать JSON-бэкап</button>
-            <label class="tasks-pill-btn px-3.5 py-2 cursor-pointer inline-flex items-center">
+            <button type="button" id="exportJsonBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium">Скачать JSON-бэкап</button>
+            <label class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium cursor-pointer">
               <span>Импортировать JSON</span>
               <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
             </label>
-            <button type="button" id="resetSeedBtn" class="px-3.5 py-2 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 font-semibold transition-colors">Сбросить к стартовой базе</button>
+            <button type="button" id="resetSeedBtn" class="px-3 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900/70 text-rose-300 border border-rose-800/50 font-medium">Сбросить к стартовой базе</button>
           </div>
         </div>
       </div>
@@ -1494,33 +1168,34 @@ font-display: swap;
 
   <!-- Modal: Custom Confirm -->
   <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#07012b]/80 backdrop-blur-sm">
-    <div class="tasks-modal-box w-full max-w-sm p-5 space-y-4 fade-in">
+    <div class="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-sm shadow-2xl p-5 space-y-4 fade-in">
       <div class="space-y-1.5">
-        <h3 id="confirmTitle" class="text-[18px] font-bold text-white">Подтверждение</h3>
-        <p id="confirmMessage" class="text-[14px] text-slate-400 leading-relaxed"></p>
+        <h3 id="confirmTitle" class="text-sm font-semibold text-white">Подтверждение</h3>
+        <p id="confirmMessage" class="text-xs text-slate-400 leading-relaxed"></p>
       </div>
-      <div class="flex items-center justify-end gap-2 text-[13px]">
-        <button type="button" id="confirmCancelBtn" class="tasks-pill-btn px-3.5 py-2">Отмена</button>
-        <button type="button" id="confirmOkBtn" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold transition-colors">Подтвердить</button>
+      <div class="flex items-center justify-end gap-2 text-xs">
+        <button type="button" id="confirmCancelBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white">Отмена</button>
+        <button type="button" id="confirmOkBtn" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-semibold">Подтвердить</button>
       </div>
     </div>
   </div>
 
+
   <!-- Conflict Resolution Modal (Simultaneous Edit Protection) -->
   <div id="conflictModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#07012b]/80 backdrop-blur-sm">
-    <div class="tasks-modal-box w-full max-w-md p-5 space-y-4 fade-in">
+    <div class="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-md shadow-2xl p-5 space-y-4 fade-in">
       <div class="space-y-1.5">
         <div class="flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
-          <h3 class="text-[18px] font-bold text-white">Конфликт сохранения</h3>
+          <h3 class="text-sm font-semibold text-white">Конфликт сохранения</h3>
         </div>
-        <p id="conflictMessage" class="text-[14px] text-slate-300 leading-relaxed"></p>
+        <p id="conflictMessage" class="text-xs text-slate-300 leading-relaxed"></p>
       </div>
-      <div id="conflictDiffList" class="rounded-lg bg-slate-950/70 p-3 space-y-1.5 text-[13px] text-slate-300 max-h-44 overflow-y-auto"></div>
-      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2 text-[13px] pt-1">
-        <button type="button" id="conflictTakeRemoteBtn" class="tasks-pill-btn px-3.5 py-2">Взять версию соавтора</button>
-        <button type="button" id="conflictOverwriteBtn" class="px-3.5 py-2 rounded-lg bg-rose-600/90 hover:bg-rose-500 text-white font-bold transition-colors">Перезаписать моей</button>
-        <button type="button" id="conflictMergeBtn" class="btn-accent px-4 py-2 rounded-lg font-bold">Объединить</button>
+      <div id="conflictDiffList" class="rounded-lg border border-slate-800 bg-slate-950/70 p-3 space-y-1.5 text-[11px] text-slate-300 max-h-44 overflow-y-auto"></div>
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2 text-xs pt-1">
+        <button type="button" id="conflictTakeRemoteBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700 font-medium">Взять версию соавтора</button>
+        <button type="button" id="conflictOverwriteBtn" class="px-3 py-1.5 rounded-lg bg-rose-600/90 hover:bg-rose-500 text-white font-semibold">Перезаписать моей</button>
+        <button type="button" id="conflictMergeBtn" class="px-3.5 py-1.5 rounded-lg bg-[#007e5f] hover:bg-[#006b50] text-white font-semibold">Объединить</button>
       </div>
     </div>
   </div>
@@ -2579,13 +2254,13 @@ font-display: swap;
         btn.disabled = !isDirty || isSaving;
         btn.textContent = isSaving ? 'Сохранение…' : 'Сохранить';
         if (isDirty && !isSaving) {
-          btn.className = 'btn-accent px-3.5 py-1.5 rounded-lg text-[13px] font-bold whitespace-nowrap shrink-0 cursor-pointer';
+          btn.className = 'btn-accent px-3 py-1 rounded-lg text-[12px] font-bold whitespace-nowrap transition-all shrink-0 cursor-pointer';
           btn.title = 'Сохранить изменения карточки';
         } else if (isSaving) {
-          btn.className = 'btn-accent px-3.5 py-1.5 rounded-lg text-[13px] font-bold whitespace-nowrap opacity-80 cursor-wait shrink-0';
+          btn.className = 'btn-accent px-3 py-1 rounded-lg text-[12px] font-bold whitespace-nowrap opacity-80 cursor-wait shrink-0';
           btn.title = 'Идёт сохранение…';
         } else {
-          btn.className = 'px-3.5 py-1.5 rounded-lg text-[13px] font-semibold bg-slate-800/60 text-slate-500 opacity-60 cursor-not-allowed whitespace-nowrap shrink-0';
+          btn.className = 'px-3 py-1 rounded-lg text-[12px] font-semibold bg-slate-800/70 text-slate-500 border border-slate-700/60 opacity-60 cursor-not-allowed whitespace-nowrap shrink-0';
           btn.title = 'Нет несохранённых изменений';
         }
       }
@@ -3725,52 +3400,51 @@ font-display: swap;
         pills.innerHTML = html;
       }
 
-      function getAuthorAccentKey(task) {
-        if (!task) return 'both';
-        if (task.assignee === 'Валера') return 'vk';
-        if (task.assignee === 'Алекс') return 'al';
-        if (task.assignee === 'Оба') return 'both';
-        return getTaskAuthorKey(task) === 'Алекс' ? 'al' : 'vk';
-      }
-
       function renderTaskCard(task) {
         const cfg = TYPE_CONFIG[task.type] || TYPE_CONFIG.custom_event;
         const stCfg = STATUS_CONFIG[task.status] || STATUS_CONFIG['В планах'];
+        const pBadge = PERSON_BADGE[task.assignee] || PERSON_BADGE['Валера'];
         const prog = getProgress(task);
         const isSelected = task.id === state.selectedTaskId;
         const overdue = isOverdue(task);
-        const authorKey = getAuthorAccentKey(task);
-        const authorCls = overdue ? 'tasks-card-overdue' : ('tasks-card-' + authorKey);
 
         const vkUndone = (task.checklist || []).filter(c => !c.done && (c.assignee === 'Валера' || c.assignee === 'Оба')).length;
         const alUndone = (task.checklist || []).filter(c => !c.done && (c.assignee === 'Алекс' || c.assignee === 'Оба')).length;
 
+        const cardBgClass = overdue
+          ? (isSelected ? 'bg-[#221319] border-[#6b3042] ring-1 ring-[#6b3042]/45' : 'bg-[#180f14] border-[#341a23] hover:border-[#4d2533]')
+          : ('bg-slate-900/85 ' + getAuthorBorder(task, isSelected) + (isSelected ? ' selected' : ''));
+
         return (
-          '<article data-select-task="' + esc(task.id) + '" class="tasks-card ' + authorCls + (isSelected ? ' tasks-card-selected' : '') + '">' +
-            '<div class="space-y-1.5 min-w-0">' +
-              '<div class="flex items-center justify-between gap-2 text-[13px] text-slate-400 leading-snug">' +
-                '<span class="truncate">' + esc(formatRuDate(task.date)) + ' · ' + esc(cfg.short) + '</span>' +
-                '<span class="inline-flex items-center gap-1.5 shrink-0 font-medium text-slate-300">' +
-                  '<span class="w-1.5 h-1.5 rounded-full ' + stCfg.dot + '"></span>' + esc(task.status) +
-                '</span>' +
+          '<article data-select-task="' + esc(task.id) + '" class="task-card aspect-square cursor-pointer rounded-lg border p-2 flex flex-col justify-between gap-1.5 overflow-hidden ' + cardBgClass + '">' +
+            '<div class="space-y-1 min-h-0 overflow-hidden">' +
+              '<div class="flex items-center justify-between gap-1 text-[9px] text-slate-400 leading-none">' +
+                '<span class="font-medium text-slate-300 truncate">' + esc(formatRuDate(task.date)) + '</span>' +
+                (task.updatedBy ? '<span class="text-slate-500 shrink-0">' + esc(shortAuthor(task.updatedBy)) + '</span>' : '') +
               '</div>' +
-              '<h3 class="text-[15px] font-bold text-white leading-snug break-words">' +
-                esc(compactTitle(task.title)) +
+              '<h3 class="text-[11px] font-semibold text-[#c7d2fe]/85 leading-tight break-words hyphens-auto">' +
+                esc(compactTitle(task.title)) + ' ' +
+                '<span class="inline-flex items-center gap-0.5 px-1 py-[1px] rounded text-[8.5px] font-medium border align-middle whitespace-nowrap leading-tight ' + stCfg.badge + '">' +
+                  '<span class="w-1 h-1 rounded-full ' + stCfg.dot + '"></span>' + esc(task.status) +
+                '</span>' +
               '</h3>' +
             '</div>' +
 
-            '<div class="space-y-2 shrink-0">' +
-              '<div class="flex items-center gap-2">' +
-                '<div class="flex-1 h-1.5 bg-slate-800/80 rounded-full overflow-hidden">' +
+            '<div class="space-y-1 shrink-0">' +
+              '<div class="flex items-center gap-1.5">' +
+                '<div class="flex-1 h-1 bg-slate-800 rounded-full overflow-hidden">' +
                   '<div class="progress-fill h-full rounded-full" style="width:' + prog.pct + '%"></div>' +
                 '</div>' +
-                '<span class="text-[13px] font-medium text-slate-300 shrink-0 tabular-nums">' + prog.done + '/' + prog.total + '</span>' +
+                '<span class="text-[9px] font-medium text-slate-300 shrink-0 tabular-nums">' + prog.done + '/' + prog.total + '</span>' +
               '</div>' +
-              '<div class="flex items-center justify-between gap-2 text-[13px]">' +
-                '<span class="font-bold ' + (authorKey === 'vk' ? 'text-[#64b8f8]' : (authorKey === 'al' ? 'text-lime-300' : 'text-amber-300')) + '">' + esc(shortAuthor(task.assignee)) + '</span>' +
-                '<div class="flex items-center gap-2 shrink-0">' +
-                  (vkUndone > 0 ? '<span class="text-[#64b8f8] font-medium">ВК: ' + vkUndone + '</span>' : '') +
-                  (alUndone > 0 ? '<span class="text-lime-300 font-medium">АЛ: ' + alUndone + '</span>' : '') +
+              '<div class="flex items-center justify-between gap-1 pt-1 border-t border-slate-800/70">' +
+                '<div class="flex flex-wrap items-center gap-1 min-w-0">' +
+                  '<span class="px-1 py-[1px] rounded text-[8.5px] font-medium border leading-none ' + cfg.badge + '">' + esc(cfg.short) + '</span>' +
+                  '<span class="px-1 py-[1px] rounded text-[8.5px] font-semibold border leading-none ' + pBadge + '">' + esc(shortAuthor(task.assignee)) + '</span>' +
+                '</div>' +
+                '<div class="flex items-center gap-1 text-[9px] shrink-0">' +
+                  (vkUndone > 0 ? '<span class="text-[#64b8f8] font-medium">ВК:' + vkUndone + '</span>' : '') +
+                  (alUndone > 0 ? '<span class="text-lime-300 font-medium">АЛ:' + alUndone + '</span>' : '') +
                 '</div>' +
               '</div>' +
             '</div>' +
@@ -3782,10 +3456,10 @@ font-display: swap;
         const list = getFilteredTasks();
         const container = document.getElementById('viewContainer');
         if (list.length === 0) {
-          container.innerHTML = '<div class="rounded-xl bg-slate-900/40 p-10 text-center text-[15px] text-slate-400">По текущим фильтрам задач нет. Сбрось фильтр или нажми «+ Задача».</div>';
+          container.innerHTML = '<div class="rounded-xl border border-dashed border-slate-800 bg-slate-900/40 p-8 text-center text-xs text-slate-400">По текущим фильтрам задач нет. Сбрось фильтр или нажми «+ Задача».</div>';
           return;
         }
-        container.innerHTML = '<div class="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-3">' + list.map(renderTaskCard).join('') + '</div>';
+        container.innerHTML = '<div class="grid grid-cols-[repeat(auto-fill,minmax(136px,1fr))] gap-2">' + list.map(renderTaskCard).join('') + '</div>';
       }
 
       function renderPeopleView() {
@@ -3819,27 +3493,25 @@ font-display: swap;
             const myLeft = entry.items.filter(i => !i.done);
             const myDone = entry.items.filter(i => i.done);
             const isSel = t.id === state.selectedTaskId;
-            const aKey = getAuthorAccentKey(t);
-            const rowAccent = isOverdue(t) ? 'tasks-card-overdue' : ('tasks-card-' + aKey);
             return (
-              '<div data-select-task="' + esc(t.id) + '" class="tasks-card ' + rowAccent + (isSel ? ' tasks-card-selected' : '') + ' p-3 gap-2">' +
+              '<div data-select-task="' + esc(t.id) + '" class="task-card cursor-pointer rounded-lg border p-2.5 space-y-2 ' + (isOverdue(t) ? 'bg-[#180f14] border-[#341a23]' : ('bg-slate-950/80 ' + getAuthorBorder(t, isSel))) + '">' +
                 '<div class="flex items-start justify-between gap-2">' +
-                  '<div class="text-[14px] font-semibold text-slate-100 leading-snug">' + esc(t.title) + '</div>' +
-                  '<span class="text-[13px] text-slate-400 shrink-0">' + esc(formatRuDate(t.date)) + '</span>' +
+                  '<div class="text-xs font-semibold text-slate-100 leading-snug">' + esc(t.title) + '</div>' +
+                  '<span class="text-[10px] text-slate-400 shrink-0">' + esc(formatRuDate(t.date)) + '</span>' +
                 '</div>' +
                 '<div class="flex items-center gap-2">' +
-                  '<div class="flex-1 h-1.5 bg-slate-800/80 rounded-full overflow-hidden"><div class="progress-fill h-full" style="width:' + p.pct + '%"></div></div>' +
-                  '<span class="text-[13px] text-slate-400 tabular-nums">' + myDone.length + '/' + (myDone.length + myLeft.length || p.total) + '</span>' +
+                  '<div class="flex-1 h-1 bg-slate-800 rounded-full overflow-hidden"><div class="progress-fill h-full" style="width:' + p.pct + '%"></div></div>' +
+                  '<span class="text-[10px] text-slate-400 tabular-nums">' + myDone.length + '/' + (myDone.length + myLeft.length || p.total) + '</span>' +
                 '</div>' +
                 (myLeft.length > 0 ? (
-                  '<div class="space-y-1.5 pt-0.5">' +
+                  '<div class="space-y-1 pt-0.5">' +
                     myLeft.slice(0, 3).map(ci => (
-                      '<label data-stop-select="1" class="flex items-start gap-2 text-[13px] text-[#c7d2fe]/80 hover:text-[#c7d2fe] cursor-pointer">' +
-                        '<input type="checkbox" data-toggle-task="' + esc(t.id) + '" data-toggle-item="' + esc(ci.id) + '" class="mt-0.5 rounded accent-[#007e5f]" />' +
-                        '<span class="leading-snug">' + esc(ci.text) + '</span>' +
+                      '<label data-stop-select="1" class="flex items-start gap-2 text-[11px] text-[#c7d2fe]/80 hover:text-[#c7d2fe] cursor-pointer">' +
+                        '<input type="checkbox" data-toggle-task="' + esc(t.id) + '" data-toggle-item="' + esc(ci.id) + '" class="mt-0.5 rounded border-slate-700 bg-slate-900 text-teal-500" />' +
+                        '<span class="leading-tight">' + esc(ci.text) + '</span>' +
                       '</label>'
                     )).join('') +
-                    (myLeft.length > 3 ? '<div class="text-[13px] text-slate-500 pl-5">+ ещё ' + (myLeft.length - 3) + ' п.</div>' : '') +
+                    (myLeft.length > 3 ? '<div class="text-[10px] text-slate-500 pl-5">+ ещё ' + (myLeft.length - 3) + ' п.</div>' : '') +
                   '</div>'
                 ) : '') +
               '</div>'
@@ -3847,39 +3519,39 @@ font-display: swap;
           }
 
           return (
-            '<div class="rounded-xl bg-[#11064a] p-5 space-y-4">' +
-              '<div class="flex items-center justify-between border-b border-slate-800 pb-3">' +
+            '<div class="rounded-xl border border-white/15 bg-[#11064a] p-4 space-y-3">' +
+              '<div class="flex items-center justify-between border-b border-slate-800 pb-2.5">' +
                 '<div class="flex items-center gap-2">' +
                   '<span class="w-2.5 h-2.5 rounded-full ' + dotClass + '"></span>' +
-                  '<h2 class="text-[18px] font-bold text-white">' + shortAuthor(person) + '</h2>' +
+                  '<h2 class="text-sm font-bold text-white">' + shortAuthor(person) + '</h2>' +
                 '</div>' +
-                '<div class="text-[13px] font-medium">' +
+                '<div class="text-[11px] font-medium">' +
                   '<span class="text-emerald-400">' + doneItems.length + ' готово</span>' +
-                  '<span class="text-slate-600 mx-1.5">·</span>' +
+                  '<span class="text-slate-600 mx-1">·</span>' +
                   '<span class="' + accentClass + '">' + undoneItems.length + ' в планах</span>' +
                 '</div>' +
               '</div>' +
 
               (waitingTasks.length > 0 ? (
-                '<div class="space-y-2">' +
-                  '<div class="text-[13px] font-bold text-rose-300">Ждет твоего хода (' + waitingTasks.length + ')</div>' +
+                '<div class="space-y-1.5">' +
+                  '<div class="text-[11px] font-semibold text-rose-300 uppercase tracking-wider">Ждет твоего хода (' + waitingTasks.length + ')</div>' +
                   waitingTasks.map(miniTaskRow).join('') +
                 '</div>'
               ) : '') +
 
-              '<div class="space-y-2">' +
-                '<div class="text-[13px] font-bold text-sky-300">В работе (' + activeTasks.length + ')</div>' +
-                (activeTasks.length > 0 ? activeTasks.map(miniTaskRow).join('') : '<div class="text-[13px] text-slate-500 py-1">Сейчас ничего не в работе</div>') +
+              '<div class="space-y-1.5">' +
+                '<div class="text-[11px] font-semibold text-sky-300 uppercase tracking-wider">В работе (' + activeTasks.length + ')</div>' +
+                (activeTasks.length > 0 ? activeTasks.map(miniTaskRow).join('') : '<div class="text-xs text-slate-500 italic py-1">Сейчас ничего не в работе</div>') +
               '</div>' +
 
-              '<div class="space-y-2">' +
-                '<div class="text-[13px] font-bold text-slate-400">В планах (' + plannedTasks.length + ')</div>' +
-                (plannedTasks.length > 0 ? plannedTasks.map(miniTaskRow).join('') : '<div class="text-[13px] text-slate-500 py-1">Пусто</div>') +
+              '<div class="space-y-1.5">' +
+                '<div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">В планах (' + plannedTasks.length + ')</div>' +
+                (plannedTasks.length > 0 ? plannedTasks.map(miniTaskRow).join('') : '<div class="text-xs text-slate-500 italic py-1">Пусто</div>') +
               '</div>' +
 
               (completedTasks.length > 0 ? (
-                '<div class="space-y-2">' +
-                  '<div class="text-[13px] font-bold text-emerald-400">Готово (' + completedTasks.length + ')</div>' +
+                '<div class="space-y-1.5">' +
+                  '<div class="text-[11px] font-semibold text-emerald-400 uppercase tracking-wider">Готово (' + completedTasks.length + ')</div>' +
                   completedTasks.map(miniTaskRow).join('') +
                 '</div>'
               ) : '') +
@@ -3889,20 +3561,20 @@ font-display: swap;
 
         const sharedTasks = tasks.filter(t => t.assignee === 'Оба');
         container.innerHTML =
-          '<div class="grid grid-cols-1 md:grid-cols-2 gap-4">' +
+          '<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">' +
             buildPersonColumn('Валера', 'text-[#64b8f8]', 'bg-[#4da8f2]') +
             buildPersonColumn('Алекс', 'text-lime-300', 'bg-lime-400') +
           '</div>' +
-          '<div class="rounded-xl bg-[#11064a] p-5 space-y-3">' +
+          '<div class="rounded-xl border border-white/15 bg-[#11064a] p-4 space-y-2.5">' +
             '<div class="flex items-center justify-between">' +
               '<div class="flex items-center gap-2">' +
                 '<span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>' +
-                '<h2 class="text-[18px] font-bold text-white">Совместные задачи (Оба)</h2>' +
+                '<h2 class="text-sm font-bold text-white">Совместные задачи (Оба)</h2>' +
               '</div>' +
-              '<span class="text-[13px] text-amber-300">' + sharedTasks.length + ' задач</span>' +
+              '<span class="text-xs text-amber-300">' + sharedTasks.length + ' задач</span>' +
             '</div>' +
-            '<div class="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-3">' +
-              (sharedTasks.length > 0 ? sharedTasks.map(renderTaskCard).join('') : '<div class="text-[13px] text-slate-500">Нет совместных задач по фильтру</div>') +
+            '<div class="grid grid-cols-[repeat(auto-fill,minmax(136px,1fr))] gap-2">' +
+              (sharedTasks.length > 0 ? sharedTasks.map(renderTaskCard).join('') : '<div class="text-xs text-slate-500">Нет совместных задач по фильтру</div>') +
             '</div>' +
           '</div>';
       }
@@ -4079,14 +3751,14 @@ font-display: swap;
           const dayTasks = isInMonth ? (byDate[dateIso] || []) : [];
 
           cellsHtml +=
-            '<div class="cal-cell ' +
-              (!isInMonth ? 'cal-cell-out' : (isWeekend ? 'cal-cell-weekend' : '')) +
+            '<div class="min-h-[108px] p-2 border-r border-b border-white/10 flex flex-col gap-1.5 ' +
+              (!isInMonth ? 'bg-[#07012b]/70 opacity-40' : (isWeekend ? 'bg-[#0b033b]/80' : 'bg-[#11064a]/85')) +
             '">' +
               '<div class="flex items-center justify-between">' +
                 (isInMonth
-                  ? '<span class="text-[13px] font-bold w-6 h-6 flex items-center justify-center rounded-full ' + (isToday ? 'bg-[#007e5f] text-white font-bold' : (isWeekend ? 'text-[#c7d2fe]/60' : 'text-[#c7d2fe]')) + '">' + dayNum + '</span>'
+                  ? '<span class="text-[12px] font-bold w-6 h-6 flex items-center justify-center rounded-full ' + (isToday ? 'bg-[#008b68] text-white font-bold' : (isWeekend ? 'text-[#c7d2fe]/65' : 'text-[#c7d2fe]')) + '">' + dayNum + '</span>'
                   : '<span></span>') +
-                (dayTasks.length > 0 ? '<span class="text-[12px] text-[#c7d2fe]/45 tabular-nums">' + dayTasks.length + '</span>' : '') +
+                (dayTasks.length > 0 ? '<span class="text-[11px] text-[#c7d2fe]/45 tabular-nums">' + dayTasks.length + '</span>' : '') +
               '</div>' +
               '<div class="space-y-1 flex-1">' +
                 dayTasks.map(t => {
@@ -4095,17 +3767,14 @@ font-display: swap;
                   const isBlocked = isWaitingForSecond(t);
                   const isDone = t.status === 'Готово';
                   const overdue = isOverdue(t);
-                  const aKey = getAuthorAccentKey(t);
                   const isOtherAuthor = t.assignee !== 'Оба' && getTaskAuthorKey(t) !== state.actor;
-                  const opacityCls = isSel ? '' : (isOtherAuthor ? ' opacity-[0.18] hover:opacity-100' : '');
-                  const calCls = 'cal-item ' +
-                    (overdue ? 'cal-item-overdue' : ('cal-item-' + aKey)) +
-                    (isSel ? ' cal-item-selected' : '') +
-                    (isDone ? ' cal-item-done' : '') +
-                    opacityCls;
+                  const opacityCls = isSel ? '' : (isOtherAuthor ? ' opacity-[0.15] blur-[0.75px] hover:opacity-100 hover:blur-none' : (isDone ? ' opacity-80 hover:opacity-100' : ''));
+                  const calCls = (overdue
+                    ? (isSel ? 'bg-[#23131a] border-[#6b3042] text-[#c7d2fe]' : 'bg-[#170e13] border-[#331a22] text-[#c7d2fe]/80 hover:border-[#4c2432]')
+                    : ((isSel ? 'bg-slate-900 text-[#c7d2fe] ' : (isDone ? 'bg-slate-950/70 text-slate-400 line-through ' : 'bg-slate-950/85 text-[#c7d2fe]/80 ')) + getAuthorBorder(t, isSel))) + opacityCls;
                   return (
-                    '<button type="button" data-select-task="' + esc(t.id) + '" title="' + esc(t.title + ' · ' + t.status + ' · ' + shortAuthor(t.assignee)) + '" class="' + calCls + '">' +
-                      '<span class="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 ' + (isBlocked ? 'bg-rose-400 animate-pulse' : (overdue ? 'bg-rose-400' : cfg.dot)) + '"></span>' +
+                    '<button type="button" data-select-task="' + esc(t.id) + '" title="' + esc(t.title + ' · ' + t.status + ' · ' + shortAuthor(t.assignee)) + '" class="w-full text-left px-1.5 py-1 rounded-md border text-[11px] leading-tight transition-all flex items-start gap-1.5 ' + calCls + '">' +
+                      '<span class="w-1.5 h-1.5 rounded-full mt-1 shrink-0 ' + (isBlocked ? 'bg-rose-400 animate-pulse' : (overdue ? 'bg-rose-500/70' : cfg.dot)) + '"></span>' +
                       '<span class="line-clamp-2 break-words">' + esc(compactTitle(t.title)) + '</span>' +
                     '</button>'
                   );
@@ -4113,27 +3782,26 @@ font-display: swap;
                 (isInMonth && repeatsByDate[dateIso] ? repeatsByDate[dateIso].map(rep => {
                   const src = rep.src;
                   const cfg = TYPE_CONFIG[src.type] || TYPE_CONFIG.custom_event;
-                  const aKey = getAuthorAccentKey(src);
                   const isOtherAuthor = src.assignee !== 'Оба' && getTaskAuthorKey(src) !== state.actor;
-                  const opacityCls = isOtherAuthor ? ' opacity-[0.18] hover:opacity-100' : '';
+                  const opacityCls = isOtherAuthor ? ' opacity-[0.15] blur-[0.75px] hover:opacity-100 hover:blur-none' : '';
                   const ruleLabel = src.repeat === 'daily' ? 'ежедневно' : (src.repeat === 'weekly' ? 'еженедельно' : 'ежемесячно');
                   const displayTitle = rep.title || src.title;
                   return (
-                    '<button type="button" data-open-repeat="' + esc(src.id) + '" data-repeat-date="' + rep.date + '" title="' + esc('Повтор (' + ruleLabel + '): ' + displayTitle + '. Кликни, чтобы открыть и отредактировать') + '" class="cal-item cal-item-stub cal-item-' + aKey + opacityCls + '">' +
-                      '<span class="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 ' + cfg.dot + '"></span>' +
+                    '<button type="button" data-open-repeat="' + esc(src.id) + '" data-repeat-date="' + rep.date + '" title="' + esc('Повтор (' + ruleLabel + '): ' + displayTitle + '. Кликни, чтобы открыть и отредактировать') + '" class="w-full text-left px-1.5 py-1 rounded-md border border-dashed text-[11px] leading-tight transition-all flex items-start gap-1.5 bg-slate-950/85 text-[#c7d2fe]/80 ' + getAuthorBorder(src, false) + opacityCls + '">' +
+                      '<span class="w-1.5 h-1.5 rounded-full mt-1 shrink-0 ' + cfg.dot + '"></span>' +
                       '<span class="line-clamp-2 break-words"><span class="opacity-70 mr-0.5">↻</span>' + esc(compactTitle(displayTitle)) + '</span>' +
                     '</button>'
                   );
                 }).join('') : '') +
                 (isInMonth && pollStubByDate[dateIso] ? (
-                  '<button type="button" data-create-stub-type="poll" data-create-stub-date="' + dateIso + '" data-create-stub-source="' + esc(pollStubByDate[dateIso].streamTitle) + '" data-create-stub-stream-id="' + esc(pollStubByDate[dateIso].streamId || '') + '" data-create-stub-title="' + esc(pollStubByDate[dateIso].pollTitle) + '" title="' + esc(pollStubByDate[dateIso].pollTitle + ' (+3 дня после эфира ' + formatRuDate(pollStubByDate[dateIso].streamDate) + '). Кликни, чтобы открыть и отредактировать') + '" class="cal-item cal-item-stub cal-item-both">' +
-                    '<span class="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 ' + TYPE_CONFIG.poll.dot + '"></span>' +
+                  '<button type="button" data-create-stub-type="poll" data-create-stub-date="' + dateIso + '" data-create-stub-source="' + esc(pollStubByDate[dateIso].streamTitle) + '" data-create-stub-stream-id="' + esc(pollStubByDate[dateIso].streamId || '') + '" data-create-stub-title="' + esc(pollStubByDate[dateIso].pollTitle) + '" title="' + esc(pollStubByDate[dateIso].pollTitle + ' (+3 дня после эфира ' + formatRuDate(pollStubByDate[dateIso].streamDate) + '). Кликни, чтобы открыть и отредактировать') + '" class="w-full text-left px-1.5 py-1 rounded-md border border-dashed text-[11px] leading-tight transition-all flex items-start gap-1.5 bg-slate-950/85 text-[#c7d2fe]/80 ' + getAuthorBorder({ assignee: 'Оба', createdBy: state.actor }, false) + '">' +
+                    '<span class="w-1.5 h-1.5 rounded-full mt-1 shrink-0 ' + TYPE_CONFIG.poll.dot + '"></span>' +
                     '<span class="line-clamp-2 break-words"><span class="opacity-70 mr-0.5">↻</span>' + esc(compactTitle(pollStubByDate[dateIso].pollTitle)) + '</span>' +
                   '</button>'
                 ) : '') +
                 (isInMonth && showNewsStubs && dateIso >= todayIso && !newsDays.has(dateIso) ? (
-                  '<button type="button" data-create-stub-type="daily_news" data-create-stub-date="' + dateIso + '" title="Повтор (ежедневно): Новость по актуальному шаблону. Кликни, чтобы открыть и отредактировать" class="cal-item cal-item-stub cal-item-vk' + (state.actor !== 'Валера' ? ' opacity-[0.18] hover:opacity-100' : '') + '">' +
-                    '<span class="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 ' + TYPE_CONFIG.daily_news.dot + '"></span>' +
+                  '<button type="button" data-create-stub-type="daily_news" data-create-stub-date="' + dateIso + '" title="Повтор (ежедневно): Новость по актуальному шаблону. Кликни, чтобы открыть и отредактировать" class="w-full text-left px-1.5 py-1 rounded-md border border-dashed text-[11px] leading-tight transition-all flex items-start gap-1.5 bg-slate-950/85 text-[#c7d2fe]/80 ' + getAuthorBorder({ assignee: 'Валера', createdBy: 'Валера' }, false) + (state.actor !== 'Валера' ? ' opacity-[0.15] blur-[0.75px] hover:opacity-100 hover:blur-none' : '') + '">' +
+                    '<span class="w-1.5 h-1.5 rounded-full mt-1 shrink-0 ' + TYPE_CONFIG.daily_news.dot + '"></span>' +
                     '<span class="truncate"><span class="opacity-70 mr-0.5">↻</span>Новость</span>' +
                   '</button>'
                 ) : '') +
@@ -4142,41 +3810,43 @@ font-display: swap;
         }
 
         container.innerHTML =
-          '<div class="cal-shell">' +
-            '<div class="cal-topbar">' +
+          '<div class="bg-[#11064a] border border-white/15 rounded-xl overflow-hidden">' +
+            '<div class="px-4 py-3 border-b border-white/14 flex flex-wrap items-center justify-between gap-2 bg-[#11064a]">' +
               '<div class="flex items-center gap-2">' +
-                '<button type="button" data-cal-nav="-1" class="cal-nav-btn">&larr;</button>' +
-                '<h2 class="text-[18px] font-bold text-white tracking-tight min-w-[155px] text-center">' + monthNames[month] + ' ' + year + '</h2>' +
-                '<button type="button" data-cal-nav="1" class="cal-nav-btn">&rarr;</button>' +
-                '<button type="button" data-cal-nav="today" class="cal-nav-btn text-[#6ee7b7]">Сегодня</button>' +
+                '<button type="button" data-cal-nav="-1" class="px-2.5 py-1 rounded-lg bg-[#080230] text-[#c7d2fe] hover:text-white hover:bg-[#180b5e] text-[13px] font-bold transition-colors">&larr;</button>' +
+                '<h2 class="text-[18px] font-bold text-white tracking-tight min-w-[150px] text-center">' + monthNames[month] + ' ' + year + '</h2>' +
+                '<button type="button" data-cal-nav="1" class="px-2.5 py-1 rounded-lg bg-[#080230] text-[#c7d2fe] hover:text-white hover:bg-[#180b5e] text-[13px] font-bold transition-colors">&rarr;</button>' +
+                '<button type="button" data-cal-nav="today" class="px-3 py-1 rounded-lg bg-[#080230] text-[#6ee7b7] hover:bg-[#180b5e] text-[13px] font-bold transition-colors">Сегодня</button>' +
               '</div>' +
-              '<div class="flex items-center gap-3 text-[13px] text-[#c7d2fe]/80">' +
+              '<div class="flex items-center gap-2.5 text-[13px] text-[#c7d2fe]/80">' +
                 (datelessTasks.length > 0
-                  ? '<button type="button" data-toggle-dateless="1" class="tasks-pill-btn' + (state.showDatelessDrawer ? ' is-active' : '') + '">Без даты: ' + datelessTasks.length + '</button>'
+                  ? '<button type="button" data-toggle-dateless="1" class="px-2.5 py-1 rounded-lg text-[13px] font-bold transition-colors ' +
+                      (state.showDatelessDrawer ? 'bg-[#008b68] text-white' : 'bg-[#080230] text-[#c7d2fe] hover:bg-[#180b5e]') +
+                    '">Без даты: ' + datelessTasks.length + '</button>'
                   : '') +
                 '<span>В этом месяце: <strong class="text-white">' + monthCount + '</strong></span>' +
               '</div>' +
             '</div>' +
             '<div class="overflow-x-auto">' +
               '<div class="min-w-[620px]">' +
-                '<div class="cal-weekdays">' +
-                  weekdays.map((w, idx) => '<div class="cal-weekday' + (idx >= 5 ? ' is-weekend' : '') + '">' + w + '</div>').join('') +
+                '<div class="grid grid-cols-7 border-b border-white/14 bg-[#080230]">' +
+                  weekdays.map((w, idx) => '<div class="px-2 py-2 text-[13px] font-bold text-center border-r border-white/10 last:border-r-0 ' + (idx >= 5 ? 'text-[#c7d2fe]/60' : 'text-[#c7d2fe]/90') + '">' + w + '</div>').join('') +
                 '</div>' +
                 '<div class="grid grid-cols-7">' + cellsHtml + '</div>' +
               '</div>' +
             '</div>' +
             (state.showDatelessDrawer && datelessTasks.length > 0 ? (
-              '<div class="border-t border-white/10 bg-[#080230] p-4 space-y-2.5">' +
-                '<div class="text-[13px] font-bold text-slate-400">Задачи без даты (' + datelessTasks.length + ')</div>' +
-                '<div class="flex flex-wrap gap-2">' +
+              '<div class="border-t border-white/14 bg-[#080230] p-3.5 space-y-2">' +
+                '<div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Задачи без даты (' + datelessTasks.length + ')</div>' +
+                '<div class="flex flex-wrap gap-1.5">' +
                   datelessTasks.map(t => {
                     const cfg = TYPE_CONFIG[t.type] || TYPE_CONFIG.custom_event;
                     const isSel = t.id === state.selectedTaskId;
-                    const aKey = getAuthorAccentKey(t);
                     const isOtherAuthor = t.assignee !== 'Оба' && getTaskAuthorKey(t) !== state.actor;
-                    const opacityCls = (!isSel && isOtherAuthor) ? ' opacity-[0.18] hover:opacity-100' : '';
-                    return '<button type="button" data-select-task="' + esc(t.id) + '" class="cal-item w-auto px-3 py-1.5 text-[13px] items-center cal-item-' + aKey + (isSel ? ' cal-item-selected' : '') + opacityCls + '">' +
-                      '<span class="w-1.5 h-1.5 rounded-full ' + cfg.dot + '"></span><span>' + esc(compactTitle(t.title)) + '</span></button>';
+                    const opacityCls = (!isSel && isOtherAuthor) ? ' opacity-[0.15] blur-[0.75px] hover:opacity-100 hover:blur-none' : '';
+                    return '<button type="button" data-select-task="' + esc(t.id) + '" class="px-2.5 py-1.5 rounded-lg border text-xs flex items-center gap-1.5 transition-all ' +
+                      (isSel ? 'bg-slate-800 text-[#c7d2fe] ' : 'bg-slate-900 text-[#c7d2fe]/80 ') + getAuthorBorder(t, isSel) + opacityCls +
+                      '"><span class="w-1.5 h-1.5 rounded-full ' + cfg.dot + '"></span><span>' + esc(compactTitle(t.title)) + '</span></button>';
                   }).join('') +
                 '</div>' +
               '</div>'
@@ -4194,23 +3864,25 @@ font-display: swap;
           const c = TYPE_CONFIG[k];
           const active = k === selType;
           const cnt = (state.templates[k] || []).length;
-          return '<button type="button" data-tpl-type="' + k + '" class="tasks-pill-btn' + (active ? ' is-active' : '') + '">' + esc(c.label) + ' <span class="opacity-70 font-normal">' + cnt + '</span></button>';
+          return '<button type="button" data-tpl-type="' + k + '" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ' +
+            (active ? 'bg-teal-600 text-white border-teal-500' : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700') +
+            '">' + esc(c.label) + ' (' + cnt + ')</button>';
         }).join('');
 
         container.innerHTML =
-          '<div class="rounded-xl bg-[#11064a] p-5 space-y-4">' +
-            '<div class="flex flex-wrap gap-2">' + pills + '</div>' +
-            '<div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-4">' +
+          '<div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-4">' +
+            '<div class="flex flex-wrap gap-1.5">' + pills + '</div>' +
+            '<div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-3">' +
               '<div>' +
-                '<h2 class="text-[18px] font-bold text-white">Шаблон: ' + esc(cfg.label) + '</h2>' +
-                '<p class="text-[13px] text-slate-400 mt-0.5">Одна строка — один пункт чеклиста. Изменения синхронизируются с листом «Шаблоны_Задач».</p>' +
+                '<h2 class="text-sm font-bold text-white">Шаблон: ' + esc(cfg.label) + '</h2>' +
+                '<p class="text-xs text-slate-400">Одна строка — один пункт чеклиста. Изменения синхронизируются с листом «Шаблоны_Задач».</p>' +
               '</div>' +
               '<div class="flex items-center gap-2">' +
-                '<button type="button" id="saveTemplateBtn" class="btn-accent px-4 py-2 rounded-lg text-[13px] font-bold">Сохранить шаблон</button>' +
-                '<button type="button" id="propagateTemplateBtn" class="tasks-pill-btn px-3.5 py-2">Обновить пустые задачи этого типа</button>' +
+                '<button type="button" id="saveTemplateBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white">Сохранить шаблон</button>' +
+                '<button type="button" id="propagateTemplateBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200">Обновить пустые задачи этого типа</button>' +
               '</div>' +
             '</div>' +
-            '<textarea id="templateEditorTextarea" rows="16" class="tasks-field leading-relaxed">' + esc(items.join('\n')) + '</textarea>' +
+            '<textarea id="templateEditorTextarea" rows="16" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs text-slate-100 font-mono leading-relaxed focus:outline-none focus:border-teal-500">' + esc(items.join('\n')) + '</textarea>' +
           '</div>';
       }
 
@@ -4264,7 +3936,7 @@ font-display: swap;
 
       function buildInspectorHtml(task, isMobile) {
         if (!task) {
-          return '<div class="p-8 text-center text-[14px] text-slate-500">Выбери любую задачу слева, чтобы открыть чеклист, назначить ответственного по пунктам и обновить статус.</div>';
+          return '<div class="p-8 text-center text-xs text-slate-500">Выбери любую задачу слева, чтобы открыть чеклист, назначить ответственного по пунктам и обновить статус.</div>';
         }
         const prog = getProgress(task);
         const cl = task.checklist || [];
@@ -4276,41 +3948,42 @@ font-display: swap;
         const filteredItems = rawFiltered.filter(c => !c.done).concat(rawFiltered.filter(c => c.done));
         const overdue = isOverdue(task);
         const hdrCls = overdue ? 'bg-[#1a1015] border-[#361b24]' : 'bg-slate-900 border-slate-800';
-        const listCls = overdue ? 'bg-[#130b0f]/80' : 'bg-slate-900';
+        const listCls = overdue ? 'bg-[#130b0f]/80' : 'bg-slate-950/40';
+        const itemCls = overdue ? 'border-[#381d26]/80 bg-[#1e1218]/80 hover:border-[#522736]' : 'border-slate-800/70 bg-slate-900/70 hover:border-slate-700';
 
         return (
-          '<div class="p-5 border-b space-y-4 shrink-0 ' + hdrCls + '">' +
-            '<div class="flex items-start justify-between gap-3">' +
-              '<textarea data-edit-field="title" rows="2" class="flex-1 bg-transparent text-[18px] font-bold text-white border-b border-transparent focus:border-[#007e5f] focus:outline-none pb-0.5 resize-none leading-snug">' + esc(task.title) + '</textarea>' +
-              '<div class="flex items-center gap-2 shrink-0">' +
+          '<div class="p-4 border-b space-y-3 shrink-0 ' + hdrCls + '">' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<textarea data-edit-field="title" rows="2" class="flex-1 bg-transparent text-sm sm:text-base font-bold text-white border-b border-transparent focus:border-teal-500 focus:outline-none pb-0.5 resize-none leading-snug">' + esc(task.title) + '</textarea>' +
+              '<div class="flex items-center gap-1.5 shrink-0">' +
                 '<button type="button" id="saveInspectorTaskBtn"' +
                   ((state.inspectorDirtyTaskId === task.id && !state.inspectorSaving)
-                    ? ' title="Сохранить изменения карточки" class="btn-accent px-3.5 py-1.5 rounded-lg text-[13px] font-bold whitespace-nowrap shrink-0 cursor-pointer"'
+                    ? ' title="Сохранить изменения карточки" class="btn-accent px-3 py-1 rounded-lg text-[12px] font-bold whitespace-nowrap transition-all shrink-0 cursor-pointer"'
                     : (state.inspectorSaving
-                      ? ' disabled title="Идёт сохранение…" class="btn-accent px-3.5 py-1.5 rounded-lg text-[13px] font-bold whitespace-nowrap opacity-80 cursor-wait shrink-0"'
-                      : ' disabled title="Нет несохранённых изменений" class="px-3.5 py-1.5 rounded-lg text-[13px] font-semibold bg-slate-800/60 text-slate-500 opacity-60 cursor-not-allowed whitespace-nowrap shrink-0"')) +
+                      ? ' disabled title="Идёт сохранение…" class="btn-accent px-3 py-1 rounded-lg text-[12px] font-bold whitespace-nowrap opacity-80 cursor-wait shrink-0"'
+                      : ' disabled title="Нет несохранённых изменений" class="px-3 py-1 rounded-lg text-[12px] font-semibold bg-slate-800/70 text-slate-500 border border-slate-700/60 opacity-60 cursor-not-allowed whitespace-nowrap shrink-0"')) +
                 '>' + (state.inspectorSaving ? 'Сохранение…' : 'Сохранить') + '</button>' +
-                '<button type="button" id="closeInspectorBtn" title="Закрыть карточку" class="text-slate-400 hover:text-white text-xl leading-none px-1.5 py-0.5 rounded-lg hover:bg-slate-800/70 transition-colors shrink-0">&times;</button>' +
+                '<button type="button" id="closeInspectorBtn" title="Закрыть карточку" class="text-slate-400 hover:text-white text-xl leading-none px-1.5 py-0.5 rounded-md hover:bg-slate-800/70 transition-colors shrink-0">&times;</button>' +
               '</div>' +
             '</div>' +
 
-            '<div class="space-y-3 text-[13px]">' +
-              '<div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">' +
+            '<div class="space-y-2 text-xs">' +
+              '<div class="grid grid-cols-2 sm:grid-cols-3 gap-2">' +
                 '<div>' +
-                  '<label class="block text-[13px] text-slate-400 mb-1">Статус</label>' +
-                  '<select data-edit-field="status" class="tasks-field py-1.5 text-[13px]">' +
+                  '<label class="block text-[10px] text-slate-500 mb-0.5">Статус</label>' +
+                  '<select data-edit-field="status" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-slate-100 focus:outline-none focus:border-teal-500">' +
                     ['В планах', 'В работе', 'Ждет второго', 'Готово'].map(s => '<option value="' + s + '"' + (((task.status === 'Ждёт второго' ? 'Ждет второго' : task.status) === s) ? ' selected' : '') + '>' + s + '</option>').join('') +
                   '</select>' +
                 '</div>' +
                 '<div>' +
-                  '<label class="block text-[13px] text-slate-400 mb-1">Ответственный</label>' +
-                  '<select data-edit-field="assignee" class="tasks-field py-1.5 text-[13px]">' +
+                  '<label class="block text-[10px] text-slate-500 mb-0.5">Ответственный</label>' +
+                  '<select data-edit-field="assignee" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-slate-100 focus:outline-none focus:border-teal-500">' +
                     ['Валера', 'Алекс', 'Оба'].map(p => '<option value="' + p + '"' + (task.assignee === p ? ' selected' : '') + '>' + shortAuthor(p) + '</option>').join('') +
                   '</select>' +
                 '</div>' +
                 '<div class="col-span-2 sm:col-span-1">' +
-                  '<label class="block text-[13px] text-slate-400 mb-1">Тип</label>' +
-                  '<select data-edit-field="type" class="tasks-field py-1.5 text-[13px]">' +
+                  '<label class="block text-[10px] text-slate-500 mb-0.5">Тип</label>' +
+                  '<select data-edit-field="type" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-slate-100 focus:outline-none focus:border-teal-500">' +
                     Object.keys(TYPE_CONFIG).map(k => '<option value="' + k + '"' + (task.type === k ? ' selected' : '') + '>' + esc(TYPE_CONFIG[k].short) + '</option>').join('') +
                   '</select>' +
                 '</div>' +
@@ -4325,37 +3998,41 @@ font-display: swap;
                 ];
                 const quickTimes = ['12:00', '18:00', '19:00', '20:00', '21:00'];
                 return (
-                  '<div class="inspector-deadline-section space-y-2.5">' +
+                  '<div class="rounded-lg border border-slate-800 bg-slate-950/60 p-2.5 space-y-2">' +
                     '<div class="flex items-center justify-between gap-2 flex-wrap">' +
-                      '<div class="flex items-center gap-2 min-w-0">' +
-                        '<span class="text-[13px] text-slate-400 font-semibold">Дедлайн:</span>' +
-                        '<span class="text-[13px] truncate ' + dl.cls + '">' + esc(dl.text) + '</span>' +
+                      '<div class="flex items-center gap-1.5 min-w-0">' +
+                        '<span class="text-[10px] uppercase tracking-wide text-slate-500 font-semibold">Дедлайн:</span>' +
+                        '<span class="text-[12px] truncate ' + dl.cls + '">' + esc(dl.text) + '</span>' +
                       '</div>' +
                       ((task.date || task.time)
-                        ? '<button type="button" data-clear-date="1" title="Удалить дату и время дедлайна (сделать без даты)" class="text-[13px] text-rose-300/90 hover:text-rose-300 hover:underline leading-none shrink-0">Удалить дату дедлайна</button>'
+                        ? '<button type="button" data-clear-date="1" title="Удалить дату и время дедлайна (сделать без даты)" class="text-[11px] text-rose-300/90 hover:text-rose-300 hover:underline leading-none shrink-0">Удалить дату дедлайна</button>'
                         : '') +
                     '</div>' +
-                    '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+                    '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
                       '<div>' +
-                        '<label class="block text-[13px] text-slate-400 mb-1">Дата</label>' +
-                        '<input data-edit-field="date" data-open-picker="1" type="date" value="' + esc(task.date || '') + '" class="tasks-field py-1.5 text-[13px]" />' +
-                        '<div class="flex items-center gap-1.5 flex-wrap mt-2">' +
+                        '<label class="block text-[10px] text-slate-500 mb-1">Дата</label>' +
+                        '<input data-edit-field="date" data-open-picker="1" type="date" value="' + esc(task.date || '') + '" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-[12px] text-slate-100 focus:outline-none focus:border-teal-500" />' +
+                        '<div class="flex items-center gap-1 flex-wrap mt-1.5">' +
                           quickDates.map(qd => {
                             const act = task.date === qd.iso;
-                            return '<button type="button" data-quick-date="' + qd.iso + '" class="tasks-pill-btn py-1 px-2.5 text-[12px]' + (act ? ' is-active' : '') + '">' + qd.label + '</button>';
+                            return '<button type="button" data-quick-date="' + qd.iso + '" class="px-2 py-0.5 rounded-md text-[10px] font-medium transition-colors ' +
+                              (act ? 'bg-teal-600 text-white' : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white') +
+                            '">' + qd.label + '</button>';
                           }).join('') +
                         '</div>' +
                       '</div>' +
                       '<div>' +
-                        '<label class="block text-[13px] text-slate-400 mb-1">Время (необязательно)</label>' +
-                        '<input data-edit-field="time" data-open-picker="1" type="time" value="' + esc(task.time || '') + '" class="tasks-field py-1.5 text-[13px]" />' +
-                        '<div class="flex items-center gap-1.5 flex-wrap mt-2">' +
+                        '<label class="block text-[10px] text-slate-500 mb-1">Время (необязательно)</label>' +
+                        '<input data-edit-field="time" data-open-picker="1" type="time" value="' + esc(task.time || '') + '" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-[12px] text-slate-100 focus:outline-none focus:border-teal-500" />' +
+                        '<div class="flex items-center gap-1 flex-wrap mt-1.5">' +
                           quickTimes.map(qt => {
                             const act = task.time === qt;
-                            return '<button type="button" data-quick-time="' + qt + '" class="tasks-pill-btn py-1 px-2.5 text-[12px] tabular-nums' + (act ? ' is-active' : '') + '">' + qt + '</button>';
+                            return '<button type="button" data-quick-time="' + qt + '" class="px-2 py-0.5 rounded-md text-[10px] font-medium tabular-nums transition-colors ' +
+                              (act ? 'bg-teal-600 text-white' : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white') +
+                            '">' + qt + '</button>';
                           }).join('') +
                           (task.time
-                            ? '<button type="button" data-quick-time="" title="Убрать только время, оставить дату" class="tasks-pill-btn py-1 px-2.5 text-[12px] hover:text-rose-300">без времени</button>'
+                            ? '<button type="button" data-quick-time="" title="Убрать только время, оставить дату" class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-800/60 text-slate-400 hover:text-rose-300 transition-colors">без времени</button>'
                             : '') +
                         '</div>' +
                       '</div>' +
@@ -4365,65 +4042,68 @@ font-display: swap;
               })() +
             '</div>' +
 
-            '<div class="space-y-2 pt-1">' +
-              '<div class="flex items-center justify-between gap-2 flex-wrap text-[13px]">' +
-                '<span class="font-bold text-slate-200">Чеклист: ' + prog.done + ' / ' + prog.total + ' (' + prog.pct + '%)</span>' +
-                '<div class="flex items-center gap-1.5">' +
-                  '<button type="button" data-cl-filter="all" class="tasks-pill-btn py-1 px-2.5 text-[12px]' + (state.checklistFilter === 'all' ? ' is-active' : '') + '">Все</button>' +
-                  '<button type="button" data-cl-filter="mine" class="tasks-pill-btn py-1 px-2.5 text-[12px]' + (state.checklistFilter === 'mine' ? ' is-active' : '') + '">Мои</button>' +
-                  '<button type="button" data-cl-filter="undone" class="tasks-pill-btn py-1 px-2.5 text-[12px]' + (state.checklistFilter === 'undone' ? ' is-active' : '') + '">Осталось</button>' +
-                  '<button type="button" data-open-bulk="1" class="tasks-pill-btn py-1 px-2.5 text-[12px] text-teal-300 ml-1">Списком</button>' +
+            '<div class="space-y-1.5">' +
+              '<div class="flex items-center justify-between text-xs">' +
+                '<span class="font-semibold text-slate-200">Чеклист: ' + prog.done + ' / ' + prog.total + ' (' + prog.pct + '%)</span>' +
+                '<div class="flex items-center gap-1">' +
+                  '<button type="button" data-cl-filter="all" class="px-2 py-0.5 rounded text-[10px] ' + (state.checklistFilter === 'all' ? 'bg-teal-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-white') + '">Все</button>' +
+                  '<button type="button" data-cl-filter="mine" class="px-2 py-0.5 rounded text-[10px] ' + (state.checklistFilter === 'mine' ? 'bg-teal-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-white') + '">Мои</button>' +
+                  '<button type="button" data-cl-filter="undone" class="px-2 py-0.5 rounded text-[10px] ' + (state.checklistFilter === 'undone' ? 'bg-teal-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-white') + '">Осталось</button>' +
+                  '<button type="button" data-open-bulk="1" class="px-2 py-0.5 rounded text-[10px] bg-slate-800 text-teal-300 hover:bg-slate-700 ml-1">Списком</button>' +
                 '</div>' +
               '</div>' +
-              '<div class="h-1.5 bg-slate-800/80 rounded-full overflow-hidden">' +
+              '<div class="h-1.5 bg-slate-800 rounded-full overflow-hidden">' +
                 '<div class="progress-fill h-full rounded-full" style="width:' + prog.pct + '%"></div>' +
               '</div>' +
             '</div>' +
           '</div>' +
 
-          '<div data-inspector-checklist="1" class="flex-1 overflow-y-auto px-5 py-2 ' + listCls + '">' +
+          '<div data-inspector-checklist="1" class="flex-1 overflow-y-auto p-3 space-y-1.5 ' + listCls + '">' +
             (filteredItems.length === 0
-              ? '<div class="text-center text-[13px] text-slate-500 py-8">Пунктов нет. Добавь ниже или загрузи списком.</div>'
+              ? '<div class="text-center text-xs text-slate-500 py-6">Пунктов нет. Добавь ниже или загрузи списком.</div>'
               : filteredItems.map(c => {
                   const pShort = c.assignee === 'Валера' ? 'ВК' : (c.assignee === 'Алекс' ? 'АЛ' : 'Оба');
-                  const pColor = c.assignee === 'Валера' ? 'text-[#64b8f8]' : (c.assignee === 'Алекс' ? 'text-lime-300' : 'text-amber-300');
+                  const pCls = PERSON_BADGE[c.assignee] || PERSON_BADGE['Валера'];
                   return (
-                    '<div class="group inspector-check-row">' +
-                      '<input type="checkbox" data-toggle-task="' + esc(task.id) + '" data-toggle-item="' + esc(c.id) + '" ' + (c.done ? 'checked' : '') + ' class="mt-1 rounded accent-[#007e5f] cursor-pointer shrink-0" />' +
+                    '<div class="group flex items-start gap-2 rounded-lg border px-2.5 py-2 transition-colors ' + itemCls + '">' +
+                      '<input type="checkbox" data-toggle-task="' + esc(task.id) + '" data-toggle-item="' + esc(c.id) + '" ' + (c.done ? 'checked' : '') + ' class="mt-0.5 rounded border-slate-600 bg-slate-950 text-teal-500 cursor-pointer shrink-0" />' +
                       '<div class="flex-1 min-w-0">' +
-                        '<div class="text-[14px] leading-snug ' + (c.done ? 'line-through text-slate-500' : 'text-[#edf0ff]/90') + '">' + esc(c.text) + '</div>' +
-                        (c.done && c.updatedBy ? '<div class="text-[12px] text-slate-500 mt-0.5">Отметил ' + esc(shortAuthor(c.updatedBy)) + (c.updatedAt ? ', ' + esc(shortStamp(c.updatedAt)) : '') + '</div>' : '') +
+                        '<div class="text-xs leading-snug ' + (c.done ? 'line-through text-slate-500' : 'text-[#c7d2fe]/80') + '">' + esc(c.text) + '</div>' +
+                        (c.done && c.updatedBy ? '<div class="text-[10px] text-slate-500 mt-0.5">Отметил ' + esc(shortAuthor(c.updatedBy)) + (c.updatedAt ? ', ' + esc(shortStamp(c.updatedAt)) : '') + '</div>' : '') +
                       '</div>' +
-                      '<button type="button" title="Сменить ответственного за пункт" data-cycle-assignee="' + esc(c.id) + '" class="shrink-0 px-2 py-0.5 rounded-md text-[12px] font-bold bg-slate-800/60 hover:bg-slate-800 transition-colors ' + pColor + '">' + pShort + '</button>' +
-                      '<button type="button" title="Удалить пункт" data-delete-item="' + esc(c.id) + '" class="shrink-0 text-slate-500 hover:text-rose-400 text-base leading-none px-1 opacity-60 group-hover:opacity-100 transition-opacity">&times;</button>' +
+                      '<button type="button" title="Сменить ответственного за пункт" data-cycle-assignee="' + esc(c.id) + '" class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-semibold border ' + pCls + '">' + pShort + '</button>' +
+                      '<button type="button" title="Удалить пункт" data-delete-item="' + esc(c.id) + '" class="shrink-0 text-slate-600 hover:text-rose-400 text-xs px-1 opacity-70 group-hover:opacity-100">&times;</button>' +
                     '</div>'
                   );
                 }).join('')
             ) +
           '</div>' +
 
-          '<div class="p-4 border-t space-y-3 shrink-0 ' + hdrCls + '">' +
-            '<form data-add-item-form="1" class="flex items-center gap-2">' +
-              '<input type="text" data-add-item-input="1" placeholder="Добавить пункт чеклиста..." class="tasks-field flex-1 py-1.5 text-[13px]" />' +
-              '<select data-add-item-assignee="1" class="tasks-field w-auto py-1.5 text-[13px]">' +
+          '<div class="p-3 border-t space-y-2.5 shrink-0 ' + hdrCls + '">' +
+            '<form data-add-item-form="1" class="flex items-center gap-1.5">' +
+              '<input type="text" data-add-item-input="1" placeholder="Добавить пункт чеклиста..." class="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-teal-500" />' +
+              '<select data-add-item-assignee="1" class="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-slate-200">' +
                 '<option value="Валера"' + (((task.createdBy === 'Алекс' || task.assignee === 'Алекс') ? 'Алекс' : (task.createdBy || state.actor)) === 'Валера' ? ' selected' : '') + '>ВК</option>' +
                 '<option value="Алекс"' + (((task.createdBy === 'Алекс' || task.assignee === 'Алекс') ? 'Алекс' : (task.createdBy || state.actor)) === 'Алекс' ? ' selected' : '') + '>АЛ</option>' +
                 '<option value="Оба">Оба</option>' +
               '</select>' +
-              '<button type="submit" class="btn-accent px-3 py-1.5 rounded-lg text-[14px] font-bold">+</button>' +
+              '<button type="submit" class="px-2.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold">+</button>' +
             '</form>' +
-            '<div class="pt-2 border-t border-slate-800 flex items-center justify-between gap-2 flex-wrap text-[13px]">' +
-              '<button type="button" data-delete-task="' + esc(task.id) + '" class="px-3 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 font-semibold transition-colors">Удалить задачу</button>' +
-              '<div class="flex items-center gap-2 flex-wrap">' +
-                '<span class="text-slate-400 font-medium">↻ Повторить</span>' +
-                (!task.date ? '<span class="text-[12px] text-slate-500">(укажите дату)</span>' : '') +
-                '<select data-edit-repeat="1"' + (!task.date ? ' disabled' : '') + ' class="tasks-field w-auto py-1 text-[13px] disabled:opacity-45">' +
-                  '<option value=""' + (!task.repeat ? ' selected' : '') + '>Не повторять</option>' +
-                  '<option value="daily"' + (task.repeat === 'daily' ? ' selected' : '') + '>Ежедневно</option>' +
-                  '<option value="weekly"' + (task.repeat === 'weekly' ? ' selected' : '') + '>Еженедельно</option>' +
-                  '<option value="monthly"' + (task.repeat === 'monthly' ? ' selected' : '') + '>Ежемесячно</option>' +
-                '</select>' +
+            '<div class="flex items-center justify-between gap-2 text-[11px]">' +
+              
+              '<button type="button" data-delete-task="' + esc(task.id) + '" class="px-2.5 py-1 rounded-lg bg-rose-950/70 hover:bg-rose-900/70 text-rose-300 border border-rose-800/40 font-medium">Удалить задачу</button>' +
+            '</div>' +
+            '<div class="pt-2 border-t border-slate-800 flex items-center justify-between gap-2 flex-wrap text-[11px]">' +
+              '<div class="flex items-center gap-1.5">' +
+                '<span class="text-slate-400 font-medium">↻ Повторить задачу</span>' +
+                (!task.date ? '<span class="text-[10px] text-slate-500">(сначала укажите дату)</span>' : '') +
               '</div>' +
+              '<select data-edit-repeat="1"' + (!task.date ? ' disabled' : '') + ' class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-[11px] text-slate-100 focus:outline-none focus:border-teal-500 disabled:opacity-45">' +
+                '<option value=""' + (!task.repeat ? ' selected' : '') + '>Не повторять</option>' +
+                '<option value="daily"' + (task.repeat === 'daily' ? ' selected' : '') + '>Ежедневно</option>' +
+                '<option value="weekly"' + (task.repeat === 'weekly' ? ' selected' : '') + '>Еженедельно</option>' +
+                '<option value="monthly"' + (task.repeat === 'monthly' ? ' selected' : '') + '>Ежемесячно</option>' +
+              '</select>' +
             '</div>' +
           '</div>'
         );
