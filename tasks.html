@@ -933,7 +933,7 @@ font-display: swap;
             <a class="admin-nav-link" href="panel-742.html#questions">Вопросы</a>
             <a class="admin-nav-link" href="panel-742.html#quiz">Викторина</a>
             <a class="admin-nav-link" href="panel-742.html#gamequiz">Игроквиз</a>
-            <a class="admin-nav-link" href="panel-742.html#credits">Титры/розыгрыш</a>
+            <a class="admin-nav-link" href="panel-742.html#credits">Титры</a>
             <a class="admin-nav-link" href="panel-742.html#finance">Финансы</a>
           </nav>
         </div>
@@ -1214,6 +1214,7 @@ font-display: swap;
       const API_KEY = 'moulture_tasks_v1_api_url';
       const AUTOSYNC_KEY = 'moulture_tasks_v2_autosync';
       const REPEAT_RULES_KEY = 'moulture_tasks_v1_repeats';
+      const MOVED_REPEATS_KEY = 'moulture_tasks_v1_moved_repeats';
 
       const TYPE_CONFIG = {
         main_stream:  { label: 'Эфир',            short: 'Эфир',     defaultAssignee: 'Оба',    badge: 'bg-teal-500/15 text-teal-300 border-teal-500/30',     dot: 'bg-teal-400' },
@@ -2739,6 +2740,20 @@ font-display: swap;
         const oldValue = task[field] || '';
         const oldDate = task.date || '';
         const oldTime = task.time || '';
+        if (field === 'date' && oldDate && value && oldDate !== value) {
+          if (task.repeatSourceId) {
+            markMovedRepeatSlot(task.repeatSourceId, task.originalRepeatDate || oldDate, task.id);
+          } else {
+            // Also match any repeating master task in the same series whose slot was oldDate
+            const sKey = normalizeSeriesKey(task.title);
+            state.tasks.forEach(src => {
+              if (src && src.repeat && src.id !== task.id && src.type === task.type && normalizeSeriesKey(src.title) === sKey) {
+                markMovedRepeatSlot(src.id, oldDate, task.id);
+              }
+            });
+          }
+          if (!task.originalRepeatDate) task.originalRepeatDate = oldDate;
+        }
         task[field] = value;
         task.manuallyEdited = true;
         task.updatedAt = new Date().toISOString();
@@ -2887,6 +2902,37 @@ font-display: swap;
         if (task.status === 'В работе' || task.status === 'Ждет второго' || task.status === 'Ждёт второго') return true;
         if (String(task.notes || '').trim().length > 0) return true;
         return false;
+      }
+
+      function loadMovedRepeatSlots() {
+        try {
+          const parsed = JSON.parse(lsGet(MOVED_REPEATS_KEY, '{}') || '{}');
+          return (parsed && typeof parsed === 'object') ? parsed : {};
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function markMovedRepeatSlot(srcId, oldDateIso, taskId) {
+        if (!oldDateIso) return;
+        const map = loadMovedRepeatSlots();
+        if (srcId) map[srcId + '|' + oldDateIso] = taskId || '1';
+        lsSet(MOVED_REPEATS_KEY, JSON.stringify(map));
+      }
+
+      function hasMovedIterationForTitle(type, repTitle) {
+        const cleanRep = String(repTitle || '').trim().toLowerCase().replace(/ё/g, 'е');
+        if (!cleanRep) return false;
+        const hasNumber = /\d+/.test(cleanRep);
+        if (!hasNumber) return false;
+        return state.tasks.some(t => {
+          if (!t || t.type !== type) return false;
+          const tTitle = String(t.title || '').trim().toLowerCase().replace(/ё/g, 'е');
+          if (tTitle === cleanRep) return true;
+          // Match e.g. "грайндхаус 47: новое аниме" against generated "грайндхаус 47"
+          if (tTitle.startsWith(cleanRep + ':') || tTitle.startsWith(cleanRep + ' —') || tTitle.startsWith(cleanRep + ' -')) return true;
+          return false;
+        });
       }
 
       function getRepeatStepIndex(srcDateIso, targetDateIso, rule) {
@@ -3325,6 +3371,7 @@ font-display: swap;
 
         // Virtual recurring task occurrences for this month (do not count toward "/ в работе")
         applySavedRepeatRules(state.tasks);
+        const movedSlots = loadMovedRepeatSlots();
         const repeatsByDate = {};
         if (allowStubStatus) {
           const qLower = String(state.search || '').trim().toLowerCase();
@@ -3336,6 +3383,10 @@ font-display: swap;
             const dates = getRepeatDatesForMonth(src.date, src.repeat, year, month);
             dates.forEach(rDate => {
               const repTitle = buildRepeatedTitle(src, rDate);
+              if (movedSlots[src.id + '|' + rDate]) return;
+              if (hasMovedIterationForTitle(src.type, repTitle)) return;
+              const movedAway = state.tasks.some(t => t && t.repeatSourceId === src.id && t.originalRepeatDate === rDate);
+              if (movedAway) return;
               const existing = allTasksByDate[rDate] || [];
               const srcSeriesKey = normalizeSeriesKey(src.title);
               const alreadyReal = existing.some(t =>
@@ -4151,6 +4202,7 @@ font-display: swap;
                 updatedAt: new Date().toISOString(),
                 repeat: '',
                 repeatSourceId: src.id,
+                originalRepeatDate: repDate,
                 isRepeatInstance: true,
                 manuallyEdited: false
               };
