@@ -802,7 +802,7 @@ font-display: swap;
 .poll-toggle-label {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 5px;
   font-weight: 600;
 }
 .poll-toggle-icon {
@@ -1709,9 +1709,19 @@ font-display: swap;
         }, 2800);
       }
 
-      function showConfirm(title, message, onOk) {
+      function showConfirm(title, message, onOk, opts) {
+        const o = opts || {};
         document.getElementById('confirmTitle').textContent = title;
         document.getElementById('confirmMessage').textContent = message;
+        const okBtn = document.getElementById('confirmOkBtn');
+        const cancelBtn = document.getElementById('confirmCancelBtn');
+        if (okBtn) {
+          okBtn.textContent = o.okText || 'Подтвердить';
+          okBtn.className = o.okClass || 'px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-semibold';
+        }
+        if (cancelBtn) {
+          cancelBtn.textContent = o.cancelText || 'Отмена';
+        }
         state.confirmCallback = onOk;
         const m = document.getElementById('confirmModal');
         m.classList.remove('hidden');
@@ -2185,9 +2195,167 @@ font-display: swap;
         }
       }
 
+      function parseIsoDateUtc(iso) {
+        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+        const parts = iso.split('-').map(Number);
+        return Date.UTC(parts[0], parts[1] - 1, parts[2]);
+      }
+
+      function addDaysToIsoDate(iso, deltaDays) {
+        const ms = parseIsoDateUtc(iso);
+        if (ms === null) return iso;
+        const d = new Date(ms + deltaDays * 86400000);
+        const y = d.getUTCFullYear();
+        const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+        const day = String(d.getUTCDate()).padStart(2, '0');
+        return y + '-' + m + '-' + day;
+      }
+
+      function parseTimeToMinutes(hm) {
+        if (!hm || !/^\d{1,2}:\d{2}$/.test(hm)) return null;
+        const parts = hm.split(':').map(Number);
+        return parts[0] * 60 + parts[1];
+      }
+
+      function formatMinutesToTime(totalMins) {
+        const dayShift = Math.floor(totalMins / 1440);
+        const mod = ((totalMins % 1440) + 1440) % 1440;
+        const h = String(Math.floor(mod / 60)).padStart(2, '0');
+        const m = String(mod % 60).padStart(2, '0');
+        return { time: h + ':' + m, dayShift: dayShift };
+      }
+
+      function pluralCopiesRu(n) {
+        const abs = Math.abs(n) % 100;
+        const last = abs % 10;
+        if (abs > 10 && abs < 20) return n + ' дальнейших копий';
+        if (last === 1) return n + ' дальнейшую копию';
+        if (last >= 2 && last <= 4) return n + ' дальнейшие копии';
+        return n + ' дальнейших копий';
+      }
+
+      function formatShiftPeriodRu(deltaDays, deltaMinutes, fallbackTime) {
+        if (deltaDays !== 0) {
+          const sign = deltaDays > 0 ? '+' : '−';
+          const abs = Math.abs(deltaDays);
+          const m100 = abs % 100;
+          const m10 = abs % 10;
+          const unit = (m100 > 10 && m100 < 20) ? 'дней' : (m10 === 1 ? 'день' : (m10 >= 2 && m10 <= 4 ? 'дня' : 'дней'));
+          return 'на ' + sign + abs + ' ' + unit;
+        }
+        if (deltaMinutes !== 0) {
+          const sign = deltaMinutes > 0 ? '+' : '−';
+          const abs = Math.abs(deltaMinutes);
+          const h = Math.floor(abs / 60);
+          const m = abs % 60;
+          if (h > 0 && m > 0) return 'на ' + sign + h + ' ч ' + m + ' мин';
+          if (h > 0) return 'на ' + sign + h + ' ч';
+          return 'на ' + sign + m + ' мин';
+        }
+        if (fallbackTime) return 'на время ' + fallbackTime;
+        return 'на такой же период';
+      }
+
+      function findSubsequentRecurringCopies(task, oldDate, oldTime) {
+        if (!task || !oldDate) return [];
+        const seriesRootId = task.repeatSourceId || task.id;
+        const normTitle = String(task.title || '').trim().toLowerCase();
+        return state.tasks.filter(t => {
+          if (!t || t.archived || t.id === task.id || !t.date) return false;
+          const sameSeries = (
+            t.repeatSourceId === seriesRootId ||
+            (task.repeatSourceId && t.id === seriesRootId) ||
+            (normTitle && String(t.title || '').trim().toLowerCase() === normTitle && t.type === task.type)
+          );
+          if (!sameSeries) return false;
+          if (t.date > oldDate) return true;
+          if (t.date === oldDate && oldTime && t.time && t.time > oldTime) return true;
+          return false;
+        });
+      }
+
+      function maybeOfferShiftRecurringCopies(task, field, oldValue, newValue, oldDate, oldTime) {
+        if (field !== 'date' && field !== 'time') return;
+        if (!newValue || newValue === oldValue) return;
+
+        let deltaDays = 0;
+        let deltaMinutes = 0;
+        let setDirectTime = '';
+
+        if (field === 'date') {
+          const oldMs = parseIsoDateUtc(oldValue);
+          const newMs = parseIsoDateUtc(newValue);
+          if (oldMs === null || newMs === null) return;
+          deltaDays = Math.round((newMs - oldMs) / 86400000);
+          if (deltaDays === 0) return;
+        } else if (field === 'time') {
+          const oldMin = parseTimeToMinutes(oldValue);
+          const newMin = parseTimeToMinutes(newValue);
+          if (newMin === null) return;
+          if (oldMin !== null) {
+            deltaMinutes = newMin - oldMin;
+            if (deltaMinutes === 0) return;
+          } else {
+            setDirectTime = newValue;
+          }
+        }
+
+        const copies = findSubsequentRecurringCopies(task, oldDate, oldTime);
+        if (copies.length === 0) return;
+
+        const periodText = formatShiftPeriodRu(deltaDays, deltaMinutes, setDirectTime);
+        const msg = 'У события «' + task.title + '» найдено ' + pluralCopiesRu(copies.length) + ' в календаре. Сдвинуть их ' + periodText + '?';
+
+        showConfirm(
+          'Сдвинуть повторяющиеся копии?',
+          msg,
+          () => {
+            const nowIso = new Date().toISOString();
+            const updatedCopies = [];
+            copies.forEach(copy => {
+              if (deltaDays !== 0 && copy.date) {
+                copy.date = addDaysToIsoDate(copy.date, deltaDays);
+              }
+              if (deltaMinutes !== 0) {
+                const cMin = parseTimeToMinutes(copy.time);
+                if (cMin !== null) {
+                  const shifted = formatMinutesToTime(cMin + deltaMinutes);
+                  copy.time = shifted.time;
+                  if (shifted.dayShift !== 0 && copy.date) {
+                    copy.date = addDaysToIsoDate(copy.date, shifted.dayShift);
+                  }
+                } else {
+                  copy.time = newValue;
+                }
+              } else if (setDirectTime) {
+                copy.time = setDirectTime;
+              }
+              copy.manuallyEdited = true;
+              copy.updatedAt = nowIso;
+              copy.updatedBy = state.actor;
+              updatedCopies.push(copy);
+            });
+            saveLocal();
+            renderAll();
+            toast('Сдвинуто копий: ' + updatedCopies.length + ' (' + periodText + ')');
+            updatedCopies.forEach(copy => {
+              postToSheet({ action: 'upsert_task', task: copy, actor: state.actor }, true);
+            });
+          },
+          {
+            okText: 'Сдвинуть копии',
+            cancelText: 'Только это',
+            okClass: 'px-3.5 py-1.5 rounded-lg bg-[#007e5f] hover:bg-[#006b50] text-white font-semibold'
+          }
+        );
+      }
+
       function updateTaskField(taskId, field, value) {
         const task = state.tasks.find(t => t.id === taskId);
         if (!task) return;
+        const oldValue = task[field] || '';
+        const oldDate = task.date || '';
+        const oldTime = task.time || '';
         task[field] = value;
         task.manuallyEdited = true;
         task.updatedAt = new Date().toISOString();
@@ -2196,6 +2364,7 @@ font-display: swap;
         saveLocal();
         renderAll();
         postToSheet({ action: 'upsert_task', task: task, actor: state.actor }, true);
+        maybeOfferShiftRecurringCopies(task, field, oldValue, value, oldDate, oldTime);
       }
 
       function addChecklistItem(taskId, text, assignee) {
@@ -3057,7 +3226,7 @@ font-display: swap;
             '</div>' +
           '</div>' +
 
-          '<div class="flex-1 overflow-y-auto p-3 space-y-1.5 ' + listCls + '">' +
+          '<div data-inspector-checklist="1" class="flex-1 overflow-y-auto p-3 space-y-1.5 ' + listCls + '">' +
             (filteredItems.length === 0
               ? '<div class="text-center text-xs text-slate-500 py-6">Пунктов нет. Добавь ниже или загрузи списком.</div>'
               : filteredItems.map(c => {
@@ -3118,18 +3287,29 @@ font-display: swap;
         if (!task) {
           modal.classList.add('hidden');
           modal.classList.remove('flex');
+          delete panel.dataset.renderedTaskId;
           panel.innerHTML = '';
           return;
         }
+
+        const sameTask = panel.dataset.renderedTaskId === task.id && !modal.classList.contains('hidden');
+        const prevList = sameTask ? panel.querySelector('[data-inspector-checklist]') : null;
+        const savedScrollTop = prevList ? prevList.scrollTop : 0;
 
         const overdue = isOverdue(task);
         const inspBorder = overdue
           ? 'bg-[#180f14] border-[#42202c]'
           : ('bg-slate-900/95 ' + (getTaskAuthorKey(task) === 'Алекс' ? 'border-lime-500/55' : 'border-[#3a8ee0]/60'));
-        panel.className = 'relative z-10 w-full max-w-2xl max-h-[88vh] rounded-xl overflow-hidden shadow-2xl flex flex-col border transition-colors fade-in ' + inspBorder;
+        panel.className = 'relative z-10 w-full max-w-2xl max-h-[88vh] rounded-xl overflow-hidden shadow-2xl flex flex-col border transition-colors ' + (sameTask ? '' : 'fade-in ') + inspBorder;
+        panel.dataset.renderedTaskId = task.id;
         panel.innerHTML = buildInspectorHtml(task, true);
         modal.classList.remove('hidden');
         modal.classList.add('flex');
+
+        if (sameTask) {
+          const nextList = panel.querySelector('[data-inspector-checklist]');
+          if (nextList) nextList.scrollTop = savedScrollTop;
+        }
       }
 
       function renderArchiveList() {
