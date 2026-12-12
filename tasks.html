@@ -639,6 +639,99 @@ font-display: swap;
       background-color: #005e46 !important;
     }
 
+
+    /* === Harmonized Header Controls (aligned with panel-742.html) === */
+    .poll-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      line-height: 1;
+      color: var(--muted);
+      cursor: pointer;
+      margin: 0 4px 0 0;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .poll-toggle input {
+      width: 16px;
+      height: 16px;
+      padding: 0;
+      margin: 0;
+      flex-shrink: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .admin-btn-primary,
+    .admin-btn-secondary,
+    .admin-btn-ghost {
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+    }
+    .admin-btn-primary {
+      background: var(--accent);
+      border: 1px solid var(--accent);
+      color: #ffffff;
+    }
+    .admin-btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+    .admin-btn-secondary {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+    }
+    .admin-btn-secondary:hover {
+      background: var(--surface-hover);
+      border-color: rgba(199, 210, 254, 0.42);
+    }
+    .admin-btn-ghost {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .admin-btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+    }
+    html[data-theme="light"] .admin-btn-primary {
+      background: #007558;
+      border-color: #007558;
+      color: #ffffff;
+    }
+    html[data-theme="light"] .admin-btn-primary:hover {
+      background: #005e46;
+      border-color: #005e46;
+    }
+    html[data-theme="light"] .admin-btn-secondary {
+      background: #ffffff;
+      border-color: rgba(17, 10, 56, 0.26);
+      color: #0d072b;
+    }
+    html[data-theme="light"] .admin-btn-secondary:hover {
+      background: #dde3f0;
+      border-color: rgba(17, 10, 56, 0.42);
+    }
+    html[data-theme="light"] .admin-btn-ghost {
+      color: #373c63;
+    }
+    html[data-theme="light"] .admin-btn-ghost:hover {
+      background: rgba(17, 10, 56, 0.06);
+      color: #0d072b;
+    }
   </style>
 </head>
 <body class="min-h-screen text-white antialiased selection:bg-[#008b68]/40 selection:text-[#6ee7b7]">
@@ -662,11 +755,15 @@ font-display: swap;
         </div>
 
         <div class="admin-header-right">
-          <button type="button" id="syncNowBtn" title="Синхронизировать со Штабом Мультура" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-bold bg-[#11064a] text-[#c7d2fe]/90 hover:text-white hover:bg-[#180b5e] transition-colors whitespace-nowrap">
-            <span id="syncDot" class="w-2 h-2 rounded-full bg-[#c7d2fe]/50"></span>
+          <label id="tasksAutoPollWrap" class="poll-toggle hidden lg:inline-flex" title="Автоматически подтягивать изменения из Штаба каждые 30 секунд">
+            <input id="tasksAutoPollCb" type="checkbox" />
+            <span>Автообновление (30 с)</span>
+          </label>
+          <button type="button" id="syncNowBtn" title="Синхронизировать со Штабом Мультура" class="admin-btn-primary">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-white/75"></span>
             <span id="syncLabel" class="hidden sm:inline">Обновить</span>
           </button>
-          <button type="button" id="openSettingsBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-bold bg-[#11064a] text-[#c7d2fe]/90 hover:text-white hover:bg-[#180b5e] transition-colors whitespace-nowrap">
+          <button type="button" id="openSettingsBtn" class="admin-btn-secondary">
             <span>Штаб / API</span>
           </button>
           <button id="themeToggleBtn" type="button" class="theme-toggle-btn" aria-label="Переключить тему" title="Светлая тема">
@@ -678,7 +775,7 @@ font-display: swap;
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
             </svg>
           </button>
-          <button type="button" id="logoutBtn" class="inline-flex items-center px-3 py-1.5 rounded-lg text-[13px] font-medium text-[#c7d2fe]/80 hover:text-white hover:bg-white/[0.06] transition-colors whitespace-nowrap">Выйти</button>
+          <button type="button" id="logoutBtn" class="admin-btn-ghost">Выйти</button>
         </div>
       </div>
     </div>
@@ -1561,16 +1658,16 @@ font-display: swap;
         const dot = document.getElementById('syncDot');
         const label = document.getElementById('syncLabel');
         if (!state.apiUrl) {
-          dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+          dot.className = 'w-2 h-2 rounded-full bg-white/55';
           label.textContent = 'Локально';
         } else if (state.syncState === 'syncing') {
-          dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+          dot.className = 'w-2 h-2 rounded-full bg-amber-300 animate-pulse';
           label.textContent = 'Синхр...';
         } else if (state.syncState === 'synced') {
-          dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-200';
           label.textContent = 'Обновить';
         } else {
-          dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+          dot.className = 'w-2 h-2 rounded-full bg-rose-300';
           label.textContent = 'Повторить';
         }
       }
@@ -1801,7 +1898,25 @@ font-display: swap;
         }
       }
 
+      function syncAutoPollCheckboxes() {
+        const headerCb = document.getElementById('tasksAutoPollCb');
+        const modalCb = document.getElementById('autoSyncToggle');
+        if (headerCb) headerCb.checked = Boolean(state.autoSync);
+        if (modalCb) modalCb.checked = Boolean(state.autoSync);
+      }
+
+      function setAutoSyncEnabled(enabled, announce = false) {
+        state.autoSync = Boolean(enabled);
+        lsSet(AUTOSYNC_KEY, String(state.autoSync));
+        syncAutoPollCheckboxes();
+        setupAutoSync();
+        if (announce) {
+          toast(state.autoSync ? 'Автообновление каждые 30 сек включено' : 'Автообновление отключено', 'info');
+        }
+      }
+
       function setupAutoSync() {
+        syncAutoPollCheckboxes();
         if (autoSyncTimer) clearInterval(autoSyncTimer);
         if (state.apiUrl && state.autoSync) {
           autoSyncTimer = setInterval(() => {
@@ -3577,21 +3692,22 @@ font-display: swap;
         document.getElementById('bulkSaveOnlyBtn').addEventListener('click', () => applyBulkChecklist(false));
         document.getElementById('bulkSaveTemplateBtn').addEventListener('click', () => applyBulkChecklist(true));
 
-        // Settings modal actions
+        // Header & Settings modal auto-sync (2-way synced)
+        const headerAutoPollCb = document.getElementById('tasksAutoPollCb');
+        if (headerAutoPollCb) {
+          headerAutoPollCb.addEventListener('change', e => {
+            setAutoSyncEnabled(e.target.checked, true);
+          });
+        }
         document.getElementById('autoSyncToggle').addEventListener('change', e => {
-          state.autoSync = Boolean(e.target.checked);
-          lsSet(AUTOSYNC_KEY, String(state.autoSync));
-          setupAutoSync();
-          toast(state.autoSync ? 'Автообновление каждые 30 сек включено' : 'Автообновление отключено', 'info');
+          setAutoSyncEnabled(e.target.checked, true);
         });
 
         document.getElementById('saveApiAndPullBtn').addEventListener('click', async () => {
           const url = document.getElementById('apiUrlInput').value.trim();
           state.apiUrl = url;
-          state.autoSync = document.getElementById('autoSyncToggle').checked;
           lsSet(API_KEY, url);
-          lsSet(AUTOSYNC_KEY, String(state.autoSync));
-          setupAutoSync();
+          setAutoSyncEnabled(document.getElementById('autoSyncToggle').checked, false);
           if (url) {
             const ok = await pullFromSheet(false);
             if (ok) closeModal('settingsModal');

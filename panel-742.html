@@ -2307,6 +2307,25 @@ html[data-theme="light"] .admin-confirm-box {
   box-shadow: 0 20px 50px rgba(17, 10, 56, 0.22);
 }
 
+.header-right .btn-sm {
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1;
+}
+#creditsSection .cr-footer-bar {
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#creditsSection .cr-footer-bar .cr-repo-bar {
+  margin-bottom: 0;
+}
+#creditsSection .cr-footer-bar .cr-status-bar {
+  margin-bottom: 0;
+}
 .secret-input {
   -webkit-text-security: disc;
   text-security: disc;
@@ -2364,8 +2383,8 @@ html[data-theme="light"] .admin-confirm-box {
           <span id="modePill" class="status-meta hidden"></span>
           <button id="refreshBtn" type="button" class="btn btn-primary btn-sm">Обновить</button>
           <button id="exportCsvBtn" type="button" class="btn btn-sm">Экспорт CSV</button>
-          <button id="btn-download" type="button" class="btn btn-sm hidden">Скачать JSON</button>
           <button id="btn-save" type="button" class="btn btn-primary btn-sm hidden">Сохранить на GitHub</button>
+          <button id="btn-download" type="button" class="btn btn-sm hidden">Скачать JSON</button>
           <button id="themeToggleBtn" type="button" class="theme-toggle-btn" aria-label="Переключить тему" title="Светлая тема">
             <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="4"></circle>
@@ -2948,42 +2967,6 @@ html[data-theme="light"] .admin-confirm-box {
           <div class="topbar-sub" id="crBoostyCounterBadge">Счётчик Boosty: —</div>
         </div>
 
-        <!-- Подключение к GitHub (свёрнуто по умолчанию, когда уже подключено) -->
-        <details class="cr-repo-bar" id="repo-details">
-          <summary class="cr-repo-summary">
-            <span class="cr-repo-summary-left">
-              <span class="cr-repo-indicator" id="repo-dot"></span>
-              <span id="conn-badge">Репозиторий не подключён</span>
-            </span>
-            <span class="cr-repo-summary-right">Настройки GitHub</span>
-          </summary>
-          <div class="cr-repo-body">
-            <div class="cr-grid-auth">
-              <div>
-                <label for="gh-repo">Репозиторий (owner/repo)</label>
-                <input type="text" id="gh-repo" placeholder="например: valk0rn/credits" />
-              </div>
-              <div>
-                <label for="gh-token">GitHub Token (Fine-grained PAT, Contents: Read &amp; Write)</label>
-                <input type="text" id="gh-token" class="secret-input" autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="github_pat_..." />
-              </div>
-              <div>
-                <label for="gh-branch">Ветка</label>
-                <input type="text" id="gh-branch" value="main" />
-              </div>
-              <div>
-                <button type="button" class="btn btn-primary" id="btn-load" style="width:100%;">Загрузить</button>
-              </div>
-            </div>
-            <label class="cr-checkbox-row">
-              <input type="checkbox" id="remember-auth" checked />
-              Запомнить токен и репозиторий в этом браузере
-            </label>
-          </div>
-        </details>
-
-        <div id="status-bar" class="cr-status-bar" role="status" aria-live="polite"></div>
-
         <!-- 1. Загрузка выгрузок -->
         <section class="cr-section-block">
           <div class="cr-section-head">
@@ -3202,6 +3185,44 @@ html[data-theme="light"] .admin-confirm-box {
             </details>
           </div>
         </section>
+
+        <div class="cr-footer-bar">
+        <!-- Подключение к GitHub (свёрнуто по умолчанию, когда уже подключено) -->
+        <details class="cr-repo-bar" id="repo-details">
+          <summary class="cr-repo-summary">
+            <span class="cr-repo-summary-left">
+              <span class="cr-repo-indicator" id="repo-dot"></span>
+              <span id="conn-badge">Репозиторий не подключён</span>
+            </span>
+            <span class="cr-repo-summary-right">Настройки GitHub</span>
+          </summary>
+          <div class="cr-repo-body">
+            <div class="cr-grid-auth">
+              <div>
+                <label for="gh-repo">Репозиторий (owner/repo)</label>
+                <input type="text" id="gh-repo" placeholder="например: valk0rn/credits" />
+              </div>
+              <div>
+                <label for="gh-token">GitHub Token (Fine-grained PAT, Contents: Read &amp; Write)</label>
+                <input type="text" id="gh-token" class="secret-input" autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="github_pat_..." />
+              </div>
+              <div>
+                <label for="gh-branch">Ветка</label>
+                <input type="text" id="gh-branch" value="main" />
+              </div>
+              <div>
+                <button type="button" class="btn btn-primary" id="btn-load" style="width:100%;">Загрузить</button>
+              </div>
+            </div>
+            <label class="cr-checkbox-row">
+              <input type="checkbox" id="remember-auth" checked />
+              Запомнить токен и репозиторий в этом браузере
+            </label>
+          </div>
+        </details>
+
+        <div id="status-bar" class="cr-status-bar" role="status" aria-live="polite"></div>
+        </div>
       </div><!-- /#creditsSection -->
 
       <div id="quizSection" class="quiz-module hidden">
@@ -4274,7 +4295,7 @@ html[data-theme="light"] .admin-confirm-box {
         if (typeof window.__syncAdminThemeBg === 'function') window.__syncAdminThemeBg();
         document.getElementById('qAutoPollWrap').classList.toggle('hidden', !isQ);
         document.getElementById('modePill').classList.toggle('hidden', !state.isDemo || isC || isZ || isG);
-        document.getElementById('refreshBtn').classList.toggle('hidden', isC || isZ || isG);
+        document.getElementById('refreshBtn').classList.toggle('hidden', isC);
         document.getElementById('exportCsvBtn').classList.toggle('hidden', !isF);
         document.getElementById('btn-download').classList.toggle('hidden', !isC);
         document.getElementById('btn-save').classList.toggle('hidden', !isC);
@@ -4593,6 +4614,16 @@ html[data-theme="light"] .admin-confirm-box {
       
 
       document.getElementById('refreshBtn').addEventListener('click', async () => {
+        if (state.activeSection === 'quiz' && window.__moultureQuiz && typeof window.__moultureQuiz.sync === 'function') {
+          await window.__moultureQuiz.sync();
+          toast('Статус Викторины обновлён');
+          return;
+        }
+        if (state.activeSection === 'gamequiz' && window.__moultureGameQuiz && typeof window.__moultureGameQuiz.sync === 'function') {
+          await window.__moultureGameQuiz.sync();
+          toast('Статус Игроквиза обновлён');
+          return;
+        }
         try {
           await apiFetchAll();
           toast('Данные обновлены');
@@ -6846,6 +6877,7 @@ html[data-theme="light"] .admin-confirm-box {
         }, 250);
 
         return {
+          sync: apiSync,
           onShow() {
             renderUI();
             if (!ctrl.syncedOnce && ctrl.apiUrl) {
