@@ -41,6 +41,14 @@ font-display: swap;
     }
 
     * { box-sizing: border-box; }
+    html {
+      color-scheme: dark;
+      overflow-y: scroll;
+      scrollbar-gutter: stable;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(199, 210, 254, 0.28) #0b0a1f;
+      background-color: var(--bg);
+    }
     html, body {
       margin: 0;
       padding: 0;
@@ -48,12 +56,11 @@ font-display: swap;
       background-color: var(--bg);
       color: var(--text);
       font-family: var(--font-body);
-      font-size: 15px;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
     body {
-      overflow-x: clip;
+      font-size: 15px;
     }
     button, a, input, select, textarea, label {
       touch-action: manipulation;
@@ -65,12 +72,13 @@ font-display: swap;
       position: sticky;
       top: 0;
       z-index: 40;
-      background-color: rgba(11, 10, 31, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background-color: rgba(11, 10, 31, 0.78);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
       border-bottom: 1px solid var(--border);
     }
     .header-inner {
+      width: 100%;
       max-width: 1220px;
       margin: 0 auto;
       padding: 12px 20px;
@@ -239,27 +247,37 @@ font-display: swap;
       height: 92px;
       pointer-events: none;
       z-index: 25;
+      visibility: hidden;
+    }
+    .header-scroll-blur::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
       opacity: 0;
-      transform: translateY(-10px);
-      transition: opacity 340ms var(--ease), transform 340ms var(--ease);
+      transition: opacity 280ms var(--ease);
       background: linear-gradient(
         to bottom,
-        rgba(11, 10, 31, 0.62) 0%,
-        rgba(11, 10, 31, 0.34) 28%,
-        rgba(11, 10, 31, 0.14) 56%,
-        rgba(11, 10, 31, 0.04) 80%,
+        rgba(11, 10, 31, 0.52) 0%,
+        rgba(11, 10, 31, 0.28) 30%,
+        rgba(11, 10, 31, 0.12) 58%,
+        rgba(11, 10, 31, 0.03) 82%,
         rgba(11, 10, 31, 0) 100%
       );
-      will-change: opacity, transform;
     }
     .header-scroll-blur.is-visible {
+      visibility: visible;
+    }
+    .header-scroll-blur.is-visible::before,
+    .header-scroll-blur.is-visible .blur-layer {
       opacity: 1;
-      transform: translateY(0);
     }
     .header-scroll-blur .blur-layer {
       position: absolute;
       inset: 0;
       pointer-events: none;
+      opacity: 0;
+      transition: opacity 280ms var(--ease);
     }
     .header-scroll-blur .blur-layer-1 {
       backdrop-filter: blur(24px);
@@ -282,9 +300,10 @@ font-display: swap;
 
     /* === Main Content & Sub-Tabs (matching Finance .tabs) === */
     .wrap {
+      width: 100%;
       max-width: 1220px;
       margin: 0 auto;
-      padding: 28px 20px 64px;
+      padding: 24px 20px 64px;
     }
     .page-head {
       display: flex;
@@ -627,7 +646,7 @@ font-display: swap;
       --accent-hover: #005e46;
     }
     html[data-theme="light"] .site-header {
-      background-color: rgba(255, 255, 255, 0.96);
+      background-color: rgba(255, 255, 255, 0.82);
       border-bottom-color: rgba(17, 10, 56, 0.18);
       box-shadow: 0 1px 4px rgba(17, 10, 56, 0.06);
     }
@@ -693,7 +712,7 @@ font-display: swap;
     html[data-theme="light"] .plan-textarea::placeholder {
       color: rgba(55, 60, 99, 0.52);
     }
-    html[data-theme="light"] .header-scroll-blur {
+    html[data-theme="light"] .header-scroll-blur::before {
       background: linear-gradient(
         to bottom,
         rgba(232, 236, 245, 0.72) 0%,

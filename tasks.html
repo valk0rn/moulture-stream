@@ -98,8 +98,9 @@ font-display: swap;
       background: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(0, 139, 104, 0.14), transparent 65%);
     }
     .site-header {
-      background-color: rgba(11, 10, 31, 0.92);
-      backdrop-filter: blur(12px);
+      background-color: rgba(11, 10, 31, 0.78);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
       border-bottom: 1px solid var(--border);
     }
     .brand-logo {
@@ -420,7 +421,7 @@ font-display: swap;
       background: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(0, 117, 88, 0.08), transparent 65%);
     }
     html[data-theme="light"] .site-header {
-      background-color: rgba(255, 255, 255, 0.96);
+      background-color: rgba(255, 255, 255, 0.82);
       border-bottom: 1px solid rgba(17, 10, 56, 0.18);
       box-shadow: 0 1px 4px rgba(17, 10, 56, 0.06);
     }
@@ -741,27 +742,37 @@ font-display: swap;
       height: 92px;
       pointer-events: none;
       z-index: 25;
+      visibility: hidden;
+    }
+    .header-scroll-blur::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
       opacity: 0;
-      transform: translateY(-10px);
-      transition: opacity 340ms cubic-bezier(0.22, 1, 0.36, 1), transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
       background: linear-gradient(
         to bottom,
-        rgba(11, 10, 31, 0.62) 0%,
-        rgba(11, 10, 31, 0.34) 28%,
-        rgba(11, 10, 31, 0.14) 56%,
-        rgba(11, 10, 31, 0.04) 80%,
+        rgba(11, 10, 31, 0.52) 0%,
+        rgba(11, 10, 31, 0.28) 30%,
+        rgba(11, 10, 31, 0.12) 58%,
+        rgba(11, 10, 31, 0.03) 82%,
         rgba(11, 10, 31, 0) 100%
       );
-      will-change: opacity, transform;
     }
     .header-scroll-blur.is-visible {
+      visibility: visible;
+    }
+    .header-scroll-blur.is-visible::before,
+    .header-scroll-blur.is-visible .blur-layer {
       opacity: 1;
-      transform: translateY(0);
     }
     .header-scroll-blur .blur-layer {
       position: absolute;
       inset: 0;
       pointer-events: none;
+      opacity: 0;
+      transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     .header-scroll-blur .blur-layer-1 {
       backdrop-filter: blur(24px);
@@ -781,7 +792,7 @@ font-display: swap;
       mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.52) 38%, rgba(0, 0, 0, 0.2) 68%, rgba(0, 0, 0, 0.05) 86%, rgba(0, 0, 0, 0) 100%);
       -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.52) 38%, rgba(0, 0, 0, 0.2) 68%, rgba(0, 0, 0, 0.05) 86%, rgba(0, 0, 0, 0) 100%);
     }
-    html[data-theme="light"] .header-scroll-blur {
+    html[data-theme="light"] .header-scroll-blur::before {
       background: linear-gradient(
         to bottom,
         rgba(232, 236, 245, 0.72) 0%,
@@ -891,11 +902,8 @@ font-display: swap;
       }
     }
     @media (max-width: 640px) {
-      .site-header {
-        position: static !important;
-      }
       .header-scroll-blur {
-        display: none !important;
+        height: 52px;
       }
       #inspectorModal,
       #newTaskModal,
