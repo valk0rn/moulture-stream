@@ -73,6 +73,70 @@ font-display: swap;
       width: auto;
       user-select: none;
     }
+    .admin-header-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .admin-header-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .admin-header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .admin-subbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 20px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    @media (min-width: 1024px) {
+      .admin-subbar-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+    @media (min-width: 1080px) {
+      .admin-header-inner {
+        height: 64px;
+        min-height: 64px;
+        padding: 0 20px;
+        flex-wrap: nowrap;
+      }
+      .admin-header-left {
+        flex-wrap: nowrap;
+      }
+      .admin-site-nav {
+        flex-wrap: nowrap;
+      }
+      .admin-header-right {
+        flex-wrap: nowrap;
+        flex-shrink: 0;
+        height: 36px;
+      }
+    }
+    @media (max-width: 640px) {
+      .admin-header-inner { padding: 12px 14px; gap: 12px; }
+      .admin-header-left { gap: 14px; width: 100%; justify-content: space-between; }
+      .admin-site-nav { gap: 14px; width: 100%; }
+      .admin-nav-link { font-size: 0.8125rem; padding: 6px 0; }
+      .admin-subbar-inner { padding: 0 14px 10px; }
+    }
     .admin-site-nav {
       display: flex;
       align-items: center;
@@ -84,7 +148,7 @@ font-display: swap;
       display: inline-flex;
       align-items: center;
       padding: 8px 2px;
-      font-size: 14px;
+      font-size: 0.9375rem;
       font-weight: 400;
       letter-spacing: -0.005em;
       color: var(--muted);
@@ -206,49 +270,50 @@ font-display: swap;
 <body class="min-h-screen text-white antialiased selection:bg-[#008b68]/40 selection:text-[#6ee7b7]">
   <!-- Top Header -->
   <header class="site-header sticky top-0 z-30">
-    <div class="mx-auto max-w-[1600px] px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="admin-header-inner">
       <!-- Brand + Shared Admin Navigation -->
-      <div class="flex items-center gap-5 min-w-0 flex-wrap">
+      <div class="admin-header-left">
         <a href="panel-742.html#questions" class="shrink-0 flex items-center" title="Перейти на главную админку Мультура">
           <img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4NCjwhLS0gR2VuZXJhdG9yOiBBZG9iZSBJbGx1c3RyYXRvciAyNi4wLjMsIFNWRyBFeHBvcnQgUGx1Zy1JbiAuIFNWRyBWZXJzaW9uOiA2LjAwIEJ1aWxkIDApICAtLT4NCjxzdmcgdmVyc2lvbj0iMS4xIiBpZD0iTGF5ZXJfMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgeD0iMHB4IiB5PSIwcHgiDQoJIHZpZXdCb3g9IjAgMCAzODEuNzggNTEuMTEiIHN0eWxlPSJlbmFibGUtYmFja2dyb3VuZDpuZXcgMCAwIDM4MS43OCA1MS4xMTsiIHhtbDpzcGFjZT0icHJlc2VydmUiPg0KPHN0eWxlIHR5cGU9InRleHQvY3NzIj4NCgkuc3Qwe2ZpbGw6I0ZGRkZGRjt9DQo8L3N0eWxlPg0KPGc+DQoJPHBhdGggY2xhc3M9InN0MCIgZD0iTTI2LjIzLDM2LjYzbC01LjMyLDExLjJIMi42N0wyNC4wOSwzLjE1aDEuNDFsMTEuMjYsMTYuNzFMNDcuMjksMy4xNWgxLjQxbDIwLjc1LDQ0LjY4SDQ4LjYzbC01LjI2LTExLjI2DQoJCWwtNy45LDExLjg3aC0xLjI5TDI2LjIzLDM2LjYzeiIvPg0KCTxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik02OCwyNS44NkM2OCwxMy4zNyw3Ny42LDMuMTUsOTAuNzYsMy4xNWMxMy4xLDAsMjIuNzcsMTAuMjIsMjIuNzcsMjIuNzFjMCwxMi41NS05LjY3LDIyLjc3LTIyLjc3LDIyLjc3DQoJCUM3Ny42LDQ4LjYzLDY4LDM4LjQxLDY4LDI1Ljg2eiBNOTYuMDMsMjUuODZjMC0yLjg4LTEuOTYtNS4yNi01LjI2LTUuMjZjLTMuMzEsMC01LjI2LDIuMzktNS4yNiw1LjI2YzAsMi44OCwxLjk2LDUuMjYsNS4yNiw1LjI2DQoJCUM5NC4wNywzMS4xMiw5Ni4wMywyOC43NCw5Ni4wMywyNS44NnoiLz4NCgk8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMTE5LjA0LDMuNzZoMTYuNTJ2MjUuMjJjMCwzLjQ5LDEuMjksNC40NywzLjA2LDQuNDdjMS45NiwwLDIuODgtMC45OCwyLjg4LTQuNDdWMy43NmgxNy43NXYyMy42OQ0KCQljMCwxMy41My01Ljk0LDIwLjk5LTIwLjUsMjAuOTljLTEzLjQsMC0xOS43MS03LjIyLTE5LjcxLTIwLjk5VjMuNzZ6Ii8+DQoJPHBhdGggY2xhc3M9InN0MCIgZD0iTTE4My40MywzLjc2aDE3LjJsLTE2LjM0LDI5LjA3aDE2LjM0djE0Ljk5aC00MS45OUwxODMuNDMsMy43NnoiLz4NCgk8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMjAwLjg1LDMuNzZoNDUuNDF2MTVoLTEzLjgzdjI5LjA3aC0xNy43NVYxOC43NmgtMTMuODNWMy43NnoiLz4NCgk8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMjUyLjU1LDMuNzZoMTYuNTN2MjUuMjJjMCwzLjQ5LDEuMjksNC40NywzLjA2LDQuNDdjMS45NiwwLDIuODgtMC45OCwyLjg4LTQuNDdWMy43NmgxNy43NXYyMy42OQ0KCQljMCwxMy41My01Ljk0LDIwLjk5LTIwLjUsMjAuOTljLTEzLjQsMC0xOS43MS03LjIyLTE5LjcxLTIwLjk5VjMuNzZ6Ii8+DQoJPHBhdGggY2xhc3M9InN0MCIgZD0iTTMxNy40Nyw0Ny44M2gtMTcuNzVWMy43NmgxOS40NmMxNC42OSwwLDIxLjExLDYuNTUsMjEuMTEsMTYuMjJjMCwzLjkyLTEuNDEsNy4yOC0zLjkyLDkuOTFsNi4zLDE3LjkzaC0xOS42NQ0KCQlsLTUuNTctMTkuMTZWNDcuODN6IE0zMTcuOTYsMTguMTVoLTAuNDl2OWgwLjU1YzMsMCw0LjUzLTEuODQsNC41My00LjUzQzMyMi41NSwxOS45OCwzMjEuMDIsMTguMTUsMzE3Ljk2LDE4LjE1eiIvPg0KCTxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik0zNzgsMy43NnYxNWgtMTIuMzZ2MTQuMDhIMzc4djE0Ljk5aC0zMC4xMVYzLjc2SDM3OHogTTM2Ni42MSwyNS43NGMwLTIuNTcsMi4xNC00LjY1LDQuNjUtNC42NQ0KCQljMi42MywwLDQuNzEsMi4wOCw0LjcxLDQuNjVjMCwyLjYzLTIuMDgsNC43MS00LjcxLDQuNzFDMzY4Ljc1LDMwLjQ1LDM2Ni42MSwyOC4zNywzNjYuNjEsMjUuNzR6Ii8+DQo8L2c+DQo8L3N2Zz4NCg==" alt="MOULTURE" class="brand-logo" />
         </a>
         <nav class="admin-site-nav" aria-label="Разделы сайта">
-          <a class="admin-nav-link" href="panel-742.html#questions">Вопросы эфира</a>
+          <span class="admin-nav-link current" aria-current="page">Задачи</span>
+          <a class="admin-nav-link" href="panel-742.html#questions">Вопросы</a>
           <a class="admin-nav-link" href="panel-742.html#quiz">Викторина</a>
           <a class="admin-nav-link" href="panel-742.html#gamequiz">Игроквиз</a>
           <a class="admin-nav-link" href="panel-742.html#credits">Титры/розыгрыш</a>
           <a class="admin-nav-link" href="panel-742.html#finance">Финансы</a>
-          <span class="admin-nav-link current" aria-current="page">Задачи</span>
         </nav>
       </div>
 
       <!-- Actor Switcher + New Task immediately right + Actions -->
-      <div class="flex items-center gap-2 flex-wrap">
-        <div class="flex items-center gap-2 flex-wrap mr-1">
-          <div class="flex items-center gap-1 bg-[#11064a] rounded-lg p-0.5 text-[13px] font-medium" role="group" aria-label="Выбор пользователя">
-            <button type="button" id="actorValeraBtn" class="px-3 py-1 rounded-md transition-colors">Валерий</button>
-            <button type="button" id="actorAlexBtn" class="px-3 py-1 rounded-md transition-colors">Алекс</button>
+      <div class="admin-header-right">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <div class="flex items-center gap-0.5 bg-[#11064a] rounded-lg p-0.5 text-[12px] font-medium" role="group" aria-label="Выбор пользователя">
+            <button type="button" id="actorValeraBtn" class="px-2.5 py-1 rounded-md transition-colors">Валерий</button>
+            <button type="button" id="actorAlexBtn" class="px-2.5 py-1 rounded-md transition-colors">Алекс</button>
           </div>
-          <button type="button" id="newTaskBtn" class="btn-accent inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg text-[13px] font-bold">
+          <button type="button" id="newTaskBtn" class="btn-accent inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-[12px] font-bold whitespace-nowrap">
             <span>+ Задача</span>
           </button>
         </div>
-        <button type="button" id="syncNowBtn" title="Синхронизировать со Штабом Мультура" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-bold bg-[#11064a] text-[#c7d2fe]/90 hover:text-white hover:bg-[#180b5e] transition-colors">
+        <button type="button" id="syncNowBtn" title="Синхронизировать со Штабом Мультура" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[12px] font-bold bg-[#11064a] text-[#c7d2fe]/90 hover:text-white hover:bg-[#180b5e] transition-colors whitespace-nowrap">
           <span id="syncDot" class="w-2 h-2 rounded-full bg-[#c7d2fe]/50"></span>
           <span id="syncLabel" class="hidden sm:inline">Обновить</span>
         </button>
-        <button type="button" id="openArchiveBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-bold bg-[#11064a] text-[#c7d2fe]/90 hover:text-white hover:bg-[#180b5e] transition-colors">
+        <button type="button" id="openArchiveBtn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[12px] font-bold bg-[#11064a] text-[#c7d2fe]/90 hover:text-white hover:bg-[#180b5e] transition-colors whitespace-nowrap">
           <span>Архив</span>
-          <span id="archiveCountBadge" class="px-1.5 py-0.5 rounded bg-[#080230] text-[#c7d2fe] text-[12px] font-bold">0</span>
+          <span id="archiveCountBadge" class="px-1.5 py-0.5 rounded bg-[#080230] text-[#c7d2fe] text-[11px] font-bold">0</span>
         </button>
-        <button type="button" id="openSettingsBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-bold bg-[#11064a] text-[#c7d2fe]/90 hover:text-white hover:bg-[#180b5e] transition-colors">
+        <button type="button" id="openSettingsBtn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[12px] font-bold bg-[#11064a] text-[#c7d2fe]/90 hover:text-white hover:bg-[#180b5e] transition-colors whitespace-nowrap">
           <span>Штаб / API</span>
         </button>
+        <button type="button" id="logoutBtn" class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-[12px] font-medium text-[#c7d2fe]/80 hover:text-white hover:bg-white/[0.06] transition-colors whitespace-nowrap">Выйти</button>
       </div>
     </div>
 
     <!-- Navigation Tabs + KPI Strip -->
-    <div class="mx-auto max-w-[1600px] px-4 sm:px-6 pb-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+    <div class="admin-subbar-inner">
       <nav id="viewTabs" class="flex items-center gap-5 overflow-x-auto" aria-label="Разделы">
         <button type="button" data-view="calendar" class="view-tab shrink-0 text-[15px]">Календарь</button>
         <button type="button" data-view="list" class="view-tab shrink-0 text-[15px]">Список задач</button>
@@ -2817,6 +2882,17 @@ font-display: swap;
           }
         }
       });
+
+      const logoutBtn = document.getElementById('logoutBtn');
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', () => {
+          try {
+            localStorage.removeItem('moulture_db_conn_v1');
+            localStorage.removeItem('moulture_db_data_cache_v1');
+          } catch (_) {}
+          window.location.href = 'panel-742.html';
+        });
+      }
 
       // Bootstrap
       loadState();
