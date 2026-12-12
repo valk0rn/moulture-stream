@@ -2004,8 +2004,20 @@ font-display: swap;
         }
       }
 
-      async function postToSheet(payload, silent) {
-        if (!state.apiUrl) return;
+      let sheetPostQueue = Promise.resolve();
+      const pendingSilentUpserts = new Map();
+
+      function cancelPendingSilentUpsert(taskId) {
+        const entry = pendingSilentUpserts.get(taskId);
+        if (entry) {
+          clearTimeout(entry.timer);
+          pendingSilentUpserts.delete(taskId);
+          entry.resolve({ ok: true, coalesced: true });
+        }
+      }
+
+      async function executeSheetPostOnce(payload, silent, attempt) {
+        if (!state.apiUrl) return null;
         state.syncState = 'syncing';
         updateSyncBadge();
         try {
@@ -2033,7 +2045,15 @@ font-display: swap;
             }
             return data;
           }
-          if (!data.ok) throw new Error(data.error || 'Ошибка записи');
+          if (!data.ok) {
+            const errMsg = String(data.error || 'Ошибка записи');
+            const isLockTimeout = /тайм-аут блокировки|lock timeout|удерживает блокировку/i.test(errMsg);
+            if (isLockTimeout && attempt < 2) {
+              await new Promise(r => setTimeout(r, 1500));
+              return executeSheetPostOnce(payload, silent, attempt + 1);
+            }
+            throw new Error(errMsg);
+          }
           state.syncState = 'synced';
           state.lastSyncedAt = data.serverTime || new Date().toISOString();
           if (payload && payload.action === 'upsert_task' && data.task && data.task.id) {
@@ -2057,6 +2077,34 @@ font-display: swap;
           if (!silent) toast('Нет связи со Штабом: ' + reason, 'error');
           return null;
         }
+      }
+
+      function enqueueSheetPost(payload, silent) {
+        const run = sheetPostQueue.then(() => executeSheetPostOnce(payload, silent, 0));
+        sheetPostQueue = run.catch(() => {});
+        return run;
+      }
+
+      function postToSheet(payload, silent) {
+        if (!state.apiUrl) return Promise.resolve(null);
+        const isUpsert = payload && payload.action === 'upsert_task' && payload.task && payload.task.id;
+        if (isUpsert && silent) {
+          const tid = payload.task.id;
+          cancelPendingSilentUpsert(tid);
+          return new Promise(resolve => {
+            const timer = setTimeout(() => {
+              pendingSilentUpserts.delete(tid);
+              const freshTask = state.tasks.find(t => t.id === tid) || payload.task;
+              const freshPayload = Object.assign({}, payload, { task: freshTask });
+              enqueueSheetPost(freshPayload, true).then(resolve);
+            }, 800);
+            pendingSilentUpserts.set(tid, { timer, resolve });
+          });
+        }
+        if (isUpsert && !silent) {
+          cancelPendingSilentUpsert(payload.task.id);
+        }
+        return enqueueSheetPost(payload, silent);
       }
 
       function syncAutoPollCheckboxes() {
