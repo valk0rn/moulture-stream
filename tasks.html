@@ -805,7 +805,7 @@ font-display: swap;
             <button type="button" id="pushAllToSheetBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium">Залить локальную базу в Штаб</button>
           </div>
           <label class="flex items-center gap-2 text-slate-400 pt-1 cursor-pointer">
-            <input id="autoSyncToggle" type="checkbox" checked class="rounded border-slate-700 bg-slate-900 text-teal-500" />
+            <input id="autoSyncToggle" type="checkbox" class="rounded border-slate-700 bg-slate-900 text-teal-500" />
             <span>Автообновление из Штаба каждые 30 секунд</span>
           </label>
         </div>
@@ -852,7 +852,7 @@ font-display: swap;
       const ACTOR_KEY = 'moulture_tasks_v1_actor';
       const DEFAULT_TASKS_API_URL = 'https://script.google.com/macros/s/AKfycbxOjpm8y3r0PQBsI4iRZ8euflC7jOFJUEU02Zf5EK4twzR9Ot91cFSyfiRRUtRsFa5Fxw/exec';
       const API_KEY = 'moulture_tasks_v1_api_url';
-      const AUTOSYNC_KEY = 'moulture_tasks_v1_autosync';
+      const AUTOSYNC_KEY = 'moulture_tasks_v2_autosync';
       const REPEAT_RULES_KEY = 'moulture_tasks_v1_repeats';
 
       const TYPE_CONFIG = {
@@ -1243,7 +1243,7 @@ font-display: swap;
       const state = {
         actor: detectInitialActor(),
         apiUrl: detectInitialApiUrl(),
-        autoSync: lsGet(AUTOSYNC_KEY, 'true') !== 'false',
+        autoSync: lsGet(AUTOSYNC_KEY, 'false') === 'true',
         view: 'calendar', // calendar | list | people | projects | templates
         calYear: 2026,
         calMonth: 11, // 0-indexed (11 = Декабрь)
@@ -3520,6 +3520,13 @@ font-display: swap;
         document.getElementById('bulkSaveTemplateBtn').addEventListener('click', () => applyBulkChecklist(true));
 
         // Settings modal actions
+        document.getElementById('autoSyncToggle').addEventListener('change', e => {
+          state.autoSync = Boolean(e.target.checked);
+          lsSet(AUTOSYNC_KEY, String(state.autoSync));
+          setupAutoSync();
+          toast(state.autoSync ? 'Автообновление каждые 30 сек включено' : 'Автообновление отключено', 'info');
+        });
+
         document.getElementById('saveApiAndPullBtn').addEventListener('click', async () => {
           const url = document.getElementById('apiUrlInput').value.trim();
           state.apiUrl = url;
