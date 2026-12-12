@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="darkreader-lock" />
   <title>Админка — Мультур</title>
   <script>
     (function () {
@@ -2306,6 +2307,10 @@ html[data-theme="light"] .admin-confirm-box {
   box-shadow: 0 20px 50px rgba(17, 10, 56, 0.22);
 }
 
+.secret-input {
+  -webkit-text-security: disc;
+  text-security: disc;
+}
 </style>
 </head>
 <body>
@@ -2879,11 +2884,11 @@ html[data-theme="light"] .admin-confirm-box {
           </div>
           <div class="form-group">
             <label for="setLogin">Электронная почта</label>
-            <input id="setLogin" type="text" />
+            <input id="setLogin" type="text" autocomplete="off" data-lpignore="true" data-1p-ignore="true" />
           </div>
           <div class="form-group">
             <label for="setPassword">Пароль</label>
-            <input id="setPassword" type="password" />
+            <input id="setPassword" type="text" class="secret-input" autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" />
           </div>
           <button id="saveConnBtn" type="button" class="btn btn-primary">Сохранить и подключиться</button>
           <div id="tributeHookHint" class="hidden" style="margin-top:18px; padding-top:16px; border-top:1px solid var(--border); font-size:var(--text-sm); color:var(--muted);">
@@ -2960,7 +2965,7 @@ html[data-theme="light"] .admin-confirm-box {
               </div>
               <div>
                 <label for="gh-token">GitHub Token (Fine-grained PAT, Contents: Read &amp; Write)</label>
-                <input type="password" id="gh-token" placeholder="github_pat_..." />
+                <input type="text" id="gh-token" class="secret-input" autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="github_pat_..." />
               </div>
               <div>
                 <label for="gh-branch">Ветка</label>
@@ -3314,7 +3319,7 @@ html[data-theme="light"] .admin-confirm-box {
               </div>
               <div class="qz-field">
                 <label for="qzInputPin">PIN-код (если задан в таблице)</label>
-                <input type="password" id="qzInputPin" placeholder="Необязательно">
+                <input type="text" id="qzInputPin" class="secret-input" autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="Необязательно">
               </div>
               <div class="qz-btn-grid">
                 <div class="qz-field">
@@ -3452,7 +3457,7 @@ html[data-theme="light"] .admin-confirm-box {
               </div>
               <div class="qz-field">
                 <label for="gqInputPin">PIN-код (если задан в таблице)</label>
-                <input type="password" id="gqInputPin" placeholder="Необязательно">
+                <input type="text" id="gqInputPin" class="secret-input" autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="Необязательно">
               </div>
               <div class="qz-btn-grid">
                 <div class="qz-field">
@@ -4394,6 +4399,8 @@ html[data-theme="light"] .admin-confirm-box {
       }
 
       function openDash() {
+        const pwEl = document.getElementById('passwordInput');
+        if (pwEl) pwEl.value = '';
         document.getElementById('loginView').classList.add('hidden');
         document.getElementById('dashView').classList.remove('hidden');
         renderAll();
@@ -4835,7 +4842,7 @@ html[data-theme="light"] .admin-confirm-box {
           const saved = JSON.parse(localStorage.getItem(CONN_KEY) || 'null');
           if (!saved || !saved.login || !saved.password) return;
           document.getElementById('loginInput').value = saved.login;
-          document.getElementById('passwordInput').value = saved.password;
+          document.getElementById('passwordInput').value = '';
           const url = (DEFAULT_API_URL && !DEFAULT_API_URL.includes('ВСТАВЬ_СЮДА')) ? DEFAULT_API_URL : (saved.apiUrl || '');
           if (!url) return;
           state.isDemo = false;
