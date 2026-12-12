@@ -1216,6 +1216,7 @@ font-display: swap;
       const REPEAT_RULES_KEY = 'moulture_tasks_v1_repeats';
       const MOVED_REPEATS_KEY = 'moulture_tasks_v1_moved_repeats';
       const SKIPPED_REPEATS_KEY = 'moulture_tasks_v1_skipped_repeats';
+      const POLLS_CLEANUP_KEY = 'moulture_tasks_v1_polls_cleanup_v1';
 
       const TYPE_CONFIG = {
         main_stream:  { label: 'Эфир',            short: 'Эфир',     defaultAssignee: 'Оба',    badge: 'bg-teal-500/15 text-teal-300 border-teal-500/30',     dot: 'bg-teal-400' },
@@ -2698,6 +2699,7 @@ font-display: swap;
             const nowIso = new Date().toISOString();
             const updatedCopies = [];
             copies.forEach(copy => {
+              const prevCopyDate = copy.date || '';
               if (deltaDays !== 0 && copy.date) {
                 copy.date = addDaysToIsoDate(copy.date, deltaDays);
               }
@@ -2719,6 +2721,10 @@ font-display: swap;
               copy.updatedAt = nowIso;
               copy.updatedBy = state.actor;
               updatedCopies.push(copy);
+              if (copy.type === 'main_stream') {
+                const syncedPoll = syncLinkedPollWithStream(copy, prevCopyDate, copy.title);
+                if (syncedPoll) updatedCopies.push(syncedPoll);
+              }
             });
             saveLocal();
             renderAll();
@@ -2759,10 +2765,17 @@ font-display: swap;
         task.manuallyEdited = true;
         task.updatedAt = new Date().toISOString();
         task.updatedBy = state.actor;
+        let syncedPoll = null;
+        if (task.type === 'main_stream' && (field === 'date' || field === 'title')) {
+          syncedPoll = syncLinkedPollWithStream(task, oldDate, field === 'title' ? oldValue : task.title);
+        }
         markInspectorDirty(task.id);
         saveLocal();
         renderAll();
         postToSheet({ action: 'upsert_task', task: task, actor: state.actor }, true);
+        if (syncedPoll) {
+          postToSheet({ action: 'upsert_task', task: syncedPoll, actor: state.actor }, true);
+        }
         maybeOfferShiftRecurringCopies(task, field, oldValue, value, oldDate, oldTime);
       }
 
@@ -2993,6 +3006,104 @@ font-display: swap;
         if (!m) return raw;
         const nextNum = Math.max(1, Number(m[2]) + delta);
         return m[1] + nextNum + m[3];
+      }
+
+      function isPollTask(t) {
+        return Boolean(t && (t.type === 'poll' || /^опрос(?:\s|:|—|–|-|$)/i.test(String(t.title || '').trim())));
+      }
+
+      function buildLinkedPollTitle(streamTitle) {
+        const num = extractSeriesNumber(streamTitle);
+        if (num !== null) return 'Опрос после эфира ' + num;
+        const clean = compactTitle(streamTitle || '');
+        if (!clean) return 'Опрос';
+        return 'Опрос после ' + clean.replace(/^эфир(?=\s|:|—|–|-|$)/i, 'эфира');
+      }
+
+      function findLinkedPollForStream(streamTask, oldDateOpt, oldTitleOpt) {
+        if (!streamTask || streamTask.type !== 'main_stream') return null;
+        const byLink = state.tasks.find(t => t && !t.archived && isPollTask(t) && t.linkedStreamId === streamTask.id);
+        if (byLink) return byLink;
+
+        const targetNums = [];
+        const oldNum = oldTitleOpt ? extractSeriesNumber(oldTitleOpt) : null;
+        const curNum = extractSeriesNumber(streamTask.title);
+        if (oldNum !== null) targetNums.push(oldNum);
+        if (curNum !== null && !targetNums.includes(curNum)) targetNums.push(curNum);
+
+        if (targetNums.length > 0) {
+          const byNum = state.tasks.find(t => {
+            if (!t || t.archived || !isPollTask(t)) return false;
+            if (t.linkedStreamId && t.linkedStreamId !== streamTask.id) return false;
+            const pNum = extractSeriesNumber(t.title);
+            return pNum !== null && targetNums.includes(pNum);
+          });
+          if (byNum) return byNum;
+        }
+
+        const refDate = oldDateOpt || streamTask.date;
+        if (refDate) {
+          const expectedPollDate = addDaysToIsoDate(refDate, 3);
+          const byDate = state.tasks.find(t => {
+            if (!t || t.archived || !isPollTask(t)) return false;
+            if (t.linkedStreamId && t.linkedStreamId !== streamTask.id) return false;
+            return t.date === expectedPollDate;
+          });
+          if (byDate) return byDate;
+        }
+        return null;
+      }
+
+      function syncLinkedPollWithStream(streamTask, oldDateOpt, oldTitleOpt) {
+        if (!streamTask || streamTask.type !== 'main_stream' || !streamTask.date) return null;
+        const poll = findLinkedPollForStream(streamTask, oldDateOpt, oldTitleOpt);
+        if (!poll) return null;
+        const nextDate = addDaysToIsoDate(streamTask.date, 3);
+        const nextTitle = buildLinkedPollTitle(streamTask.title);
+        if (poll.date === nextDate && poll.title === nextTitle && poll.linkedStreamId === streamTask.id && poll.pollModelV2) {
+          return null;
+        }
+        poll.date = nextDate;
+        poll.title = nextTitle;
+        poll.linkedStreamId = streamTask.id;
+        poll.pollModelV2 = true;
+        poll.repeat = '';
+        poll.manuallyEdited = true;
+        poll.updatedAt = new Date().toISOString();
+        poll.updatedBy = state.actor;
+        return poll;
+      }
+
+      function cleanupLegacyPollsOnce() {
+        if (lsGet(POLLS_CLEANUP_KEY, '') === '1') return false;
+        const legacyPolls = state.tasks.filter(t => t && !t.archived && isPollTask(t) && !t.pollModelV2);
+        lsSet(POLLS_CLEANUP_KEY, '1');
+        if (legacyPolls.length === 0) return false;
+
+        const deletedAt = new Date().toISOString();
+        const delIds = new Set(legacyPolls.map(p => p.id));
+        const delEntries = {};
+        legacyPolls.forEach(p => {
+          cancelPendingSilentUpsert(p.id);
+          if (p.repeat) saveRepeatRule(p.id, '');
+          delEntries[p.id] = { deletedAt: deletedAt, deletedBy: state.actor };
+        });
+
+        state.tasks = state.tasks.filter(t => !delIds.has(t.id));
+        state.deletedMap = mergeDeletedMaps(state.deletedMap, delEntries);
+        if (state.selectedTaskId && delIds.has(state.selectedTaskId)) {
+          state.selectedTaskId = null;
+          state.inspectorDirtyTaskId = null;
+          state.inspectorSaving = false;
+          captureInspectorBase(null);
+        }
+        saveLocal();
+        renderAll();
+        legacyPolls.forEach(p => {
+          postToSheet({ action: 'delete_task', taskId: p.id, actor: state.actor, deletedAt: deletedAt }, true);
+        });
+        toast('Очищено старых опросов: ' + legacyPolls.length + ' — теперь опросы привязаны к эфирам (+3 дня)');
+        return true;
       }
 
       function hasMovedIterationForTitle(srcId, type, repTitle, srcTitle) {
@@ -3423,76 +3534,118 @@ font-display: swap;
         const pollDays = new Set();
         const streamTasks = [];
         const allTasksByDate = {};
+        const existingPollStreamIds = new Set();
+        const existingPollNums = new Set();
         state.tasks.forEach(t => {
           if (!t || !t.date) return;
           if (!allTasksByDate[t.date]) allTasksByDate[t.date] = [];
           allTasksByDate[t.date].push(t);
           if (t.type === 'daily_news') newsDays.add(t.date);
-          if (t.type === 'poll' || /^опрос\b/i.test(String(t.title || '').trim())) pollDays.add(t.date);
-          if (!t.archived && t.type === 'main_stream') streamTasks.push(t);
+          if (isPollTask(t)) {
+            pollDays.add(t.date);
+            if (t.linkedStreamId) existingPollStreamIds.add(t.linkedStreamId);
+            const pNum = extractSeriesNumber(t.title);
+            if (pNum !== null) existingPollNums.add(pNum);
+          }
+          if (t.type === 'main_stream' && (!t.archived || addDaysIso(t.date, 3) >= todayIso)) {
+            streamTasks.push(t);
+          }
         });
         streamTasks.sort((a, b) => a.date.localeCompare(b.date));
-
-        // Poll stubs: +3 days after the last passed stream (and after each upcoming stream)
-        const pollStubByDate = {};
-        const passedStreams = streamTasks.filter(s => s.date <= todayIso);
-        const upcomingStreams = streamTasks.filter(s => s.date > todayIso);
-        const anchorStreams = [];
-        if (passedStreams.length > 0) anchorStreams.push(passedStreams[passedStreams.length - 1]);
-        upcomingStreams.forEach(s => anchorStreams.push(s));
 
         const allowStubStatus = state.statusFilter === 'all' || state.statusFilter === 'В планах';
         const allowStubSearch = !String(state.search || '').trim();
         const showNewsStubs = allowStubStatus && allowStubSearch && (!state.hideRoutine || state.categoryFilter === 'daily_news') && (state.categoryFilter === 'all' || state.categoryFilter === 'daily_news');
         const showPollStubs = allowStubStatus && allowStubSearch && (state.categoryFilter === 'all' || state.categoryFilter === 'poll');
 
-        if (showPollStubs) {
-          anchorStreams.forEach(s => {
-            const pDate = addDaysIso(s.date, 3);
-            if (pDate && pDate.startsWith(monthPrefix) && !pollDays.has(pDate) && !pollStubByDate[pDate]) {
-              pollStubByDate[pDate] = s;
-            }
-          });
-        }
-
         // Virtual recurring task occurrences for this month (do not count toward "/ в работе")
         applySavedRepeatRules(state.tasks);
         const movedSlots = loadMovedRepeatSlots();
         const skippedMap = loadSkippedRepeatDates();
         const repeatsByDate = {};
+
+        function collectVirtualRepeatsForMonth(src, targetYear, targetMonth) {
+          const out = [];
+          if (!src || !src.date || !src.repeat) return out;
+          const dates = getRepeatDatesForMonth(src.date, src.repeat, targetYear, targetMonth);
+          const srcSeriesKey = normalizeSeriesKey(src.title);
+          const skippedForSeries = Array.isArray(skippedMap[srcSeriesKey]) ? skippedMap[srcSeriesKey] : [];
+          dates.forEach(rDate => {
+            if (skippedForSeries.includes(rDate)) return;
+            const repTitle = buildRepeatedTitle(src, rDate);
+            if (movedSlots[src.id + '|' + rDate]) return;
+            if (hasMovedIterationForTitle(src.id, src.type, repTitle, src.title)) return;
+            const movedAway = state.tasks.some(t => t && t.repeatSourceId === src.id && t.originalRepeatDate === rDate);
+            if (movedAway) return;
+            const existing = allTasksByDate[rDate] || [];
+            const alreadyReal = existing.some(t =>
+              t.repeatSourceId === src.id ||
+              (t.type === src.type && (
+                String(t.title || '').trim() === String(src.title || '').trim() ||
+                String(t.title || '').trim() === repTitle ||
+                normalizeSeriesKey(t.title) === srcSeriesKey
+              ))
+            );
+            if (alreadyReal) return;
+            out.push({ src: src, date: rDate, title: repTitle });
+          });
+          return out;
+        }
+
         if (allowStubStatus) {
           const qLower = String(state.search || '').trim().toLowerCase();
           allActiveTasks.forEach(src => {
             if (!src.date || !src.repeat) return;
+            // Polls are never generated via standalone weekly repeat; they strictly follow main_stream (+3 days)
+            if (src.type === 'poll' || isPollTask(src)) return;
             if (state.hideRoutine && src.type === 'daily_news' && state.categoryFilter !== 'daily_news') return;
             if (state.categoryFilter !== 'all' && src.type !== state.categoryFilter) return;
             if (qLower && !String(src.title || '').toLowerCase().includes(qLower)) return;
-            const dates = getRepeatDatesForMonth(src.date, src.repeat, year, month);
-            const srcSeriesKeyForSkip = normalizeSeriesKey(src.title);
-            const skippedForSeries = Array.isArray(skippedMap[srcSeriesKeyForSkip]) ? skippedMap[srcSeriesKeyForSkip] : [];
-            dates.forEach(rDate => {
-              if (skippedForSeries.includes(rDate)) return;
-              const repTitle = buildRepeatedTitle(src, rDate);
-              if (movedSlots[src.id + '|' + rDate]) return;
-              if (hasMovedIterationForTitle(src.id, src.type, repTitle, src.title)) return;
-              const movedAway = state.tasks.some(t => t && t.repeatSourceId === src.id && t.originalRepeatDate === rDate);
-              if (movedAway) return;
-              const existing = allTasksByDate[rDate] || [];
-              const srcSeriesKey = normalizeSeriesKey(src.title);
-              const alreadyReal = existing.some(t =>
-                t.repeatSourceId === src.id ||
-                (t.type === src.type && (
-                  String(t.title || '').trim() === String(src.title || '').trim() ||
-                  String(t.title || '').trim() === repTitle ||
-                  normalizeSeriesKey(t.title) === srcSeriesKey
-                ))
-              );
-              if (alreadyReal) return;
-              if (!repeatsByDate[rDate]) repeatsByDate[rDate] = [];
-              if (!repeatsByDate[rDate].some(r => r.src.id === src.id)) {
-                repeatsByDate[rDate].push({ src: src, date: rDate, title: repTitle });
+            const reps = collectVirtualRepeatsForMonth(src, year, month);
+            reps.forEach(rep => {
+              if (!repeatsByDate[rep.date]) repeatsByDate[rep.date] = [];
+              if (!repeatsByDate[rep.date].some(r => r.src.id === src.id)) {
+                repeatsByDate[rep.date].push(rep);
               }
             });
+          });
+        }
+
+        // Polls: strictly +3 days after EVERY real or virtual main_stream occurrence (including prev-month tail)
+        const pollStubByDate = {};
+        if (showPollStubs) {
+          const streamOccurrences = [];
+          streamTasks.forEach(s => {
+            streamOccurrences.push({ id: s.id, title: s.title, date: s.date, isVirtual: false });
+          });
+
+          const prevMonthDate = new Date(year, month - 1, 1);
+          const prevYear = prevMonthDate.getFullYear();
+          const prevMonth = prevMonthDate.getMonth();
+          allActiveTasks.forEach(src => {
+            if (!src.date || !src.repeat || src.type !== 'main_stream') return;
+            collectVirtualRepeatsForMonth(src, prevYear, prevMonth).forEach(rep => {
+              streamOccurrences.push({ id: '', title: rep.title, date: rep.date, isVirtual: true });
+            });
+            collectVirtualRepeatsForMonth(src, year, month).forEach(rep => {
+              streamOccurrences.push({ id: '', title: rep.title, date: rep.date, isVirtual: true });
+            });
+          });
+
+          streamOccurrences.sort((a, b) => a.date.localeCompare(b.date));
+          streamOccurrences.forEach(occ => {
+            const pDate = addDaysIso(occ.date, 3);
+            if (!pDate || !pDate.startsWith(monthPrefix)) return;
+            if (occ.id && existingPollStreamIds.has(occ.id)) return;
+            const sNum = extractSeriesNumber(occ.title);
+            if (sNum !== null && existingPollNums.has(sNum)) return;
+            if (pollDays.has(pDate) || pollStubByDate[pDate]) return;
+            pollStubByDate[pDate] = {
+              streamId: occ.id,
+              streamTitle: occ.title,
+              streamDate: occ.date,
+              pollTitle: buildLinkedPollTitle(occ.title)
+            };
           });
         }
 
@@ -3551,9 +3704,9 @@ font-display: swap;
                   );
                 }).join('') : '') +
                 (isInMonth && pollStubByDate[dateIso] ? (
-                  '<button type="button" data-create-stub-type="poll" data-create-stub-date="' + dateIso + '" data-create-stub-source="' + esc(pollStubByDate[dateIso].title) + '" title="' + esc('Болванка: Опрос через 3 дня после ' + compactTitle(pollStubByDate[dateIso].title).replace(/^эфир(?=\s|$)/i, 'эфира') + ' (без дедлайна по времени). Кликни, чтобы создать карточку') + '" class="w-full text-left px-1.5 py-1 rounded-md border text-[11px] leading-tight transition-all flex items-start gap-1.5 bg-slate-950/85 text-[#c7d2fe]/80 ' + getAuthorBorder({ assignee: 'Оба', createdBy: state.actor }, false) + '">' +
+                  '<button type="button" data-create-stub-type="poll" data-create-stub-date="' + dateIso + '" data-create-stub-source="' + esc(pollStubByDate[dateIso].streamTitle) + '" data-create-stub-stream-id="' + esc(pollStubByDate[dateIso].streamId || '') + '" data-create-stub-title="' + esc(pollStubByDate[dateIso].pollTitle) + '" title="' + esc(pollStubByDate[dateIso].pollTitle + ' (+3 дня после эфира ' + formatRuDate(pollStubByDate[dateIso].streamDate) + '). Кликни, чтобы открыть и отредактировать') + '" class="w-full text-left px-1.5 py-1 rounded-md border border-dashed text-[11px] leading-tight transition-all flex items-start gap-1.5 bg-slate-950/85 text-[#c7d2fe]/80 ' + getAuthorBorder({ assignee: 'Оба', createdBy: state.actor }, false) + '">' +
                     '<span class="w-1.5 h-1.5 rounded-full mt-1 shrink-0 ' + TYPE_CONFIG.poll.dot + '"></span>' +
-                    '<span class="truncate">Опрос</span>' +
+                    '<span class="line-clamp-2 break-words"><span class="opacity-70 mr-0.5">↻</span>' + esc(compactTitle(pollStubByDate[dateIso].pollTitle)) + '</span>' +
                   '</button>'
                 ) : '') +
                 (isInMonth && showNewsStubs && dateIso >= todayIso && !newsDays.has(dateIso) ? (
@@ -4114,11 +4267,16 @@ font-display: swap;
               if (t.date > newTask.date) {
                 const tNum = extractSeriesNumber(t.title);
                 if (tNum !== null) {
+                  const prevTitle = t.title;
                   t.title = shiftSeriesTitleNumber(t.title, +1);
                   t.manuallyEdited = true;
                   t.updatedAt = nowIso;
                   t.updatedBy = state.actor;
                   shiftedUp.push(t);
+                  if (t.type === 'main_stream') {
+                    const syncedPoll = syncLinkedPollWithStream(t, t.date, prevTitle);
+                    if (syncedPoll) shiftedUp.push(syncedPoll);
+                  }
                 }
               }
             });
@@ -4294,10 +4452,23 @@ font-display: swap;
                 saveRepeatRule(tid, '');
               }
 
-              state.tasks = state.tasks.filter(t => t.id !== tid);
-              state.deletedMap = mergeDeletedMaps(state.deletedMap, {
-                [tid]: { deletedAt: deletedAt, deletedBy: state.actor }
+              const extraDeletedIds = [];
+              if (task && wasType === 'main_stream') {
+                const linkedPoll = findLinkedPollForStream(task, delDate, task.title);
+                if (linkedPoll && linkedPoll.id !== tid) {
+                  cancelPendingSilentUpsert(linkedPoll.id);
+                  if (linkedPoll.repeat) saveRepeatRule(linkedPoll.id, '');
+                  extraDeletedIds.push(linkedPoll.id);
+                }
+              }
+
+              const delIdSet = new Set([tid].concat(extraDeletedIds));
+              state.tasks = state.tasks.filter(t => !delIdSet.has(t.id));
+              const delEntries = {};
+              delIdSet.forEach(id => {
+                delEntries[id] = { deletedAt: deletedAt, deletedBy: state.actor };
               });
+              state.deletedMap = mergeDeletedMaps(state.deletedMap, delEntries);
 
               // Renumber all subsequent materialized Эфиры / Грайндхаусы / Опросы by -1
               const renumbered = [];
@@ -4313,11 +4484,16 @@ font-display: swap;
                 subsequent.forEach(t => {
                   const tNum = extractSeriesNumber(t.title);
                   if (tNum !== null && tNum > delNum) {
+                    const prevTitle = t.title;
                     t.title = shiftSeriesTitleNumber(t.title, -1);
                     t.manuallyEdited = true;
                     t.updatedAt = deletedAt;
                     t.updatedBy = state.actor;
                     renumbered.push(t);
+                    if (t.type === 'main_stream') {
+                      const syncedPoll = syncLinkedPollWithStream(t, t.date, prevTitle);
+                      if (syncedPoll && !renumbered.includes(syncedPoll)) renumbered.push(syncedPoll);
+                    }
                   }
                 });
 
@@ -4329,7 +4505,7 @@ font-display: swap;
                 }
               }
 
-              if (state.selectedTaskId === tid) {
+              if (state.selectedTaskId && delIdSet.has(state.selectedTaskId)) {
                 state.selectedTaskId = null;
                 state.inspectorDirtyTaskId = null;
                 state.inspectorSaving = false;
@@ -4339,7 +4515,9 @@ font-display: swap;
               renderArchiveList();
               renderAll();
               toast(renumbered.length > 0 ? ('Задача удалена, перенумеровано следующих: ' + renumbered.length) : 'Задача удалена');
-              postToSheet({ action: 'delete_task', taskId: tid, actor: state.actor, deletedAt: deletedAt }, true);
+              delIdSet.forEach(id => {
+                postToSheet({ action: 'delete_task', taskId: id, actor: state.actor, deletedAt: deletedAt }, true);
+              });
               renumbered.forEach(t => {
                 postToSheet({ action: 'upsert_task', task: t, actor: state.actor }, true);
               });
@@ -4450,10 +4628,12 @@ font-display: swap;
             const stubType = stubBtn.dataset.createStubType;
             const stubDate = stubBtn.dataset.createStubDate || '';
             const stubSource = stubBtn.dataset.createStubSource || '';
+            const stubStreamId = stubBtn.dataset.createStubStreamId || '';
+            const stubExplicitTitle = stubBtn.dataset.createStubTitle || '';
             const creator = state.actor;
             const dateLabel = formatRuDate(stubDate);
             const title = stubType === 'poll'
-              ? ('Опрос' + (stubSource ? ' после ' + compactTitle(stubSource).replace(/^эфир(?=\s|$)/i, 'эфира') : (dateLabel ? ' (' + dateLabel + ')' : '')))
+              ? (stubExplicitTitle || buildLinkedPollTitle(stubSource) || ('Опрос' + (dateLabel ? ' (' + dateLabel + ')' : '')))
               : ('Новость' + (dateLabel ? ' (' + dateLabel + ')' : ''));
             const stubAssignee = (TYPE_CONFIG[stubType] && TYPE_CONFIG[stubType].defaultAssignee) || creator;
             const newTask = {
@@ -4472,6 +4652,10 @@ font-display: swap;
               updatedAt: new Date().toISOString(),
               updatedBy: creator
             };
+            if (stubType === 'poll') {
+              newTask.pollModelV2 = true;
+              if (stubStreamId) newTask.linkedStreamId = stubStreamId;
+            }
             state.tasks.unshift(newTask);
             state.selectedTaskId = newTask.id;
             state.inspectorDirtyTaskId = null;
@@ -4932,8 +5116,12 @@ font-display: swap;
       initEvents();
       renderAll();
       if (state.apiUrl) {
-        pullFromSheet(true);
+        Promise.resolve(pullFromSheet(true)).finally(() => {
+          cleanupLegacyPollsOnce();
+        });
         setupAutoSync();
+      } else {
+        cleanupLegacyPollsOnce();
       }
     })();
   </script>
