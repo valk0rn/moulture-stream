@@ -585,10 +585,18 @@ font-display: swap;
     .plan-block-check {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
+      gap: 7px;
       cursor: pointer;
       flex-shrink: 0;
-      margin: 0 2px 0 0;
+      margin: 0 4px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1;
+      user-select: none;
+    }
+    .plan-block-check:hover {
+      color: var(--text);
     }
     .plan-block-check input[type="checkbox"] {
       width: 17px;
@@ -1214,6 +1222,7 @@ font-display: swap;
       }
 
       const BLOCK_CHECKLIST_MATCHERS = {
+        mascot: [/персонаж[а-яё]*[\s-]+талисман/i, /талисман/i],
         how_you_watch: [/как\s+(?:я|вы)\s+смотр/i],
         news_1: [/новость\s*1\b/i],
         news_2: [/новость\s*2\b/i],
@@ -1221,8 +1230,9 @@ font-display: swap;
         news_4: [/новость\s*4\b/i],
         news_5: [/новость\s*5\b/i],
         news_6: [/новость\s*6\b/i],
-        artifact: [/артефакт/i],
         screening_announce: [/анонс\s+(?:кино)?показа/i],
+        book_giveaway: [/розыгрыш[а-яё]*\s+книг/i],
+        artifact: [/артефакт/i],
         qa_intro: [/ответы\s+на\s+вопросы/i]
       };
 
@@ -1274,6 +1284,15 @@ font-display: swap;
         task.updatedAt = item.updatedAt;
         task.updatedBy = actor;
         persistTasksCacheLocally();
+        document.querySelectorAll('#numberedBlocks [data-block-check]').forEach(otherCb => {
+          const otherId = otherCb.dataset.blockCheck;
+          if (!otherId || otherId === blockId) return;
+          const otherItem = findLinkedChecklistItem(otherId);
+          if (otherItem && otherItem.id === item.id) {
+            otherCb.checked = Boolean(item.done);
+            ep.checked[otherId] = Boolean(item.done);
+          }
+        });
 
         const apiUrl = (lsGet(TASKS_API_KEY, '') || '').trim() || DEFAULT_TASKS_API_URL;
         try {
@@ -1789,6 +1808,7 @@ font-display: swap;
                           ? ('Связано с пунктом в Задачах: «' + linked.text + '»')
                           : 'Отметка готовности блока (свяжется с карточкой Эфира при наличии пункта в Задачах)';
                         return '<label class="plan-block-check" data-block-check-wrap="1" title="' + esc(tip) + '">' +
+                          '<span>Текст есть, картинки собраны</span>' +
                           '<input type="checkbox" data-block-check="' + esc(b.id) + '"' + (isChecked ? ' checked' : '') + ' />' +
                         '</label>';
                       })()
