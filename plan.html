@@ -692,6 +692,16 @@ font-display: swap;
     .plan-editor-backdrop .spk-al {
       color: var(--muted);
     }
+    .plan-editor-backdrop .script-url {
+      color: #60a5fa;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      text-decoration-color: rgba(96, 165, 250, 0.55);
+    }
+    html[data-theme="light"] .plan-editor-backdrop .script-url {
+      color: #1d4ed8;
+      text-decoration-color: rgba(29, 78, 216, 0.45);
+    }
     .plan-textarea {
       background: transparent;
       color: transparent;
@@ -1588,6 +1598,57 @@ font-display: swap;
         }
       }
 
+      const SCRIPT_URL_RE = /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+)/gi;
+
+      function formatLineWithUrls(line) {
+        if (!line) return '&nbsp;';
+        let out = '';
+        let lastIdx = 0;
+        SCRIPT_URL_RE.lastIndex = 0;
+        let m;
+        while ((m = SCRIPT_URL_RE.exec(line)) !== null) {
+          let urlText = m[0];
+          let trail = '';
+          // Strip common trailing punctuation not belonging to the URL
+          while (urlText.length > 0 && /[.,;:!?)»\]}]+$/.test(urlText)) {
+            const ch = urlText.slice(-1);
+            if (ch === ')' && (urlText.match(/\(/g) || []).length >= (urlText.match(/\)/g) || []).length) break;
+            trail = ch + trail;
+            urlText = urlText.slice(0, -1);
+          }
+          if (m.index > lastIdx) {
+            out += esc(line.slice(lastIdx, m.index));
+          }
+          if (urlText) {
+            const href = /^https?:\/\//i.test(urlText) ? urlText : ('https://' + urlText);
+            out += '<span class="script-url" data-href="' + esc(href) + '">' + esc(urlText) + '</span>';
+          }
+          if (trail) out += esc(trail);
+          lastIdx = m.index + m[0].length;
+        }
+        if (lastIdx < line.length) {
+          out += esc(line.slice(lastIdx));
+        }
+        return out || '&nbsp;';
+      }
+
+      function findUrlAtPoint(ta, clientX, clientY) {
+        const wrap = ta ? ta.closest('.plan-editor-wrap') : null;
+        const bd = wrap ? wrap.querySelector('.plan-editor-backdrop') : null;
+        if (!bd) return '';
+        const spans = bd.querySelectorAll('.script-url');
+        for (let i = 0; i < spans.length; i++) {
+          const rects = spans[i].getClientRects();
+          for (let j = 0; j < rects.length; j++) {
+            const r = rects[j];
+            if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) {
+              return spans[i].dataset.href || '';
+            }
+          }
+        }
+        return '';
+      }
+
       function renderHighlightedScript(text) {
         const raw = String(text || '');
         if (!raw) return '';
@@ -1603,7 +1664,7 @@ font-display: swap;
             currentSpeaker = 'vk';
           }
           const cls = currentSpeaker === 'al' ? 'spk-al' : 'spk-vk';
-          return '<span class="' + cls + '">' + (line ? esc(line) : '&nbsp;') + '</span>';
+          return '<span class="' + cls + '">' + formatLineWithUrls(line) + '</span>';
         });
         return htmlLines.join('\n') + (raw.endsWith('\n') ? '\n&nbsp;' : '');
       }
@@ -1965,6 +2026,22 @@ font-display: swap;
         const cb = e.target.closest('[data-block-check]');
         if (!cb) return;
         syncChecklistToggleToTasks(cb.dataset.blockCheck, cb.checked);
+      });
+
+      document.getElementById('numberedBlocks').addEventListener('mousemove', e => {
+        const ta = e.target.closest('.plan-textarea');
+        if (!ta) return;
+        ta.style.cursor = findUrlAtPoint(ta, e.clientX, e.clientY) ? 'pointer' : '';
+      });
+
+      document.getElementById('numberedBlocks').addEventListener('click', e => {
+        const ta = e.target.closest('.plan-textarea');
+        if (!ta) return;
+        if (ta.selectionStart !== ta.selectionEnd) return;
+        const href = findUrlAtPoint(ta, e.clientX, e.clientY);
+        if (href) {
+          window.open(href, '_blank', 'noopener,noreferrer');
+        }
       });
 
       document.getElementById('numberedBlocks').addEventListener('click', e => {
