@@ -492,6 +492,22 @@ font-display: swap;
     .plan-block.is-collapsed:hover {
       opacity: 0.85;
     }
+    .plan-block--news {
+      background: linear-gradient(180deg, rgba(250, 204, 21, 0.068), rgba(250, 204, 21, 0.045)), var(--surface);
+      border-color: rgba(250, 204, 21, 0.22);
+    }
+    .plan-block--review {
+      background: linear-gradient(180deg, rgba(244, 114, 182, 0.078), rgba(244, 114, 182, 0.05)), var(--surface);
+      border-color: rgba(244, 114, 182, 0.24);
+    }
+    .plan-block--artifact {
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.078), rgba(56, 189, 248, 0.05)), var(--surface);
+      border-color: rgba(56, 189, 248, 0.24);
+    }
+    .plan-block--qa {
+      background: linear-gradient(180deg, rgba(34, 197, 94, 0.115), rgba(34, 197, 94, 0.075)), var(--surface);
+      border-color: rgba(34, 197, 94, 0.30);
+    }
     .plan-block-head {
       display: flex;
       align-items: center;
@@ -892,6 +908,22 @@ font-display: swap;
     html[data-theme="light"] .plan-block-body {
       border-top-color: rgba(17, 10, 56, 0.10);
     }
+    html[data-theme="light"] .plan-block--news {
+      background: #fefcf2;
+      border-color: rgba(180, 130, 12, 0.24);
+    }
+    html[data-theme="light"] .plan-block--review {
+      background: #fdf5f9;
+      border-color: rgba(190, 60, 120, 0.22);
+    }
+    html[data-theme="light"] .plan-block--artifact {
+      background: #f2f9fe;
+      border-color: rgba(14, 116, 175, 0.22);
+    }
+    html[data-theme="light"] .plan-block--qa {
+      background: #e9f9ee;
+      border-color: rgba(22, 138, 66, 0.28);
+    }
     html[data-theme="light"] .plan-editor-wrap {
       background: transparent;
       border: none;
@@ -1120,6 +1152,7 @@ font-display: swap;
       const DONATIONS_CACHE_KEY = 'moulture_db_data_cache_v1';
       const PLAN_STATE_KEY = 'moulture_plan_v1_state';
       const PLAN_AUTOSAVE_KEY = 'moulture_plan_v1_autosave';
+      const PLAN_CLOUD_TEMPLATE_KEY = '__plan_state_v1';
       const THEME_KEY = 'moulture_admin_theme_v1';
 
       // Exact ordered block list for «Номерной эфир»
@@ -1397,6 +1430,9 @@ font-display: swap;
         pinnedEpisodeKey: null,
         pinnedTaskMeta: null,
         episodes: {},
+        updatedAt: null,
+        resetAt: null,
+        cloudSaving: false,
         confirmCb: null
       };
 
@@ -1526,6 +1562,12 @@ font-display: swap;
             if (raw.pinnedTaskMeta && typeof raw.pinnedTaskMeta === 'object') {
               state.pinnedTaskMeta = raw.pinnedTaskMeta;
             }
+            if (typeof raw.updatedAt === 'string' && raw.updatedAt) {
+              state.updatedAt = raw.updatedAt;
+            }
+            if (typeof raw.resetAt === 'string' && raw.resetAt) {
+              state.resetAt = raw.resetAt;
+            }
           }
         } catch (_) {}
       }
@@ -1543,13 +1585,219 @@ font-display: swap;
         }
       }
 
-      function savePlanState() {
+      function savePlanState(touchTimestamp) {
+        if (touchTimestamp !== false) {
+          state.updatedAt = new Date().toISOString();
+        }
         lsSet(PLAN_STATE_KEY, JSON.stringify({
           episodes: state.episodes,
           pinnedEpisodeKey: state.pinnedEpisodeKey || null,
           pinnedTaskMeta: state.pinnedTaskMeta || null,
-          updatedAt: new Date().toISOString()
+          updatedAt: state.updatedAt || new Date().toISOString(),
+          resetAt: state.resetAt || null
         }));
+      }
+
+      function hasAnyEditedBlocks() {
+        const eps = state.episodes || {};
+        return Object.keys(eps).some(k => {
+          const ep = eps[k];
+          if (!ep || !ep.edited) return false;
+          return Object.keys(ep.edited).some(bid => Boolean(ep.edited[bid]));
+        });
+      }
+
+      function compactEpisodeForCloud(ep) {
+        const out = { texts: {}, edited: {}, collapsed: {}, blockUpdatedAt: {}, order: [] };
+        if (!ep || typeof ep !== 'object') return out;
+        if (ep.edited && typeof ep.edited === 'object') {
+          Object.keys(ep.edited).forEach(bid => {
+            if (ep.edited[bid]) {
+              out.edited[bid] = true;
+              out.texts[bid] = String((ep.texts && ep.texts[bid]) || '');
+              if (ep.blockUpdatedAt && ep.blockUpdatedAt[bid]) {
+                out.blockUpdatedAt[bid] = ep.blockUpdatedAt[bid];
+              }
+            }
+          });
+        }
+        if (ep.collapsed && typeof ep.collapsed === 'object') {
+          Object.keys(ep.collapsed).forEach(bid => {
+            if (ep.collapsed[bid]) out.collapsed[bid] = true;
+          });
+        }
+        if (Array.isArray(ep.order) && ep.order.length > 0) {
+          out.order = ep.order.slice();
+        }
+        return out;
+      }
+
+      function buildCloudPlanPayload() {
+        const allKeys = Object.keys(state.episodes || {});
+        const priorityKeys = [];
+        if (state.episodeKey && state.episodes[state.episodeKey]) priorityKeys.push(state.episodeKey);
+        if (state.pinnedEpisodeKey && state.episodes[state.pinnedEpisodeKey] && !priorityKeys.includes(state.pinnedEpisodeKey)) {
+          priorityKeys.push(state.pinnedEpisodeKey);
+        }
+        allKeys.forEach(k => {
+          if (!priorityKeys.includes(k)) priorityKeys.push(k);
+        });
+
+        const episodesOut = {};
+        for (let i = 0; i < priorityKeys.length; i++) {
+          const k = priorityKeys[i];
+          const compacted = compactEpisodeForCloud(state.episodes[k]);
+          episodesOut[k] = compacted;
+          // Keep well under Google Sheets 50,000 char cell limit
+          const testStr = JSON.stringify(episodesOut);
+          if (testStr.length > 38000 && i > 0) {
+            delete episodesOut[k];
+            break;
+          }
+        }
+
+        return {
+          v: 1,
+          updatedAt: state.updatedAt || new Date().toISOString(),
+          resetAt: state.resetAt || null,
+          pinnedEpisodeKey: state.pinnedEpisodeKey || null,
+          pinnedTaskMeta: state.pinnedTaskMeta || null,
+          episodes: episodesOut
+        };
+      }
+
+      function mergeRemotePlanState(remote) {
+        if (!remote || typeof remote !== 'object') return false;
+        const remoteTs = Date.parse(remote.updatedAt || '') || 0;
+        const localTs = Date.parse(state.updatedAt || '') || 0;
+        const remoteResetTs = Date.parse(remote.resetAt || '') || 0;
+        const localResetTs = Date.parse(state.resetAt || '') || 0;
+
+        // If remote performed an explicit reset more recently than our last edit/reset
+        if (remoteResetTs > 0 && remoteResetTs > localTs && remoteResetTs > localResetTs) {
+          state.episodes = (remote.episodes && typeof remote.episodes === 'object') ? JSON.parse(JSON.stringify(remote.episodes)) : {};
+          state.pinnedEpisodeKey = (typeof remote.pinnedEpisodeKey === 'string' && remote.pinnedEpisodeKey) ? remote.pinnedEpisodeKey : null;
+          state.pinnedTaskMeta = (remote.pinnedTaskMeta && typeof remote.pinnedTaskMeta === 'object') ? remote.pinnedTaskMeta : null;
+          state.resetAt = remote.resetAt;
+          state.updatedAt = remote.updatedAt || remote.resetAt;
+          savePlanState(false);
+          return true;
+        }
+
+        let changed = false;
+        if (remote.pinnedEpisodeKey && (!state.pinnedEpisodeKey || remoteTs > localTs)) {
+          if (state.pinnedEpisodeKey !== remote.pinnedEpisodeKey) changed = true;
+          state.pinnedEpisodeKey = remote.pinnedEpisodeKey;
+          if (remote.pinnedTaskMeta && typeof remote.pinnedTaskMeta === 'object') {
+            state.pinnedTaskMeta = remote.pinnedTaskMeta;
+          }
+        }
+
+        const remoteEps = (remote.episodes && typeof remote.episodes === 'object') ? remote.episodes : {};
+        Object.keys(remoteEps).forEach(epKey => {
+          const rEp = remoteEps[epKey];
+          if (!rEp || typeof rEp !== 'object') return;
+          if (!state.episodes[epKey]) {
+            state.episodes[epKey] = {
+              texts: Object.assign({}, rEp.texts || {}),
+              edited: Object.assign({}, rEp.edited || {}),
+              collapsed: Object.assign({}, rEp.collapsed || {}),
+              blockUpdatedAt: Object.assign({}, rEp.blockUpdatedAt || {}),
+              order: Array.isArray(rEp.order) ? rEp.order.slice() : []
+            };
+            changed = true;
+            return;
+          }
+          const lEp = state.episodes[epKey];
+          if (!lEp.texts) lEp.texts = {};
+          if (!lEp.edited) lEp.edited = {};
+          if (!lEp.collapsed) lEp.collapsed = {};
+          if (!lEp.blockUpdatedAt) lEp.blockUpdatedAt = {};
+
+          const rEdited = rEp.edited || {};
+          Object.keys(rEdited).forEach(bid => {
+            if (!rEdited[bid]) return;
+            const rBlockIso = (rEp.blockUpdatedAt && rEp.blockUpdatedAt[bid]) || remote.updatedAt || '';
+            const lBlockIso = (lEp.blockUpdatedAt && lEp.blockUpdatedAt[bid]) || state.updatedAt || '';
+            const rBlockTs = Date.parse(rBlockIso) || 0;
+            const lBlockTs = Date.parse(lBlockIso) || 0;
+            if (!lEp.edited[bid] || rBlockTs > lBlockTs) {
+              const nextVal = String((rEp.texts && rEp.texts[bid]) || '');
+              if (lEp.texts[bid] !== nextVal || !lEp.edited[bid]) {
+                lEp.texts[bid] = nextVal;
+                lEp.edited[bid] = true;
+                lEp.blockUpdatedAt[bid] = rBlockIso || new Date().toISOString();
+                changed = true;
+              }
+            }
+          });
+
+          if (remoteTs > localTs) {
+            if (rEp.collapsed && typeof rEp.collapsed === 'object') {
+              lEp.collapsed = Object.assign({}, rEp.collapsed);
+              changed = true;
+            }
+            if (Array.isArray(rEp.order) && rEp.order.length > 0) {
+              lEp.order = rEp.order.slice();
+              changed = true;
+            }
+          }
+        });
+
+        if (remoteTs > localTs) {
+          state.updatedAt = remote.updatedAt;
+          changed = true;
+        }
+        if (changed) {
+          savePlanState(false);
+        }
+        return changed;
+      }
+
+      async function pushPlanToCloud(isAuto) {
+        const apiUrl = (lsGet(TASKS_API_KEY, '') || '').trim() || DEFAULT_TASKS_API_URL;
+        const statusEl = document.getElementById('syncStatusText');
+        const saveBtn = document.getElementById('saveEpisodeBtn');
+        state.cloudSaving = true;
+        if (!isAuto && saveBtn) saveBtn.disabled = true;
+        if (statusEl) statusEl.textContent = 'Сохранение в облако…';
+        try {
+          const payload = buildCloudPlanPayload();
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'save_template',
+              type: PLAN_CLOUD_TEMPLATE_KEY,
+              label: 'Номерной эфир (синхронизация)',
+              defaultAssignee: 'Валера',
+              items: [payload]
+            })
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (!data || !data.ok) throw new Error((data && data.error) || 'Ошибка облака');
+          const now = new Date();
+          const hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+          if (statusEl) {
+            statusEl.textContent = (isAuto ? 'Автосохранено в облако в ' : 'Синхронизировано в ') + hm;
+          }
+          if (!isAuto) showToast('Сценарий сохранён и синхронизирован');
+          return true;
+        } catch (err) {
+          console.error('[Plan Cloud Save]', err);
+          const now = new Date();
+          const hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+          if (statusEl) {
+            statusEl.textContent = 'Локально в ' + hm + ' (офлайн)';
+          }
+          if (!isAuto) showToast('Сохранено локально (не удалось отправить в облако)');
+          return false;
+        } finally {
+          state.cloudSaving = false;
+          if (!isAuto && saveBtn) saveBtn.disabled = false;
+        }
       }
 
       function loadCachedTasks() {
@@ -1603,6 +1851,7 @@ font-display: swap;
         if (!ep.texts) ep.texts = {};
         if (!ep.collapsed) ep.collapsed = {};
         if (!ep.edited) ep.edited = {};
+        if (!ep.blockUpdatedAt) ep.blockUpdatedAt = {};
         NUMBERED_BLOCKS.forEach(b => {
           const tpl = DEFAULT_BLOCK_TEMPLATES[b.id];
           if (!tpl) return;
@@ -1796,12 +2045,21 @@ font-display: swap;
         return ordered;
       }
 
+      function getBlockTintClass(blockId) {
+        if (blockId === 'what_happened' || /^news_\d+$/.test(blockId)) return ' plan-block--news';
+        if (blockId === 'review') return ' plan-block--review';
+        if (blockId === 'artifact') return ' plan-block--artifact';
+        if (blockId === 'qa_intro') return ' plan-block--qa';
+        return '';
+      }
+
       function renderBlockCardHtml(b, ep, draggable) {
         const collapsed = Boolean(ep.collapsed[b.id]);
         const val = String(ep.texts[b.id] || '');
         const checkLabel = b.checkLabel || 'Текст есть, картинки собраны';
+        const tintCls = getBlockTintClass(b.id);
         return (
-          '<article class="plan-block' + (collapsed ? ' is-collapsed' : '') + '" data-block-id="' + esc(b.id) + '">' +
+          '<article class="plan-block' + tintCls + (collapsed ? ' is-collapsed' : '') + '" data-block-id="' + esc(b.id) + '">' +
             '<div class="plan-block-head" data-toggle-block="' + esc(b.id) + '">' +
               '<div class="plan-block-left">' +
                 (draggable
@@ -1890,18 +2148,28 @@ font-display: swap;
           const data = await res.json();
           if (data && data.ok && Array.isArray(data.tasks)) {
             state.tasks = data.tasks;
-            const prevKey = state.episodeKey;
-            const prevDate = state.upcomingMain && state.upcomingMain.date;
-            const prevTitle = state.upcomingMain && state.upcomingMain.title;
+            const remoteArr = data.templates && data.templates[PLAN_CLOUD_TEMPLATE_KEY];
+            const remotePlan = (Array.isArray(remoteArr) && remoteArr[0] && typeof remoteArr[0] === 'object') ? remoteArr[0] : null;
+            let shouldInitialPush = false;
+            if (remotePlan) {
+              mergeRemotePlanState(remotePlan);
+            } else if (hasAnyEditedBlocks()) {
+              shouldInitialPush = true;
+            }
             updateUpcomingFromTasks();
             renderEpisodeHeader();
-            const nextDate = state.upcomingMain && state.upcomingMain.date;
-            const nextTitle = state.upcomingMain && state.upcomingMain.title;
-            renderNumberedBlocks();
+            const activeEl = document.activeElement;
+            const isTypingNow = Boolean(silent && state.dirty && activeEl && activeEl.classList && activeEl.classList.contains('plan-textarea'));
+            if (!isTypingNow) {
+              renderNumberedBlocks();
+            }
             const now = new Date();
             const hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-            statusEl.textContent = 'Обновлено в ' + hm;
-            if (!silent) showToast('Данные ближайшего эфира обновлены');
+            statusEl.textContent = 'Синхронизировано в ' + hm;
+            if (!silent) showToast('Сценарий и задачи обновлены из облака');
+            if (shouldInitialPush) {
+              pushPlanToCloud(true);
+            }
           } else {
             throw new Error((data && data.error) || 'Некорректный ответ');
           }
@@ -2027,7 +2295,8 @@ font-display: swap;
             .filter(Boolean);
           const ep = getCurrentEpisodeData();
           ep.order = newOrder;
-          savePlanState();
+          state.dirty = true;
+          savePlanState(true);
         }
 
         // Desktop: mouse drag from handle (immediate on 5px move) or header (excluding toggle button)
@@ -2184,6 +2453,7 @@ font-display: swap;
         const ep = getCurrentEpisodeData();
         ep.texts[bid] = ta.value;
         ep.edited[bid] = true;
+        ep.blockUpdatedAt[bid] = new Date().toISOString();
         state.dirty = true;
         pinCurrentEpisode();
         autoResizeTextarea(ta);
@@ -2233,25 +2503,22 @@ font-display: swap;
         document.querySelectorAll('#tab-numbered [data-block-input]').forEach(ta => {
           const bid = ta.dataset.blockInput;
           if (!bid) return;
-          if (ep.edited[bid] || ta.value !== String(ep.texts[bid] || '')) {
+          if (ta.value !== String(ep.texts[bid] || '')) {
             ep.texts[bid] = ta.value;
             ep.edited[bid] = true;
+            ep.blockUpdatedAt[bid] = new Date().toISOString();
+          } else if (ep.edited[bid]) {
+            ep.texts[bid] = ta.value;
           }
         });
       }
 
-      function saveCurrentPlan(isAuto) {
+      async function saveCurrentPlan(isAuto) {
         syncAllVisibleInputsToState();
         pinCurrentEpisode();
-        savePlanState();
+        savePlanState(true);
         state.dirty = false;
-        const now = new Date();
-        const hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-        const statusEl = document.getElementById('syncStatusText');
-        if (statusEl) {
-          statusEl.textContent = (isAuto ? 'Автосохранено в ' : 'Сохранено в ') + hm;
-        }
-        if (!isAuto) showToast('Сценарий сохранён');
+        await pushPlanToCloud(isAuto);
       }
 
       let planAutoSaveTimer = null;
@@ -2264,14 +2531,20 @@ font-display: swap;
         lsSet(PLAN_AUTOSAVE_KEY, enabled ? '1' : '0');
         if (enabled) {
           planAutoSaveTimer = setInterval(() => {
-            if (state.dirty) {
+            if (state.dirty && !state.cloudSaving) {
               saveCurrentPlan(true);
-            } else {
-              savePlanState();
             }
           }, 30000);
         }
       }
+
+      // Periodic silent cloud pull so teammates see each other's saved edits
+      setInterval(() => {
+        if (document.hidden || state.dirty || state.cloudSaving) return;
+        const activeEl = document.activeElement;
+        if (activeEl && activeEl.classList && activeEl.classList.contains('plan-textarea')) return;
+        syncTasksFromApi(true);
+      }, 60000);
       if (planAutoSaveCb) {
         const savedAuto = lsGet(PLAN_AUTOSAVE_KEY, '1');
         planAutoSaveCb.checked = savedAuto !== '0';
@@ -2302,13 +2575,15 @@ font-display: swap;
             state.pinnedEpisodeKey = null;
             state.pinnedTaskMeta = null;
             updateUpcomingFromTasks();
-            state.episodes[state.episodeKey] = { texts: {}, collapsed: {}, edited: {}, order: [] };
+            state.resetAt = new Date().toISOString();
+            state.episodes[state.episodeKey] = { texts: {}, collapsed: {}, edited: {}, blockUpdatedAt: {}, order: [] };
             getCurrentEpisodeData();
-            savePlanState();
+            savePlanState(true);
             state.dirty = false;
             renderEpisodeHeader();
             renderNumberedBlocks();
             showToast('Выпуск сброшен к шаблонам');
+            pushPlanToCloud(true);
           }
         );
       });
