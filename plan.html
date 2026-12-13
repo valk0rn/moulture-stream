@@ -472,6 +472,12 @@ font-display: swap;
       margin-left: auto;
       margin-right: auto;
     }
+    .plan-blocks-divider {
+      max-width: 780px;
+      margin: 22px auto;
+      border: none;
+      border-top: 1px solid var(--border);
+    }
     .plan-block {
       border-radius: 12px;
       background: var(--surface);
@@ -1068,6 +1074,8 @@ font-display: swap;
       </div>
 
       <div id="numberedBlocks" class="blocks-list"></div>
+      <hr class="plan-blocks-divider" />
+      <div id="numberedAnnounceBlocks" class="blocks-list"></div>
     </section>
 
     <!-- Tab 2: Игрострим -->
@@ -1144,6 +1152,13 @@ font-display: swap;
         { id: 'quiz_5', title: 'Викторина' },
         { id: 'farewell', title: 'Прощание' }
       ];
+
+      const ANNOUNCE_BLOCKS = [
+        { id: 'announce_main', title: 'Анонс основной', checkLabel: 'Опубликовано' },
+        { id: 'announce_15m', title: 'Анонс за 15 минут до старта', checkLabel: 'Опубликовано' }
+      ];
+
+      const ALL_NUMBERED_BLOCKS = NUMBERED_BLOCKS.concat(ANNOUNCE_BLOCKS);
 
       const WEEKDAYS_RU = ['ВС', 'ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ'];
       const WEEKDAYS_FULL_RU = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
@@ -1233,7 +1248,9 @@ font-display: swap;
         screening_announce: [/анонс\s+(?:кино)?показа/i],
         book_giveaway: [/розыгрыш[а-яё]*\s+книг/i],
         artifact: [/артефакт/i],
-        qa_intro: [/ответы\s+на\s+вопросы/i]
+        qa_intro: [/ответы\s+на\s+вопросы/i],
+        announce_main: [/анонс\s+эфира\s+для\s+соцсетей/i],
+        announce_15m: [/анонс.*(?:скором\s+старте|за\s+15\s+мин)/i, /за\s+15\s+минут/i]
       };
 
       function findLinkedChecklistItem(blockId) {
@@ -1284,7 +1301,7 @@ font-display: swap;
         task.updatedAt = item.updatedAt;
         task.updatedBy = actor;
         persistTasksCacheLocally();
-        document.querySelectorAll('#numberedBlocks [data-block-check]').forEach(otherCb => {
+        document.querySelectorAll('#tab-numbered [data-block-check]').forEach(otherCb => {
           const otherId = otherCb.dataset.blockCheck;
           if (!otherId || otherId === blockId) return;
           const otherItem = findLinkedChecklistItem(otherId);
@@ -1779,57 +1796,67 @@ font-display: swap;
         return ordered;
       }
 
+      function renderBlockCardHtml(b, ep, draggable) {
+        const collapsed = Boolean(ep.collapsed[b.id]);
+        const val = String(ep.texts[b.id] || '');
+        const checkLabel = b.checkLabel || 'Текст есть, картинки собраны';
+        return (
+          '<article class="plan-block' + (collapsed ? ' is-collapsed' : '') + '" data-block-id="' + esc(b.id) + '">' +
+            '<div class="plan-block-head" data-toggle-block="' + esc(b.id) + '">' +
+              '<div class="plan-block-left">' +
+                (draggable
+                  ? '<span class="plan-drag-handle" data-drag-handle="' + esc(b.id) + '" title="Перетащить блок (на телефоне — удержание)" aria-label="Перетащить блок">' +
+                      '<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">' +
+                        '<circle cx="5.5" cy="3.5" r="1.25"></circle><circle cx="10.5" cy="3.5" r="1.25"></circle>' +
+                        '<circle cx="5.5" cy="8" r="1.25"></circle><circle cx="10.5" cy="8" r="1.25"></circle>' +
+                        '<circle cx="5.5" cy="12.5" r="1.25"></circle><circle cx="10.5" cy="12.5" r="1.25"></circle>' +
+                      '</svg>' +
+                    '</span>'
+                  : '') +
+                '<span class="plan-block-title">' + esc(b.title) + '</span>' +
+              '</div>' +
+              '<div class="plan-block-right">' +
+                (BLOCK_CHECKLIST_MATCHERS[b.id]
+                  ? (function () {
+                      const linked = findLinkedChecklistItem(b.id);
+                      const isChecked = linked ? Boolean(linked.done) : Boolean(ep.checked && ep.checked[b.id]);
+                      const tip = linked
+                        ? ('Связано с пунктом в Задачах: «' + linked.text + '»')
+                        : 'Отметка готовности блока (свяжется с карточкой Эфира при наличии пункта в Задачах)';
+                      return '<label class="plan-block-check" data-block-check-wrap="1" title="' + esc(tip) + '">' +
+                        '<span>' + esc(checkLabel) + '</span>' +
+                        '<input type="checkbox" data-block-check="' + esc(b.id) + '"' + (isChecked ? ' checked' : '') + ' />' +
+                      '</label>';
+                    })()
+                  : '') +
+                '<button type="button" class="plan-block-toggle" data-toggle-block="' + esc(b.id) + '" aria-expanded="' + (!collapsed) + '">' +
+                  '<span>' + (collapsed ? 'Вернуть' : 'Свернуть') + '</span>' +
+                  '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>' +
+                '</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="plan-block-body">' +
+              '<div class="plan-editor-wrap">' +
+                '<div class="plan-editor-backdrop" aria-hidden="true">' + renderHighlightedScript(val) + '</div>' +
+                '<textarea class="plan-textarea" rows="1" data-block-input="' + esc(b.id) + '" placeholder="Текст блока «' + esc(b.title) + '»…">' + esc(val) + '</textarea>' +
+              '</div>' +
+            '</div>' +
+          '</article>'
+        );
+      }
+
       function renderNumberedBlocks() {
         const ep = getCurrentEpisodeData();
         const container = document.getElementById('numberedBlocks');
         const orderedBlocks = getOrderedBlocks(ep);
-        container.innerHTML = orderedBlocks.map((b, idx) => {
-          const collapsed = Boolean(ep.collapsed[b.id]);
-          const val = String(ep.texts[b.id] || '');
-          return (
-            '<article class="plan-block' + (collapsed ? ' is-collapsed' : '') + '" data-block-id="' + esc(b.id) + '">' +
-              '<div class="plan-block-head" data-toggle-block="' + esc(b.id) + '">' +
-                '<div class="plan-block-left">' +
-                  '<span class="plan-drag-handle" data-drag-handle="' + esc(b.id) + '" title="Перетащить блок (на телефоне — удержание)" aria-label="Перетащить блок">' +
-                    '<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">' +
-                      '<circle cx="5.5" cy="3.5" r="1.25"></circle><circle cx="10.5" cy="3.5" r="1.25"></circle>' +
-                      '<circle cx="5.5" cy="8" r="1.25"></circle><circle cx="10.5" cy="8" r="1.25"></circle>' +
-                      '<circle cx="5.5" cy="12.5" r="1.25"></circle><circle cx="10.5" cy="12.5" r="1.25"></circle>' +
-                    '</svg>' +
-                  '</span>' +
-                  '<span class="plan-block-title">' + esc(b.title) + '</span>' +
-                '</div>' +
-                '<div class="plan-block-right">' +
-                  (BLOCK_CHECKLIST_MATCHERS[b.id]
-                    ? (function () {
-                        const linked = findLinkedChecklistItem(b.id);
-                        const isChecked = linked ? Boolean(linked.done) : Boolean(ep.checked && ep.checked[b.id]);
-                        const tip = linked
-                          ? ('Связано с пунктом в Задачах: «' + linked.text + '»')
-                          : 'Отметка готовности блока (свяжется с карточкой Эфира при наличии пункта в Задачах)';
-                        return '<label class="plan-block-check" data-block-check-wrap="1" title="' + esc(tip) + '">' +
-                          '<span>Текст есть, картинки собраны</span>' +
-                          '<input type="checkbox" data-block-check="' + esc(b.id) + '"' + (isChecked ? ' checked' : '') + ' />' +
-                        '</label>';
-                      })()
-                    : '') +
-                  '<button type="button" class="plan-block-toggle" data-toggle-block="' + esc(b.id) + '" aria-expanded="' + (!collapsed) + '">' +
-                    '<span>' + (collapsed ? 'Вернуть' : 'Свернуть') + '</span>' +
-                    '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>' +
-                  '</button>' +
-                '</div>' +
-              '</div>' +
-              '<div class="plan-block-body">' +
-                '<div class="plan-editor-wrap">' +
-                  '<div class="plan-editor-backdrop" aria-hidden="true">' + renderHighlightedScript(val) + '</div>' +
-                  '<textarea class="plan-textarea" rows="1" data-block-input="' + esc(b.id) + '" placeholder="Текст блока «' + esc(b.title) + '»…">' + esc(val) + '</textarea>' +
-                '</div>' +
-              '</div>' +
-            '</article>'
-          );
-        }).join('');
-
+        container.innerHTML = orderedBlocks.map(b => renderBlockCardHtml(b, ep, true)).join('');
         container.querySelectorAll('.plan-textarea').forEach(autoResizeTextarea);
+
+        const annContainer = document.getElementById('numberedAnnounceBlocks');
+        if (annContainer) {
+          annContainer.innerHTML = ANNOUNCE_BLOCKS.map(b => renderBlockCardHtml(b, ep, false)).join('');
+          annContainer.querySelectorAll('.plan-textarea').forEach(autoResizeTextarea);
+        }
         updateBlocksStats();
       }
 
@@ -2100,19 +2127,19 @@ font-display: swap;
         });
       })();
 
-      document.getElementById('numberedBlocks').addEventListener('change', e => {
+      document.getElementById('tab-numbered').addEventListener('change', e => {
         const cb = e.target.closest('[data-block-check]');
         if (!cb) return;
         syncChecklistToggleToTasks(cb.dataset.blockCheck, cb.checked);
       });
 
-      document.getElementById('numberedBlocks').addEventListener('mousemove', e => {
+      document.getElementById('tab-numbered').addEventListener('mousemove', e => {
         const ta = e.target.closest('.plan-textarea');
         if (!ta) return;
         ta.style.cursor = findUrlAtPoint(ta, e.clientX, e.clientY) ? 'pointer' : '';
       });
 
-      document.getElementById('numberedBlocks').addEventListener('click', e => {
+      document.getElementById('tab-numbered').addEventListener('click', e => {
         const ta = e.target.closest('.plan-textarea');
         if (!ta) return;
         if (ta.selectionStart !== ta.selectionEnd) return;
@@ -2122,7 +2149,7 @@ font-display: swap;
         }
       });
 
-      document.getElementById('numberedBlocks').addEventListener('click', e => {
+      document.getElementById('tab-numbered').addEventListener('click', e => {
         if (Date.now() < suppressBlockClickUntil) return;
         if (e.target.closest('[data-drag-handle], [data-block-check-wrap]')) return;
         const toggleEl = e.target.closest('[data-toggle-block]');
@@ -2150,7 +2177,7 @@ font-display: swap;
         updateBlocksStats();
       });
 
-      document.getElementById('numberedBlocks').addEventListener('input', e => {
+      document.getElementById('tab-numbered').addEventListener('input', e => {
         const ta = e.target.closest('[data-block-input]');
         if (!ta) return;
         const bid = ta.dataset.blockInput;
@@ -2165,7 +2192,7 @@ font-display: swap;
 
       document.getElementById('expandAllBtn').addEventListener('click', () => {
         const ep = getCurrentEpisodeData();
-        NUMBERED_BLOCKS.forEach(b => { ep.collapsed[b.id] = false; });
+        ALL_NUMBERED_BLOCKS.forEach(b => { ep.collapsed[b.id] = false; });
         savePlanState();
         renderNumberedBlocks();
         showToast('Все блоки развёрнуты');
@@ -2173,7 +2200,7 @@ font-display: swap;
 
       document.getElementById('collapseEmptyBtn').addEventListener('click', () => {
         const ep = getCurrentEpisodeData();
-        NUMBERED_BLOCKS.forEach(b => {
+        ALL_NUMBERED_BLOCKS.forEach(b => {
           if (!String(ep.texts[b.id] || '').trim()) ep.collapsed[b.id] = true;
         });
         savePlanState();
@@ -2203,7 +2230,7 @@ font-display: swap;
 
       function syncAllVisibleInputsToState() {
         const ep = getCurrentEpisodeData();
-        document.querySelectorAll('#numberedBlocks [data-block-input]').forEach(ta => {
+        document.querySelectorAll('#tab-numbered [data-block-input]').forEach(ta => {
           const bid = ta.dataset.blockInput;
           if (!bid) return;
           if (ep.edited[bid] || ta.value !== String(ep.texts[bid] || '')) {
