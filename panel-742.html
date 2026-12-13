@@ -3322,14 +3322,14 @@ button, a, input, select, textarea, label {
           </div>
         </section>
 
-        <!-- 4. Список имен для розыгрышей книг (все платники, включая Сотку) -->
+        <!-- 4. Список имен для розыгрышей книг (только Boosty, все платные уровни) -->
         <section class="cr-section-block">
           <div class="cr-section-head">
             <h2>Список имён для розыгрышей книг</h2>
-            <span class="cr-section-note" id="raffle-count">0 чел. (не идёт в титры, включает уровень Сотка)</span>
+            <span class="cr-section-note" id="raffle-count">0 чел. (только Boosty, все платные уровни)</span>
           </div>
           <div class="cr-raffle-panel">
-            <textarea id="ta-raffle" placeholder="Автоматически собирается из Boosty, Patreon и VK Донат (все платные уровни, начиная со 100 р)..."></textarea>
+            <textarea id="ta-raffle" placeholder="Автоматически собирается только из Boosty (все платные уровни, начиная со 100 р, без «вечно в титрах» и прошлых победителей)..."></textarea>
             <div class="cr-raffle-actions">
               <div class="cr-block-tools-left">
                 <button type="button" class="cr-text-action" id="btn-raffle-dedupe">Убрать дубли</button>
@@ -5856,7 +5856,6 @@ button, a, input, select, textarea, label {
             : dedupe([...blk.names, ...buckets[id]]);
         });
 
-        updateRaffleNames(patreonPaidEntries, mode);
         applyForeverSponsors();
         renderEditors();
         renderPreviewTabs();
@@ -5932,7 +5931,6 @@ button, a, input, select, textarea, label {
               : dedupe([...blk.names, ...buckets[id]]);
           });
 
-          updateRaffleNames(vkPaidEntries, mode);
           applyForeverSponsors();
           renderEditors();
           renderPreviewTabs();
@@ -6247,13 +6245,43 @@ button, a, input, select, textarea, label {
         return false;
       }
 
+      function getForeverSponsorSet() {
+        const set = new Set();
+        const fs = currentData && currentData.foreverSponsors;
+        if (!fs || typeof fs !== 'object') return set;
+        if (Array.isArray(fs.items)) {
+          fs.items.forEach(it => {
+            const n = String((it && it.name) || '').trim().toLowerCase();
+            if (n) set.add(n);
+          });
+        }
+        if (Array.isArray(fs.names)) {
+          fs.names.forEach(name => {
+            const n = String(name || '').trim().toLowerCase();
+            if (n) set.add(n);
+          });
+        }
+        return set;
+      }
+
+      function isForeverSponsor(name) {
+        const n = String(name || '').trim().toLowerCase();
+        return Boolean(n && getForeverSponsorSet().has(n));
+      }
+
+      function isExcludedFromRaffle(name, email) {
+        return isBookWinner(name, email) || isForeverSponsor(name);
+      }
+
       function filterCurrentRaffleByWinners() {
         const store = ensureRaffleStore();
         const before = dedupe(parseLines(taRaffle.value));
         const kept = [];
         const removed = [];
         before.forEach(name => {
-          if (isBookWinner(name)) removed.push(name);
+          const meta = store.meta && store.meta[name.toLowerCase()];
+          const isOtherPlatform = Boolean(meta && meta.platform && meta.platform !== 'boosty');
+          if (isExcludedFromRaffle(name) || isOtherPlatform) removed.push(name);
           else kept.push(name);
         });
         store.names = kept;
@@ -6269,14 +6297,20 @@ button, a, input, select, textarea, label {
           store.meta = {};
         }
         const incomingNames = [];
-        const excludedNames = [];
+        const excludedWinners = [];
+        const excludedForever = [];
         (entries || []).forEach(entry => {
+          if (typeof entry === 'object' && entry.platform && entry.platform !== 'boosty') return;
           const name = (typeof entry === 'string' ? entry : entry.name || '').trim();
           const email = (typeof entry === 'object' && entry.email) ? String(entry.email).trim().toLowerCase() : '';
           if (!name) return;
           if (email) raffleEmailByName.set(name.toLowerCase(), email);
           if (isBookWinner(name, email)) {
-            excludedNames.push(name);
+            excludedWinners.push(name);
+            return;
+          }
+          if (isForeverSponsor(name)) {
+            excludedForever.push(name);
             return;
           }
           incomingNames.push(name);
@@ -6288,20 +6322,22 @@ button, a, input, select, textarea, label {
             }
           }
         });
-        store.names = dedupe([...store.names, ...incomingNames]).filter(n => !isBookWinner(n));
+        store.names = dedupe([...store.names, ...incomingNames]).filter(n => !isExcludedFromRaffle(n));
         renderRaffleEditor();
-        if (excludedNames.length && raffleStatusEl) {
-          const uniqExcl = dedupe(excludedNames);
-          raffleStatusEl.textContent = `Отсеяно ранее выигравших: ${uniqExcl.length}`;
+        if (raffleStatusEl && (excludedWinners.length || excludedForever.length)) {
+          const notes = [];
+          if (excludedWinners.length) notes.push(`победителей: ${dedupe(excludedWinners).length}`);
+          if (excludedForever.length) notes.push(`«вечно в титрах»: ${dedupe(excludedForever).length}`);
+          raffleStatusEl.textContent = `Исключено (${notes.join(', ')})`;
         }
-        return excludedNames;
+        return [...excludedWinners, ...excludedForever];
       }
 
       function renderRaffleEditor() {
         const store = ensureRaffleStore();
         if (taRaffle) taRaffle.value = store.names.join('\n');
         if (raffleCountEl) {
-          raffleCountEl.textContent = `${store.names.length} чел. (не идёт в титры, включает уровень Сотка)`;
+          raffleCountEl.textContent = `${store.names.length} чел. (только Boosty, все платные уровни)`;
         }
       }
 
@@ -6309,7 +6345,7 @@ button, a, input, select, textarea, label {
         taRaffle.addEventListener('input', () => {
           const store = ensureRaffleStore();
           store.names = parseLines(taRaffle.value);
-          raffleCountEl.textContent = `${store.names.length} чел. (не идёт в титры, включает уровень Сотка)`;
+          raffleCountEl.textContent = `${store.names.length} чел. (только Boosty, все платные уровни)`;
         });
       }
 
@@ -6542,8 +6578,8 @@ button, a, input, select, textarea, label {
       btnRaffleDraw.addEventListener('click', async () => {
         const store = ensureRaffleStore();
         const rawNames = dedupe(parseLines(taRaffle.value));
-        const excludedOnDraw = rawNames.filter(n => isBookWinner(n));
-        const names = rawNames.filter(n => !isBookWinner(n));
+        const excludedOnDraw = rawNames.filter(n => isExcludedFromRaffle(n));
+        const names = rawNames.filter(n => !isExcludedFromRaffle(n));
         store.names = names;
         if (excludedOnDraw.length) {
           renderRaffleEditor();
