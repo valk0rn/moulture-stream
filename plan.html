@@ -1236,21 +1236,137 @@ font-display: swap;
         );
       }
 
-      function buildQuestionsTemplate() {
-        const list = (Array.isArray(state.donations) ? state.donations : [])
+      const QA_EMPTY_PLACEHOLDER = '(Неотвеченных вопросов пока нет — обновите страницу или проверьте раздел «Вопросы»)';
+
+      function getDonationQuestionKey(d) {
+        if (!d) return '';
+        if (d.id !== undefined && d.id !== null && String(d.id).trim() !== '') {
+          return 'id:' + String(d.id).trim();
+        }
+        return 'sig:' + String(d.date || '') + '|' + String(d.author || '').trim() + '|' + String(d.message || '').trim().slice(0, 80);
+      }
+
+      function getUnansweredDonationQuestions() {
+        return (Array.isArray(state.donations) ? state.donations : [])
           .filter(d => d && String(d.message || '').trim().length > 0 && !d.answered)
           .sort((a, b) => (new Date(a.date).getTime() || 0) - (new Date(b.date).getTime() || 0));
+      }
+
+      function formatDonationQuestionEntry(d, num) {
+        const author = String(d.author || 'Аноним').trim();
+        const meta = [];
+        if (d.amount) meta.push(formatCurrencyShort(d.amount, d.currency));
+        if (d.platform) meta.push(String(d.platform).trim());
+        const header = num + '. ' + author + (meta.length ? ' (' + meta.join(', ') + ')' : '') + ':';
+        return header + '\n' + String(d.message || '').trim() + '\n\nВК:\n\nАЛ:';
+      }
+
+      function buildQuestionsTemplate() {
+        const list = getUnansweredDonationQuestions();
         if (!list.length) {
-          return '(Неотвеченных вопросов пока нет — обновите страницу или проверьте раздел «Вопросы»)';
+          return QA_EMPTY_PLACEHOLDER;
         }
-        return list.map((d, idx) => {
-          const author = String(d.author || 'Аноним').trim();
-          const meta = [];
-          if (d.amount) meta.push(formatCurrencyShort(d.amount, d.currency));
-          if (d.platform) meta.push(String(d.platform).trim());
-          const header = (idx + 1) + '. ' + author + (meta.length ? ' (' + meta.join(', ') + ')' : '') + ':';
-          return header + '\n' + String(d.message || '').trim() + '\n\nВК:\n\nАЛ:';
-        }).join('\n\n');
+        return list.map((d, idx) => formatDonationQuestionEntry(d, idx + 1)).join('\n\n');
+      }
+
+      function getNextQuestionNumber(text) {
+        const src = String(text || '');
+        let maxNum = 0;
+        const re = /^\s*(\d+)\.\s+/gm;
+        let m;
+        while ((m = re.exec(src)) !== null) {
+          const n = parseInt(m[1], 10);
+          if (!isNaN(n) && n > maxNum) maxNum = n;
+        }
+        return maxNum + 1;
+      }
+
+      function updateQaTextareaInDom(newText) {
+        const ta = document.querySelector('.plan-textarea[data-block-input="qa_intro"]');
+        if (!ta) return false;
+        const prevVal = ta.value;
+        if (prevVal === newText) return true;
+        const isFocused = document.activeElement === ta;
+        const selStart = isFocused ? ta.selectionStart : 0;
+        const selEnd = isFocused ? ta.selectionEnd : 0;
+        ta.value = newText;
+        if (isFocused) {
+          try { ta.setSelectionRange(selStart, selEnd); } catch (_) {}
+        }
+        const wrap = ta.closest('.plan-editor-wrap');
+        const bd = wrap ? wrap.querySelector('.plan-editor-backdrop') : null;
+        if (bd) bd.innerHTML = renderHighlightedScript(ta.value);
+        autoResizeTextarea(ta);
+        return true;
+      }
+
+      function reconcileQaDonations(notifyUser) {
+        const ep = getCurrentEpisodeData();
+        if (!Array.isArray(ep.qaDonationIds)) ep.qaDonationIds = [];
+        const list = getUnansweredDonationQuestions();
+        if (!list.length) return 0;
+
+        // If qa_intro is currently focused in DOM, read its freshest value first
+        const activeTa = document.querySelector('.plan-textarea[data-block-input="qa_intro"]');
+        if (activeTa) {
+          ep.texts['qa_intro'] = activeTa.value;
+        }
+
+        const currentText = String(ep.texts['qa_intro'] || '');
+        const trimmedCurrent = currentText.trim();
+        const isPlaceholderOrEmpty = !trimmedCurrent || trimmedCurrent === QA_EMPTY_PLACEHOLDER;
+
+        const knownSet = new Set(ep.qaDonationIds);
+        const toAppend = [];
+
+        for (let i = 0; i < list.length; i++) {
+          const d = list[i];
+          const key = getDonationQuestionKey(d);
+          if (!key || knownSet.has(key)) continue;
+          const msgTrim = String(d.message || '').trim();
+          // Backwards-compatible dedup if question text is already present in block
+          if (!isPlaceholderOrEmpty && msgTrim && currentText.includes(msgTrim)) {
+            knownSet.add(key);
+            ep.qaDonationIds.push(key);
+            continue;
+          }
+          knownSet.add(key);
+          ep.qaDonationIds.push(key);
+          toAppend.push(d);
+        }
+
+        // Cap stored IDs to keep localStorage & cloud payload compact
+        if (ep.qaDonationIds.length > 200) {
+          ep.qaDonationIds = ep.qaDonationIds.slice(-200);
+        }
+
+        if (!toAppend.length) return 0;
+
+        let nextNum = isPlaceholderOrEmpty ? 1 : getNextQuestionNumber(currentText);
+        const appendedChunks = toAppend.map(d => formatDonationQuestionEntry(d, nextNum++));
+        const appendedBlock = appendedChunks.join('\n\n');
+        const nextText = isPlaceholderOrEmpty
+          ? appendedBlock
+          : currentText.replace(/\s+$/, '') + '\n\n' + appendedBlock;
+
+        ep.texts['qa_intro'] = nextText;
+        ep.blockUpdatedAt['qa_intro'] = new Date().toISOString();
+        savePlanState(false);
+
+        const updatedDom = updateQaTextareaInDom(nextText);
+        if (!updatedDom) {
+          renderNumberedBlocks();
+        }
+
+        if (notifyUser) {
+          if (toAppend.length === 1) {
+            const author = String(toAppend[0].author || 'Аноним').trim();
+            showToast('Новый вопрос в Q&A: ' + author);
+          } else {
+            showToast('В Q&A добавлено новых вопросов: ' + toAppend.length);
+          }
+        }
+        return toAppend.length;
       }
 
       function buildFarewellTemplate() {
@@ -1629,6 +1745,9 @@ font-display: swap;
         if (Array.isArray(ep.order) && ep.order.length > 0) {
           out.order = ep.order.slice();
         }
+        if (Array.isArray(ep.qaDonationIds) && ep.qaDonationIds.length > 0) {
+          out.qaDonationIds = ep.qaDonationIds.slice(-200);
+        }
         return out;
       }
 
@@ -1703,7 +1822,8 @@ font-display: swap;
               edited: Object.assign({}, rEp.edited || {}),
               collapsed: Object.assign({}, rEp.collapsed || {}),
               blockUpdatedAt: Object.assign({}, rEp.blockUpdatedAt || {}),
-              order: Array.isArray(rEp.order) ? rEp.order.slice() : []
+              order: Array.isArray(rEp.order) ? rEp.order.slice() : [],
+              qaDonationIds: Array.isArray(rEp.qaDonationIds) ? rEp.qaDonationIds.slice(-200) : []
             };
             changed = true;
             return;
@@ -1713,6 +1833,17 @@ font-display: swap;
           if (!lEp.edited) lEp.edited = {};
           if (!lEp.collapsed) lEp.collapsed = {};
           if (!lEp.blockUpdatedAt) lEp.blockUpdatedAt = {};
+          if (!Array.isArray(lEp.qaDonationIds)) lEp.qaDonationIds = [];
+          if (Array.isArray(rEp.qaDonationIds) && rEp.qaDonationIds.length) {
+            const seenQa = new Set(lEp.qaDonationIds);
+            rEp.qaDonationIds.forEach(qid => {
+              if (qid && !seenQa.has(qid)) {
+                seenQa.add(qid);
+                lEp.qaDonationIds.push(qid);
+              }
+            });
+            if (lEp.qaDonationIds.length > 200) lEp.qaDonationIds = lEp.qaDonationIds.slice(-200);
+          }
 
           const rEdited = rEp.edited || {};
           Object.keys(rEdited).forEach(bid => {
@@ -1815,7 +1946,10 @@ font-display: swap;
         } catch (_) {}
       }
 
-      async function syncQuestionsFromApi() {
+      let qaSyncInFlight = false;
+      async function syncQuestionsFromApi(isLivePoll) {
+        if (qaSyncInFlight) return false;
+        qaSyncInFlight = true;
         try {
           const savedConn = JSON.parse(lsGet(DONATIONS_CONN_KEY, 'null'));
           if (!savedConn || !savedConn.login || !savedConn.password) return false;
@@ -1833,11 +1967,17 @@ font-display: swap;
               prevCache.savedAt = Date.now();
               lsSet(DONATIONS_CACHE_KEY, JSON.stringify(prevCache));
             } catch (_) {}
-            renderNumberedBlocks();
+            const addedCount = reconcileQaDonations(Boolean(isLivePoll));
+            if (addedCount > 0 && state.episodes[state.episodeKey] && state.episodes[state.episodeKey].edited && state.episodes[state.episodeKey].edited['qa_intro']) {
+              // Keep teammates in sync if Q&A already has custom edits
+              state.dirty = true;
+            }
             return true;
           }
         } catch (err) {
           console.error('[Plan Questions Sync]', err);
+        } finally {
+          qaSyncInFlight = false;
         }
         return false;
       }
@@ -1852,11 +1992,27 @@ font-display: swap;
         if (!ep.collapsed) ep.collapsed = {};
         if (!ep.edited) ep.edited = {};
         if (!ep.blockUpdatedAt) ep.blockUpdatedAt = {};
+        if (!Array.isArray(ep.qaDonationIds)) ep.qaDonationIds = [];
         NUMBERED_BLOCKS.forEach(b => {
           const tpl = DEFAULT_BLOCK_TEMPLATES[b.id];
           if (!tpl) return;
           if (!ep.edited[b.id]) {
-            ep.texts[b.id] = typeof tpl === 'function' ? tpl() : tpl;
+            if (b.id === 'qa_intro') {
+              const existingQa = String(ep.texts[b.id] || '').trim();
+              if (!existingQa || existingQa === QA_EMPTY_PLACEHOLDER) {
+                const list = getUnansweredDonationQuestions();
+                ep.texts[b.id] = buildQuestionsTemplate();
+                if (list.length) {
+                  const seen = new Set(ep.qaDonationIds);
+                  list.forEach(d => {
+                    const k = getDonationQuestionKey(d);
+                    if (k && !seen.has(k)) { seen.add(k); ep.qaDonationIds.push(k); }
+                  });
+                }
+              }
+            } else {
+              ep.texts[b.id] = typeof tpl === 'function' ? tpl() : tpl;
+            }
           }
         });
         return ep;
@@ -2560,6 +2716,28 @@ font-display: swap;
         if (activeEl && activeEl.classList && activeEl.classList.contains('plan-textarea')) return;
         syncTasksFromApi(true);
       }, 60000);
+
+      // Live polling (every 15s) to pull newly arrived donation questions into Q&A block without interrupting typing
+      setInterval(() => {
+        if (document.hidden) return;
+        syncQuestionsFromApi(true);
+      }, 15000);
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) syncQuestionsFromApi(true);
+      });
+
+      // Instant cross-tab sync when panel-742.html ("Вопросы") receives new donations in another tab
+      window.addEventListener('storage', (e) => {
+        if (e.key !== DONATIONS_CACHE_KEY || !e.newValue) return;
+        try {
+          const parsed = JSON.parse(e.newValue);
+          if (parsed && Array.isArray(parsed.donations)) {
+            state.donations = parsed.donations;
+            reconcileQaDonations(true);
+          }
+        } catch (_) {}
+      });
       if (planAutoSaveCb) {
         const savedAuto = lsGet(PLAN_AUTOSAVE_KEY, '1');
         planAutoSaveCb.checked = savedAuto !== '0';
@@ -2591,7 +2769,7 @@ font-display: swap;
             state.pinnedTaskMeta = null;
             updateUpcomingFromTasks();
             state.resetAt = new Date().toISOString();
-            state.episodes[state.episodeKey] = { texts: {}, collapsed: {}, edited: {}, blockUpdatedAt: {}, order: [] };
+            state.episodes[state.episodeKey] = { texts: {}, collapsed: {}, edited: {}, blockUpdatedAt: {}, order: [], qaDonationIds: [] };
             getCurrentEpisodeData();
             savePlanState(true);
             state.dirty = false;
