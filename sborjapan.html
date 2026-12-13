@@ -211,6 +211,17 @@
       align-items: center;
       gap: 0.35cqw;
       text-shadow: 0 0.25cqw 1.1cqw rgba(6, 2, 34, 0.72);
+      opacity: 0;
+      transition: opacity 0.9s ease-out;
+      will-change: opacity;
+    }
+
+    .fresh-donation.is-visible {
+      opacity: 1;
+    }
+
+    .fresh-donation.no-fade {
+      transition: none;
     }
 
     .fresh-donation.hidden {
@@ -373,7 +384,28 @@
         }
       }
 
-      function renderFreshDonation() {
+      function hideFreshDonation(instant) {
+        const box = document.getElementById('freshDonationBox');
+        if (!box) return;
+        if (instant) {
+          box.classList.add('no-fade');
+          box.classList.remove('is-visible');
+          void box.offsetWidth;
+          box.classList.remove('no-fade');
+        } else {
+          box.classList.remove('is-visible');
+        }
+      }
+
+      function revealFreshDonation() {
+        const box = document.getElementById('freshDonationBox');
+        if (!box || box.classList.contains('hidden')) return;
+        box.classList.remove('no-fade');
+        void box.offsetWidth;
+        box.classList.add('is-visible');
+      }
+
+      function renderFreshDonation(deferReveal) {
         const box = document.getElementById('freshDonationBox');
         const l1 = document.getElementById('freshDonationLine1');
         const l2 = document.getElementById('freshDonationLine2');
@@ -383,7 +415,13 @@
           l1.textContent = `Свежий донат на ${ld.service || 'Boosty'}:`;
           l2.textContent = `${ld.donor || 'Аноним'}, ${formatRub(ld.amount)}`;
           box.classList.remove('hidden');
+          if (deferReveal) {
+            hideFreshDonation(true);
+          } else {
+            revealFreshDonation();
+          }
         } else {
+          box.classList.remove('is-visible');
           box.classList.add('hidden');
         }
         scheduleTestRevert();
@@ -607,6 +645,7 @@
             el.textContent = finalDisplay;
             fitPercentToGauge();
             stopCoinsAudio();
+            revealFreshDonation();
             animFrameId = null;
           }
         }
@@ -642,8 +681,8 @@
           if (!started) {
             started = true;
             startTime = ts;
-            // Sync fresh donor text, chime audio, and gauge/number update on the EXACT same frame
-            renderFreshDonation();
+            // Hide previous fresh donor lines while needle sweeps; new text reveals once needle stops
+            hideFreshDonation(false);
             playChimeAudio();
           }
           const elapsed = ts - startTime;
@@ -670,6 +709,8 @@
             el.textContent = finalDisplay;
             currentShownRaw = toRaw;
             fitPercentToGauge();
+            renderFreshDonation(true);
+            requestAnimationFrame(() => revealFreshDonation());
             animFrameId = null;
           }
         }
@@ -679,7 +720,7 @@
       function render(playChimeInstead) {
         const pct = computePercent(appState);
         document.getElementById('displayTitle').textContent = (appState && appState.title) || DEFAULT_STATE.title;
-        renderFreshDonation();
+        renderFreshDonation(true);
         lastShownAmount = getStateSignature(appState);
         currentShownRaw = pct.raw;
         playTachometerAnimation(pct.raw, pct.clamped, pct.display, Boolean(playChimeInstead));
