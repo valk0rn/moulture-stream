@@ -645,8 +645,12 @@ font-display: swap;
     .plan-block.is-collapsed .plan-block-toggle svg {
       transform: rotate(-90deg);
     }
+    .plan-block:focus-within {
+      border-color: rgba(16, 185, 129, 0.55);
+    }
     .plan-block-body {
-      padding: 0 16px 14px;
+      padding: 0 18px 16px;
+      border-top: 1px solid rgba(199, 210, 254, 0.10);
     }
     .plan-block.is-collapsed .plan-block-body {
       display: none;
@@ -655,23 +659,18 @@ font-display: swap;
       display: grid;
       position: relative;
       width: 100%;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--surface-subtle);
-      transition: border-color 160ms var(--ease), background-color 160ms var(--ease);
-    }
-    .plan-editor-wrap:focus-within {
-      border-color: #10b981;
+      border: none;
+      background: transparent;
     }
     .plan-editor-backdrop,
     .plan-textarea {
       grid-area: 1 / 1;
       width: 100%;
-      min-height: 64px;
+      min-height: 52px;
       margin: 0;
-      padding: 11px 13px;
+      padding: 12px 0 0;
       border: none;
-      border-radius: 9px;
+      border-radius: 0;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
       font-size: 16.5px;
       font-weight: 400;
@@ -866,9 +865,12 @@ font-display: swap;
     html[data-theme="light"] .plan-block-head:hover {
       background: rgba(17, 10, 56, 0.03);
     }
+    html[data-theme="light"] .plan-block-body {
+      border-top-color: rgba(17, 10, 56, 0.10);
+    }
     html[data-theme="light"] .plan-editor-wrap {
-      background: #f8faff;
-      border-color: rgba(17, 10, 56, 0.24);
+      background: transparent;
+      border: none;
     }
     html[data-theme="light"] .plan-textarea {
       caret-color: #0d072b;
