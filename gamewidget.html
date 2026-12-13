@@ -74,6 +74,12 @@
       background: transparent;
       overflow: hidden;
       border-radius: 1px;
+      transition: border-color 0.45s ease, box-shadow 0.45s ease;
+    }
+
+    .bar-track.is-gold-rim {
+      border-color: #f6cf57;
+      box-shadow: 0 0 12px rgba(246, 207, 87, 0.38);
     }
 
     .bar-fill {
@@ -117,25 +123,68 @@
       z-index: 1;
       pointer-events: none;
       opacity: 0;
+      overflow: hidden;
       background:
-        radial-gradient(ellipse 60% 140% at 22% 50%, rgba(254, 240, 138, 0.92) 0%, rgba(245, 158, 11, 0.55) 48%, transparent 78%),
-        radial-gradient(ellipse 55% 140% at 78% 50%, rgba(251, 146, 60, 0.88) 0%, rgba(234, 88, 12, 0.45) 52%, transparent 80%),
-        linear-gradient(105deg, rgba(234, 88, 12, 0.72) 0%, rgba(250, 204, 21, 0.92) 34%, rgba(255, 251, 205, 0.95) 52%, rgba(249, 115, 22, 0.85) 74%, rgba(250, 204, 21, 0.78) 100%);
-      background-size: 220% 100%;
-      box-shadow: inset 0 0 12px rgba(254, 240, 138, 0.85);
+        radial-gradient(ellipse 58% 150% at 22% 55%, rgba(254, 240, 138, 0.88) 0%, rgba(245, 158, 11, 0.48) 50%, transparent 80%),
+        radial-gradient(ellipse 54% 150% at 78% 45%, rgba(251, 146, 60, 0.82) 0%, rgba(234, 88, 12, 0.40) 54%, transparent 82%),
+        linear-gradient(
+          104deg,
+          rgba(194, 112, 10, 0.86) 0%,
+          rgba(245, 184, 24, 0.94) 18%,
+          rgba(255, 248, 186, 0.96) 33%,
+          rgba(249, 158, 18, 0.90) 48%,
+          rgba(217, 132, 12, 0.88) 64%,
+          rgba(254, 235, 138, 0.96) 80%,
+          rgba(245, 178, 22, 0.90) 100%
+        );
+      background-size: 260% 100%;
+      box-shadow: inset 0 0 12px rgba(254, 240, 138, 0.82);
       will-change: opacity, background-position;
     }
 
-    .bar-gold-flash.active {
-      animation: barGoldBurst 2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    .bar-gold-flash::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        112deg,
+        rgba(255, 255, 255, 0) 26%,
+        rgba(255, 252, 224, 0.45) 47%,
+        rgba(255, 255, 255, 0.78) 50%,
+        rgba(255, 240, 170, 0.34) 55%,
+        rgba(255, 255, 255, 0) 74%
+      );
+      background-size: 220% 100%;
+      background-position: 135% 0;
+      mix-blend-mode: screen;
     }
 
-    @keyframes barGoldBurst {
-      0%   { opacity: 0; background-position: 0% 50%; }
-      14%  { opacity: 1; background-position: 28% 50%; }
-      45%  { opacity: 0.94; background-position: 72% 50%; }
-      74%  { opacity: 0.65; background-position: 100% 50%; }
-      100% { opacity: 0; background-position: 120% 50%; }
+    .bar-gold-flash.active {
+      animation:
+        barGoldChampagneFade 7s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+        barGoldChampagneFlow 3.5s ease-in-out 2;
+    }
+
+    .bar-gold-flash.active::after {
+      animation: barGoldSheenSweep 2.35s ease-in-out 3;
+    }
+
+    @keyframes barGoldChampagneFade {
+      0%   { opacity: 0; }
+      7%   { opacity: 0.98; }
+      80%  { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+
+    @keyframes barGoldChampagneFlow {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes barGoldSheenSweep {
+      0%   { background-position: 135% 0; }
+      65%, 100% { background-position: -35% 0; }
     }
 
     .bar-spark-svg {
@@ -147,8 +196,25 @@
       pointer-events: none;
     }
 
+    .bar-gold-layer-far {
+      filter: blur(2.15px);
+    }
+
+    .bar-gold-layer-mid {
+      filter: blur(1.15px);
+    }
+
+    .bar-gold-layer-near {
+      filter: blur(1.7px);
+    }
+
+    .bar-gold-glints {
+      filter: blur(0.85px);
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      .bar-gold-flash.active { animation: none; opacity: 0; }
+      .bar-gold-flash.active,
+      .bar-gold-flash.active::after { animation: none; opacity: 0; }
     }
 
     .bar-label {
@@ -171,6 +237,13 @@
         0 0 6px rgba(0, 0, 0, 0.35);
       white-space: nowrap;
       padding: 0 10px;
+      transition: text-shadow 0.4s ease;
+    }
+
+    .bar-track.is-gold-rim .bar-label {
+      text-shadow:
+        0 1px 4px rgba(0, 0, 0, 0.88),
+        0 0 10px rgba(72, 42, 0, 0.72);
     }
 
     /* Lifted by 3px (18px -> 15px) and +5% font-size (21px -> 22px) */
@@ -569,20 +642,27 @@
       }
 
 
-      // 2-second golden/yellow/orange flash & sparkling burst inside the thermometer frame on "Только что!"
+      // 7-second champagne-gold shimmer & 3D jet-to-chaos bubble burst inside the thermometer frame on "Только что!"
       let goldBurstRaf = null;
       let goldFlashTimer = null;
+      const GOLD_DURATION_MS = 7000;
       function triggerBarGoldBurst() {
         const flashEl = document.getElementById('barGoldFlash');
         const sparkSvg = document.getElementById('barSparkSvg');
         const fillEl = document.getElementById('barFill');
+        const trackEl = document.querySelector('.bar-track');
         if (!flashEl || !sparkSvg || !fillEl) return;
 
         flashEl.classList.remove('active');
+        if (trackEl) trackEl.classList.remove('is-gold-rim');
         void flashEl.offsetWidth;
         flashEl.classList.add('active');
+        if (trackEl) trackEl.classList.add('is-gold-rim');
         clearTimeout(goldFlashTimer);
-        goldFlashTimer = setTimeout(() => flashEl.classList.remove('active'), 2050);
+        goldFlashTimer = setTimeout(() => {
+          flashEl.classList.remove('active');
+          if (trackEl) trackEl.classList.remove('is-gold-rim');
+        }, GOLD_DURATION_MS + 80);
 
         const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (prefersReduced) return;
@@ -590,74 +670,209 @@
         if (goldBurstRaf) cancelAnimationFrame(goldBurstRaf);
         while (sparkSvg.firstChild) sparkSvg.removeChild(sparkSvg.firstChild);
 
-        const w = Math.max(12, Math.round(fillEl.clientWidth));
         const h = 30;
+        let w = Math.max(12, Math.round(fillEl.clientWidth));
         sparkSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
 
         const NS = 'http://www.w3.org/2000/svg';
-        const colors = ['#fffbeb', '#fef08a', '#fde047', '#fbbf24', '#fb923c', '#f97316'];
-        const sparks = [];
-        for (let i = 0; i < 30; i++) {
-          const isStar = i % 3 === 0;
-          const el = document.createElementNS(NS, isStar ? 'path' : 'circle');
-          const col = colors[i % colors.length];
-          el.setAttribute('fill', col);
+        const layerFar = document.createElementNS(NS, 'g');
+        layerFar.setAttribute('class', 'bar-gold-layer-far');
+        const layerMid = document.createElementNS(NS, 'g');
+        layerMid.setAttribute('class', 'bar-gold-layer-mid');
+        const layerNear = document.createElementNS(NS, 'g');
+        layerNear.setAttribute('class', 'bar-gold-layer-near');
+        const layerGlints = document.createElementNS(NS, 'g');
+        layerGlints.setAttribute('class', 'bar-gold-glints');
+        sparkSvg.appendChild(layerFar);
+        sparkSvg.appendChild(layerMid);
+        sparkSvg.appendChild(layerNear);
+        sparkSvg.appendChild(layerGlints);
+
+        const farColors  = ['rgba(253, 224, 71, 0.56)', 'rgba(251, 191, 36, 0.52)', 'rgba(254, 240, 138, 0.58)'];
+        const midColors  = ['rgba(255, 251, 220, 0.80)', 'rgba(254, 240, 138, 0.78)', 'rgba(253, 224, 71, 0.74)'];
+        const nearColors = ['rgba(255, 254, 240, 0.90)', 'rgba(255, 247, 200, 0.86)', 'rgba(254, 240, 138, 0.82)'];
+        const glintColors = ['#fffbeb', '#fef08a', '#fde047', '#fbbf24'];
+        const particles = [];
+
+        function spawnParticle(p, tSec, globalChaos, isInitial) {
+          if (p.depth === 0) {
+            p.z = 0.32 + Math.random() * 0.20;
+          } else if (p.depth === 1) {
+            p.z = 0.58 + Math.random() * 0.24;
+          } else {
+            p.z = 0.88 + Math.random() * 0.32;
+          }
+          p.vz = (Math.random() - 0.5) * 0.26;
+
+          const parallax = 0.48 + p.z * 0.72;
+          p.x = -p.baseR + Math.random() * 7;
+          p.y = 4 + Math.random() * (h - 8);
+
+          const jetPower = 1 - 0.62 * globalChaos;
+          const speedMult = p.kind === 'star' ? 0.92 : 1.0;
+          p.vx = (155 + Math.random() * 145) * parallax * jetPower * speedMult;
+
+          const spreadY = 12 + globalChaos * 42;
+          const centerFan = ((p.y - h * 0.5) / (h * 0.5)) * (8 + globalChaos * 14);
+          p.vy = centerFan + (Math.random() - 0.5) * spreadY * parallax;
+          p.drag = 1.05 + Math.random() * 0.95;
+
+          p.seed1 = Math.random() * Math.PI * 2;
+          p.seed2 = Math.random() * Math.PI * 2;
+          p.freq1 = 1.8 + Math.random() * 2.6;
+          p.freq2 = 3.1 + Math.random() * 3.4;
+          p.swirlDir = Math.random() < 0.5 ? -1 : 1;
+
+          p.born = isInitial ? (Math.random() * 0.55) : tSec;
+          p.life = (1.35 + Math.random() * 1.45) * (0.85 + 0.35 * globalChaos);
+        }
+
+        for (let i = 0; i < 74; i++) {
+          let kind = 'bubble';
+          let depth = 1;
+          let baseR = 2.0;
+          let el;
+
+          if (i < 24) {
+            depth = 0;
+            baseR = 1.15 + Math.random() * 1.25;
+            el = document.createElementNS(NS, 'circle');
+            el.setAttribute('fill', farColors[i % farColors.length]);
+            layerFar.appendChild(el);
+          } else if (i < 50) {
+            depth = 1;
+            baseR = 1.7 + Math.random() * 1.9;
+            el = document.createElementNS(NS, 'circle');
+            el.setAttribute('fill', midColors[i % midColors.length]);
+            layerMid.appendChild(el);
+          } else if (i < 66) {
+            depth = 2;
+            baseR = 2.7 + Math.random() * 2.4;
+            el = document.createElementNS(NS, 'circle');
+            el.setAttribute('fill', nearColors[i % nearColors.length]);
+            layerNear.appendChild(el);
+          } else {
+            kind = 'star';
+            depth = i % 2 === 0 ? 1 : 2;
+            baseR = 2.0 + Math.random() * 2.1;
+            el = document.createElementNS(NS, 'path');
+            el.setAttribute('fill', glintColors[i % glintColors.length]);
+            layerGlints.appendChild(el);
+          }
+
           el.setAttribute('opacity', '0');
-          sparkSvg.appendChild(el);
-          sparks.push({
+
+          const p = {
             el,
-            isStar,
-            x0: Math.random() * w,
-            y0: 3 + Math.random() * (h - 6),
-            vx: (Math.random() - 0.35) * 46,
-            vy: (Math.random() - 0.55) * 18,
-            size: isStar ? (2.6 + Math.random() * 3.6) : (1.0 + Math.random() * 2.1),
-            delay: Math.random() * 0.42,
-            life: 0.75 + Math.random() * 1.15,
-            twinkleFreq: 10 + Math.random() * 14,
-            twinklePhase: Math.random() * Math.PI * 2
-          });
+            kind,
+            depth,
+            baseR,
+            twinkleFreq: 7 + Math.random() * 10
+          };
+          spawnParticle(p, 0, 0, true);
+          particles.push(p);
         }
 
         const t0 = performance.now();
+        let lastNow = t0;
+
         function animateSparks(now) {
-          const elapsed = (now - t0) / 1000;
-          if (elapsed >= 2.05) {
+          const elapsedMs = now - t0;
+          const tSec = elapsedMs / 1000;
+          const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
+          lastNow = now;
+
+          if (elapsedMs >= GOLD_DURATION_MS) {
             while (sparkSvg.firstChild) sparkSvg.removeChild(sparkSvg.firstChild);
             goldBurstRaf = null;
             return;
           }
-          for (let i = 0; i < sparks.length; i++) {
-            const s = sparks[i];
-            const age = elapsed - s.delay;
-            if (age < 0 || age > s.life) {
-              s.el.setAttribute('opacity', '0');
+
+          const nw = Math.max(12, Math.round(fillEl.clientWidth));
+          if (Math.abs(nw - w) > 2) {
+            w = nw;
+            sparkSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+          }
+
+          let globalEnv = 1;
+          if (elapsedMs < 260) globalEnv = elapsedMs / 260;
+          else if (elapsedMs > 5500) globalEnv = Math.max(0, 1 - (elapsedMs - 5500) / 1500);
+
+          const rawChaos = Math.max(0, Math.min(1, (tSec - 0.55) / 4.4));
+          const globalChaos = rawChaos * rawChaos * (3 - 2 * rawChaos);
+
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            const age = tSec - p.born;
+            if (age < 0) {
+              p.el.setAttribute('opacity', '0');
               continue;
             }
-            const p = age / s.life;
-            const x = s.x0 + s.vx * age;
-            const y = s.y0 + s.vy * age;
-            const env = Math.sin(p * Math.PI);
-            const twinkle = 0.55 + 0.45 * Math.sin(age * s.twinkleFreq + s.twinklePhase);
-            const op = Math.min(1, env * twinkle * 1.15);
-            if (s.isStar) {
-              const r = s.size * (0.65 + 0.55 * twinkle);
-              const ir = r * 0.28;
-              const d = `M ${x.toFixed(1)} ${(y - r).toFixed(1)} `
-                + `L ${(x + ir).toFixed(1)} ${(y - ir).toFixed(1)} `
-                + `L ${(x + r).toFixed(1)} ${y.toFixed(1)} `
-                + `L ${(x + ir).toFixed(1)} ${(y + ir).toFixed(1)} `
-                + `L ${x.toFixed(1)} ${(y + r).toFixed(1)} `
-                + `L ${(x - ir).toFixed(1)} ${(y + ir).toFixed(1)} `
-                + `L ${(x - r).toFixed(1)} ${y.toFixed(1)} `
-                + `L ${(x - ir).toFixed(1)} ${(y - ir).toFixed(1)} Z`;
-              s.el.setAttribute('d', d);
-            } else {
-              s.el.setAttribute('cx', x.toFixed(1));
-              s.el.setAttribute('cy', y.toFixed(1));
-              s.el.setAttribute('r', (s.size * (0.7 + 0.4 * env)).toFixed(2));
+            const prog = age / p.life;
+
+            const localChaos = Math.min(1, Math.max(globalChaos * 0.85, prog * 1.15));
+            const parallax = 0.48 + p.z * 0.72;
+
+            const dragFactor = Math.exp(-(p.drag * (0.55 + 1.15 * localChaos)) * dt);
+            p.vx *= dragFactor;
+            p.vy *= Math.exp(-(0.9 + 0.9 * localChaos) * dt);
+
+            const calmDown = elapsedMs > 5000 ? Math.max(0.25, 1 - (elapsedMs - 5000) / 2200) : 1;
+            const turbAmp = (18 + 68 * localChaos) * parallax * calmDown;
+            const angle = Math.sin(tSec * p.freq1 + p.seed1 + p.y * 0.08) * Math.PI
+                        + Math.cos(tSec * p.freq2 + p.seed2 + p.x * 0.025) * 1.6 * p.swirlDir;
+
+            p.vx += Math.cos(angle) * turbAmp * dt;
+            p.vy += Math.sin(angle) * turbAmp * 0.95 * dt;
+
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.z = Math.max(0.24, Math.min(1.32, p.z + p.vz * dt * (0.4 + localChaos)));
+
+            if (p.y < 2.2) {
+              p.y = 2.2;
+              p.vy = Math.abs(p.vy) * 0.55 + 3;
+            } else if (p.y > h - 2.2) {
+              p.y = h - 2.2;
+              p.vy = -Math.abs(p.vy) * 0.55 - 3;
             }
-            s.el.setAttribute('opacity', op.toFixed(3));
+
+            if (prog >= 1 || p.x > w + p.baseR * 2 + 8 || p.x < -p.baseR * 2 - 12) {
+              if (elapsedMs < 5750) {
+                spawnParticle(p, tSec, globalChaos, false);
+              } else {
+                p.el.setAttribute('opacity', '0');
+              }
+              continue;
+            }
+
+            const fadeIn = Math.min(1, prog / 0.14);
+            const fadeOut = Math.max(0, 1 - Math.max(0, (prog - 0.62) / 0.38));
+            const lifeEnv = fadeIn * fadeOut;
+
+            const depthScale = 0.55 + p.z * 0.65;
+            const depthOp = p.depth === 0 ? 0.62 : (p.depth === 1 ? 0.86 : 0.94);
+            const twinkle = 0.58 + 0.42 * Math.sin(age * p.twinkleFreq + p.seed1);
+            const op = Math.min(1, lifeEnv * globalEnv * depthOp * (p.kind === 'star' ? twinkle * 1.05 : 1));
+
+            if (p.kind === 'star') {
+              const r = p.baseR * depthScale * (0.65 + 0.45 * twinkle);
+              const ir = r * 0.32;
+              const d = `M ${p.x.toFixed(1)} ${(p.y - r).toFixed(1)} `
+                + `L ${(p.x + ir).toFixed(1)} ${(p.y - ir).toFixed(1)} `
+                + `L ${(p.x + r).toFixed(1)} ${p.y.toFixed(1)} `
+                + `L ${(p.x + ir).toFixed(1)} ${(p.y + ir).toFixed(1)} `
+                + `L ${p.x.toFixed(1)} ${(p.y + r).toFixed(1)} `
+                + `L ${(p.x - ir).toFixed(1)} ${(p.y + ir).toFixed(1)} `
+                + `L ${(p.x - r).toFixed(1)} ${p.y.toFixed(1)} `
+                + `L ${(p.x - ir).toFixed(1)} ${(p.y - ir).toFixed(1)} Z`;
+              p.el.setAttribute('d', d);
+            } else {
+              p.el.setAttribute('cx', p.x.toFixed(1));
+              p.el.setAttribute('cy', p.y.toFixed(1));
+              p.el.setAttribute('r', (p.baseR * depthScale).toFixed(2));
+            }
+            p.el.setAttribute('opacity', op.toFixed(3));
           }
           goldBurstRaf = requestAnimationFrame(animateSparks);
         }
