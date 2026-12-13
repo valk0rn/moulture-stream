@@ -1358,6 +1358,8 @@ font-display: swap;
         upcomingGame: null,
         upcomingGuest: null,
         episodeKey: 'default',
+        pinnedEpisodeKey: null,
+        pinnedTaskMeta: null,
         episodes: {},
         confirmCb: null
       };
@@ -1478,14 +1480,40 @@ font-display: swap;
       function loadPlanState() {
         try {
           const raw = JSON.parse(lsGet(PLAN_STATE_KEY, 'null'));
-          if (raw && typeof raw === 'object' && raw.episodes && typeof raw.episodes === 'object') {
-            state.episodes = raw.episodes;
+          if (raw && typeof raw === 'object') {
+            if (raw.episodes && typeof raw.episodes === 'object') {
+              state.episodes = raw.episodes;
+            }
+            if (typeof raw.pinnedEpisodeKey === 'string' && raw.pinnedEpisodeKey) {
+              state.pinnedEpisodeKey = raw.pinnedEpisodeKey;
+            }
+            if (raw.pinnedTaskMeta && typeof raw.pinnedTaskMeta === 'object') {
+              state.pinnedTaskMeta = raw.pinnedTaskMeta;
+            }
           }
         } catch (_) {}
       }
 
+      function pinCurrentEpisode() {
+        if (!state.episodeKey) return;
+        state.pinnedEpisodeKey = state.episodeKey;
+        if (state.upcomingMain) {
+          state.pinnedTaskMeta = {
+            id: state.upcomingMain.id || '',
+            title: state.upcomingMain.title || '',
+            date: state.upcomingMain.date || '',
+            time: state.upcomingMain.time || ''
+          };
+        }
+      }
+
       function savePlanState() {
-        lsSet(PLAN_STATE_KEY, JSON.stringify({ episodes: state.episodes, updatedAt: new Date().toISOString() }));
+        lsSet(PLAN_STATE_KEY, JSON.stringify({
+          episodes: state.episodes,
+          pinnedEpisodeKey: state.pinnedEpisodeKey || null,
+          pinnedTaskMeta: state.pinnedTaskMeta || null,
+          updatedAt: new Date().toISOString()
+        }));
       }
 
       function loadCachedTasks() {
@@ -1549,12 +1577,42 @@ font-display: swap;
         return ep;
       }
 
+      function findPinnedMainTask(pinnedKey, pinnedMeta) {
+        const tasks = Array.isArray(state.tasks) ? state.tasks : [];
+        if (pinnedMeta && pinnedMeta.id) {
+          const byId = tasks.find(t => t && t.id === pinnedMeta.id);
+          if (byId) return byId;
+        }
+        if (pinnedKey && pinnedKey.startsWith('ep_')) {
+          const num = pinnedKey.slice(3);
+          const byNum = tasks.find(t => t && t.type === 'main_stream' && extractEpisodeNumber(t.title) === num);
+          if (byNum) return byNum;
+        }
+        if (pinnedKey && pinnedKey.startsWith('task_')) {
+          const tid = pinnedKey.slice(5);
+          const byTid = tasks.find(t => t && t.id === tid);
+          if (byTid) return byTid;
+        }
+        return pinnedMeta && pinnedMeta.title ? pinnedMeta : null;
+      }
+
       function updateUpcomingFromTasks() {
         const mainList = findUpcomingList(state.tasks, 'main_stream');
-        state.upcomingMain = mainList[0] || null;
-        state.nextUpcomingMain = mainList[1] || null;
         state.upcomingGame = findNearestUpcoming(state.tasks, 'game_stream');
         state.upcomingGuest = findNearestUpcoming(state.tasks, 'guest_stream');
+
+        if (state.pinnedEpisodeKey && state.episodes[state.pinnedEpisodeKey]) {
+          state.episodeKey = state.pinnedEpisodeKey;
+          const pinnedTask = findPinnedMainTask(state.pinnedEpisodeKey, state.pinnedTaskMeta);
+          state.upcomingMain = pinnedTask || mainList[0] || null;
+          // Next episode after the pinned one
+          const afterPinned = mainList.find(t => !pinnedTask || (t.id !== pinnedTask.id && extractEpisodeNumber(t.title) !== extractEpisodeNumber(pinnedTask.title)));
+          state.nextUpcomingMain = afterPinned || mainList[1] || null;
+          return;
+        }
+
+        state.upcomingMain = mainList[0] || null;
+        state.nextUpcomingMain = mainList[1] || null;
 
         const main = state.upcomingMain;
         if (main) {
@@ -2080,6 +2138,7 @@ font-display: swap;
         ep.texts[bid] = ta.value;
         ep.edited[bid] = true;
         state.dirty = true;
+        pinCurrentEpisode();
         autoResizeTextarea(ta);
         updateBlocksStats();
       });
@@ -2136,6 +2195,7 @@ font-display: swap;
 
       function saveCurrentPlan(isAuto) {
         syncAllVisibleInputsToState();
+        pinCurrentEpisode();
         savePlanState();
         state.dirty = false;
         const now = new Date();
@@ -2190,10 +2250,16 @@ font-display: swap;
           'Уверен?',
           'Все введённые тексты будут сброшены к шаблонам, а порядок и свёрнутые блоки восстановлены.',
           () => {
+            const oldKey = state.episodeKey;
+            if (oldKey) delete state.episodes[oldKey];
+            state.pinnedEpisodeKey = null;
+            state.pinnedTaskMeta = null;
+            updateUpcomingFromTasks();
             state.episodes[state.episodeKey] = { texts: {}, collapsed: {}, edited: {}, order: [] };
             getCurrentEpisodeData();
             savePlanState();
             state.dirty = false;
+            renderEpisodeHeader();
             renderNumberedBlocks();
             showToast('Выпуск сброшен к шаблонам');
           }
