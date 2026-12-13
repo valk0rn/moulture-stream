@@ -1100,7 +1100,7 @@ font-display: swap;
           <button type="button" id="expandAllBtn" class="btn">Развернуть все</button>
           <button type="button" id="collapseEmptyBtn" class="btn">Свернуть пустые</button>
           <button type="button" id="saveEpisodeBtn" class="btn btn-primary">Сохранить</button>
-          <button type="button" id="copyScriptBtn" class="btn">Копировать сценарий</button>
+          <button type="button" id="copyScriptBtn" class="btn">txt для промптера и бэкапа</button>
           <button type="button" id="clearEpisodeBtn" class="btn btn-danger-soft">Очистить выпуск</button>
         </div>
       </div>
@@ -2478,23 +2478,38 @@ font-display: swap;
         showToast('Пустые блоки свёрнуты');
       });
 
-      document.getElementById('copyScriptBtn').addEventListener('click', async () => {
+      document.getElementById('copyScriptBtn').addEventListener('click', () => {
         syncAllVisibleInputsToState();
         const ep = getCurrentEpisodeData();
-        const heading = document.getElementById('numberedHeading').textContent;
-        const parts = [heading];
+        const heading = (document.getElementById('numberedHeading').textContent || '').trim();
+        const parts = heading ? [heading] : [];
         getOrderedBlocks(ep).forEach(b => {
           if (ep.collapsed && ep.collapsed[b.id]) return;
           const txt = String(ep.texts[b.id] || '').trim();
           if (!txt) return;
           parts.push('=== ' + b.title + ' ===\n' + txt);
         });
-        const full = parts.join('\n\n');
+        const full = parts.join('\n\n') + '\n';
+        const today = new Date().toISOString().slice(0, 10);
+        const epNum = (state.episodeKey && state.episodeKey.startsWith('ep_'))
+          ? state.episodeKey.slice(3).replace(/[^0-9a-zA-Z_-]/g, '')
+          : '';
+        const filename = epNum
+          ? ('moulture-ep-' + epNum + '-' + today + '.txt')
+          : ('moulture-efir-' + today + '.txt');
         try {
-          await navigator.clipboard.writeText(full);
-          showToast('Сценарий скопирован в буфер обмена');
+          const blob = new Blob([full], { type: 'text/plain;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('Скачан файл ' + filename);
         } catch (_) {
-          showToast('Не удалось скопировать в буфер');
+          showToast('Не удалось сформировать txt-файл');
         }
       });
 
