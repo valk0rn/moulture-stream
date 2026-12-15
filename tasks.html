@@ -877,8 +877,16 @@ font-display: swap;
         scrollbar-width: none;
         -webkit-overflow-scrolling: touch;
       }
-      [data-inspector-checklist] {
+      #inspectorPanel {
+        overflow-y: auto !important;
         -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+      }
+      [data-inspector-checklist] {
+        flex: 0 0 auto !important;
+        overflow-y: visible !important;
+        height: auto !important;
+        max-height: none !important;
       }
       [data-inspector-checklist] input[type="checkbox"] {
         width: 18px;
@@ -4134,6 +4142,7 @@ font-display: swap;
         const sameTask = panel.dataset.renderedTaskId === task.id && !modal.classList.contains('hidden');
         const prevList = sameTask ? panel.querySelector('[data-inspector-checklist]') : null;
         const savedScrollTop = prevList ? prevList.scrollTop : 0;
+        const savedPanelScrollTop = sameTask ? panel.scrollTop : 0;
 
         const overdue = isOverdue(task);
         const inspBorder = overdue
@@ -4148,6 +4157,7 @@ font-display: swap;
         if (sameTask) {
           const nextList = panel.querySelector('[data-inspector-checklist]');
           if (nextList) nextList.scrollTop = savedScrollTop;
+          panel.scrollTop = savedPanelScrollTop;
         }
       }
 
