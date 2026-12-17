@@ -38,10 +38,71 @@ font-display: swap;
       position: relative;
       overflow: hidden;
     }
+    .obs-bg-canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background: var(--bg-base, linear-gradient(135deg, #271a5c 0%, #4b146e 55%, #5d063c 100%));
+    }
+    .obs-blob {
+      position: absolute;
+      left: 0;
+      top: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      will-change: transform;
+      mix-blend-mode: screen;
+      transform-origin: center center;
+    }
+    .obs-blob--1 {
+      width: 62%;
+      height: 102%;
+      background: radial-gradient(circle at center, var(--c1, #59f6a5) 0%, var(--c1-soft, rgba(89, 246, 165, 0.45)) 44%, rgba(0, 0, 0, 0) 72%);
+      filter: blur(3.8vw);
+      opacity: 0.84;
+    }
+    .obs-blob--2 {
+      width: 58%;
+      height: 96%;
+      background: radial-gradient(circle at center, var(--c-mid1, #3e68d8) 0%, var(--c-mid1-soft, rgba(62, 104, 216, 0.45)) 44%, rgba(0, 0, 0, 0) 72%);
+      filter: blur(4.2vw);
+      opacity: 0.86;
+    }
+    .obs-blob--3 {
+      width: 64%;
+      height: 104%;
+      background: radial-gradient(circle at center, var(--c-mid2, #6f148d) 0%, var(--c-mid2-soft, rgba(111, 20, 141, 0.45)) 44%, rgba(0, 0, 0, 0) 72%);
+      filter: blur(4.4vw);
+      opacity: 0.82;
+    }
+    .obs-blob--4 {
+      width: 66%;
+      height: 106%;
+      background: radial-gradient(circle at center, var(--c2, #7b064d) 0%, var(--c2-soft, rgba(123, 6, 77, 0.48)) 44%, rgba(0, 0, 0, 0) 72%);
+      filter: blur(4vw);
+      opacity: 0.90;
+    }
+    .obs-blob--5 {
+      width: 52%;
+      height: 86%;
+      background: radial-gradient(circle at center, var(--c-accent, #4537a8) 0%, var(--c-accent-soft, rgba(69, 55, 168, 0.42)) 44%, rgba(0, 0, 0, 0) 72%);
+      filter: blur(4.5vw);
+      opacity: 0.74;
+    }
+    .obs-readability-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(11, 8, 28, 0.04) 0%, rgba(11, 8, 28, 0.10) 44%, rgba(11, 8, 28, 0.34) 52%, rgba(11, 8, 28, 0.38) 100%);
+    }
     .obs-left {
+      position: relative;
+      z-index: 2;
       width: 47%;
       height: 100%;
-      background: linear-gradient(135deg, #59f6a5 0%, #3e68d8 42%, #4537a8 68%, #6f148d 100%);
+      background: transparent;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -68,9 +129,11 @@ font-display: swap;
       transition: opacity 0.28s ease;
     }
     .obs-right {
+      position: relative;
+      z-index: 2;
       width: 53%;
       height: 100%;
-      background: linear-gradient(135deg, #4d2892 0%, #631e87 46%, #7c1389 72%, #7b064d 100%);
+      background: transparent;
       padding: 6.4cqw 4.2cqw 5.8cqw 4.6cqw;
       display: flex;
       flex-direction: column;
@@ -149,6 +212,14 @@ font-display: swap;
 </head>
 <body>
   <div class="obs-stage">
+    <div class="obs-bg-canvas" id="obsBgCanvas" aria-hidden="true">
+      <div class="obs-blob obs-blob--1"></div>
+      <div class="obs-blob obs-blob--2"></div>
+      <div class="obs-blob obs-blob--3"></div>
+      <div class="obs-blob obs-blob--4"></div>
+      <div class="obs-blob obs-blob--5"></div>
+    </div>
+    <div class="obs-readability-scrim" aria-hidden="true"></div>
     <div id="standby" class="obs-standby hidden">
       <div class="obs-standby-title">ПРЕВЬЮ СЕЗОНА</div>
       <div id="standbySub" class="obs-standby-sub">Мультур · Заставка паузы</div>
@@ -176,7 +247,133 @@ font-display: swap;
       'use strict';
       const params = new URLSearchParams(window.location.search);
       const apiUrl = (params.get('api') || localStorage.getItem('moulture_season_api_url_v1') || '').trim();
+      const BG_STORAGE_KEY = 'moulture_season_bg_v1';
       let lastKey = '';
+      let lastBgKey = '';
+
+      function isValidHex(h) {
+        return /^#[0-9a-f]{6}$/i.test(String(h || '').trim());
+      }
+      function hexToRgb(hex) {
+        const n = parseInt(hex.slice(1), 16);
+        return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+      }
+      function rgbToHex(r, g, b) {
+        const cl = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+        return '#' + cl(r) + cl(g) + cl(b);
+      }
+      function mixHex(aHex, bHex, t) {
+        const a = hexToRgb(aHex), b = hexToRgb(bHex);
+        return rgbToHex(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t);
+      }
+      function darkenHex(hex, amount) {
+        return mixHex(hex, '#0b081c', amount);
+      }
+      function hexToRgba(hex, alpha) {
+        const c = hexToRgb(hex);
+        return 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + alpha + ')';
+      }
+      const bgCanvas = document.getElementById('obsBgCanvas');
+      function setBlobVars(baseGrad, c1, mid1, mid2, c2, accent) {
+        if (!bgCanvas) return;
+        bgCanvas.style.setProperty('--bg-base', baseGrad);
+        bgCanvas.style.setProperty('--c1', c1);
+        bgCanvas.style.setProperty('--c1-soft', hexToRgba(c1, 0.46));
+        bgCanvas.style.setProperty('--c-mid1', mid1);
+        bgCanvas.style.setProperty('--c-mid1-soft', hexToRgba(mid1, 0.46));
+        bgCanvas.style.setProperty('--c-mid2', mid2);
+        bgCanvas.style.setProperty('--c-mid2-soft', hexToRgba(mid2, 0.46));
+        bgCanvas.style.setProperty('--c2', c2);
+        bgCanvas.style.setProperty('--c2-soft', hexToRgba(c2, 0.48));
+        bgCanvas.style.setProperty('--c-accent', accent);
+        bgCanvas.style.setProperty('--c-accent-soft', hexToRgba(accent, 0.42));
+      }
+      function applyGradient(c1, c2) {
+        const standbyEl = document.getElementById('standby');
+        if (!isValidHex(c1) || !isValidHex(c2)) {
+          if (lastBgKey === 'default') return;
+          lastBgKey = 'default';
+          setBlobVars(
+            'linear-gradient(135deg, #271a5c 0%, #4b146e 55%, #5d063c 100%)',
+            '#59f6a5', '#3e68d8', '#6f148d', '#7b064d', '#4537a8'
+          );
+          if (standbyEl) standbyEl.style.background = '';
+          return;
+        }
+        const key = c1.toLowerCase() + '|' + c2.toLowerCase();
+        if (key === lastBgKey) return;
+        lastBgKey = key;
+        const mid1 = mixHex(c1, c2, 0.34);
+        const mid2 = mixHex(c1, c2, 0.68);
+        const accent = mixHex(c1, c2, 0.50);
+        const baseA = darkenHex(c1, 0.58);
+        const baseB = darkenHex(mixHex(c1, c2, 0.55), 0.50);
+        const baseC = darkenHex(c2, 0.45);
+        const stStart = darkenHex(c1, 0.42);
+        const stEnd = darkenHex(c2, 0.28);
+        setBlobVars(
+          'linear-gradient(135deg, ' + baseA + ' 0%, ' + baseB + ' 52%, ' + baseC + ' 100%)',
+          c1, mid1, mid2, c2, accent
+        );
+        if (standbyEl) standbyEl.style.background = 'linear-gradient(135deg, ' + stStart + ' 0%, ' + stEnd + ' 100%)';
+      }
+
+      // Independent continuous background drift (never resets when card content changes)
+      (function startObsBgDrift() {
+        if (!bgCanvas) return;
+        const blobs = Array.from(bgCanvas.querySelectorAll('.obs-blob')).map((el, i) => ({
+          el,
+          fx1: [0.16, 0.13, 0.11, 0.145, 0.19][i],
+          fx2: [0.073, 0.089, 0.067, 0.053, 0.081][i],
+          fy1: [0.125, 0.175, 0.14, 0.105, 0.155][i],
+          fy2: [0.061, 0.047, 0.083, 0.071, 0.059][i],
+          fs:  [0.11, 0.095, 0.13, 0.085, 0.145][i],
+          px:  [0.2, 1.9, 3.5, 5.1, 2.7][i],
+          py:  [1.1, 4.2, 0.6, 2.9, 5.4][i],
+          ps:  [0.5, 2.3, 4.1, 1.7, 3.3][i]
+        }));
+        let startTs = 0;
+        function tick(ts) {
+          if (!startTs) startTs = ts;
+          const t = (ts - startTs) / 1000;
+          const stageW = bgCanvas.clientWidth || 1920;
+          const stageH = bgCanvas.clientHeight || 1080;
+          for (let i = 0; i < blobs.length; i++) {
+            const b = blobs[i];
+            const bw = b.el.offsetWidth || stageW * 0.6;
+            const bh = b.el.offsetHeight || stageH;
+            const nx = 0.62 * Math.sin(t * b.fx1 + b.px) + 0.38 * Math.cos(t * b.fx2 + b.px * 1.7);
+            const ny = 0.60 * Math.cos(t * b.fy1 + b.py) + 0.40 * Math.sin(t * b.fy2 + b.py * 1.4);
+            const tx = stageW * (0.5 + nx * 0.48) - bw / 2;
+            const ty = stageH * (0.5 + ny * 0.50) - bh / 2;
+            const sx = 1 + 0.18 * Math.sin(t * b.fs + b.ps);
+            const sy = 1 + 0.16 * Math.cos(t * b.fs * 0.87 + b.ps + 1.2);
+            b.el.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0) scale(' + sx.toFixed(3) + ',' + sy.toFixed(3) + ')';
+          }
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      })();
+      function applyFallbackBg() {
+        const q1 = (params.get('c1') || '').trim();
+        const q2 = (params.get('c2') || '').trim();
+        if (isValidHex(q1) && isValidHex(q2)) {
+          applyGradient(q1, q2);
+          return;
+        }
+        try {
+          const saved = JSON.parse(localStorage.getItem(BG_STORAGE_KEY) || 'null');
+          if (saved && saved.custom && isValidHex(saved.c1) && isValidHex(saved.c2)) {
+            applyGradient(saved.c1, saved.c2);
+            return;
+          }
+        } catch (_) {}
+        applyGradient('', '');
+      }
+      window.addEventListener('storage', (e) => {
+        if (e.key === BG_STORAGE_KEY) applyFallbackBg();
+      });
+      applyFallbackBg();
 
       function renderCard(item) {
         if (!item) return;
@@ -258,6 +455,13 @@ font-display: swap;
           if (!data || !data.ok) return;
           document.getElementById('standbySub').textContent = 'Мультур · ' + (data.season || 'Превью сезона');
           document.getElementById('standby').classList.toggle('hidden', !data.standby);
+          const apiC1 = data.bgColor1 || (data.obs && data.obs.bgColor1) || '';
+          const apiC2 = data.bgColor2 || (data.obs && data.obs.bgColor2) || '';
+          if (isValidHex(apiC1) && isValidHex(apiC2)) {
+            applyGradient(apiC1, apiC2);
+          } else {
+            applyFallbackBg();
+          }
           const key = String(data.currentIdx) + '|' + (data.item && data.item.posterUrl || '') + '|' + String(data.standby);
           if (key !== lastKey && data.item) {
             lastKey = key;
