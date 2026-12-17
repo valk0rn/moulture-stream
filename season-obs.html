@@ -207,6 +207,23 @@ font-display: swap;
       font-size: 2vw;
       color: #ffffff;
     }
+    .obs-diag {
+      position: absolute;
+      left: 1.5vw;
+      right: 1.5vw;
+      bottom: 1.2vw;
+      z-index: 20;
+      padding: 0.6vw 1vw;
+      border-radius: 0.45vw;
+      background: rgba(10, 8, 22, 0.82);
+      border: 1px solid rgba(246, 238, 49, 0.45);
+      color: #f6ee31;
+      font-family: monospace;
+      font-size: 1.15vw;
+      line-height: 1.35;
+      word-break: break-word;
+      pointer-events: none;
+    }
   </style>
 </head>
 <body>
@@ -240,6 +257,7 @@ font-display: swap;
         <div id="date" class="obs-date"></div>
       </div>
     </div>
+    <div id="obsDiag" class="obs-diag">[season-obs v2.2] Подключение к API...</div>
   </div>
   <script>
     (function () {
@@ -441,10 +459,23 @@ font-display: swap;
         }
       }
 
+      const diagEl = document.getElementById('obsDiag');
+      let hasRenderedOnce = false;
+      function showDiag(msg) {
+        if (!diagEl || hasRenderedOnce) return;
+        diagEl.textContent = '[season-obs v2.2] ' + msg;
+        diagEl.classList.remove('hidden');
+      }
+      function hideDiag() {
+        if (!diagEl) return;
+        diagEl.classList.add('hidden');
+      }
+
       let pollInFlight = false;
       async function poll() {
         if (pollInFlight) return;
         if (!apiUrl) {
+          hideDiag();
           document.getElementById('standby').classList.remove('hidden');
           document.getElementById('standbySub').textContent = 'Передайте ?api=URL_APPS_SCRIPT в ссылке источника OBS';
           return;
@@ -452,14 +483,29 @@ font-display: swap;
         pollInFlight = true;
         try {
           const sep = apiUrl.includes('?') ? '&' : '?';
-          const res = await fetch(apiUrl + sep + 'action=state&_t=' + Date.now(), {
+          const reqUrl = apiUrl + sep + 'action=state&_t=' + Date.now();
+          const res = await fetch(reqUrl, {
             method: 'GET',
-            redirect: 'follow',
-            credentials: 'omit'
+            redirect: 'follow'
           });
-          if (!res.ok) return;
-          const data = await res.json();
-          if (!data || !data.ok) return;
+          if (!res.ok) {
+            showDiag('HTTP ' + res.status + ' ' + (res.statusText || '') + ' при запросе к API');
+            return;
+          }
+          const rawText = await res.text();
+          let data = null;
+          try {
+            data = JSON.parse(rawText);
+          } catch (parseErr) {
+            const snippet = rawText.replace(/\s+/g, ' ').slice(0, 120);
+            const looksHtml = /^\s*</.test(rawText);
+            showDiag((looksHtml ? 'API вернул HTML вместо JSON (проверьте доступ «Все / Anyone» в Apps Script): ' : 'Невалидный JSON: ') + snippet);
+            return;
+          }
+          if (!data || !data.ok) {
+            showDiag('API вернул ok:false (' + (data && data.error ? data.error : 'нет деталей') + ')');
+            return;
+          }
           document.getElementById('standbySub').textContent = 'Мультур · ' + (data.season || 'Превью сезона');
           document.getElementById('standby').classList.toggle('hidden', !data.standby);
           const apiC1 = data.bgColor1 || (data.obs && data.obs.bgColor1) || '';
@@ -469,12 +515,25 @@ font-display: swap;
           } else {
             applyFallbackBg();
           }
+          if (!data.item) {
+            if (data.standby) {
+              hasRenderedOnce = true;
+              hideDiag();
+            } else {
+              showDiag('API ответил (ok:true), но data.item пуст (currentIdx=' + String(data.currentIdx) + ', total=' + String(data.total) + ')');
+            }
+            return;
+          }
           const key = String(data.currentIdx) + '|' + (data.item && data.item.posterUrl || '') + '|' + String(data.standby);
-          if (key !== lastKey && data.item) {
+          if (key !== lastKey) {
             lastKey = key;
             renderCard(data.item);
           }
+          hasRenderedOnce = true;
+          hideDiag();
         } catch (err) {
+          const msg = err && err.message ? err.message : String(err);
+          showDiag('Ошибка fetch: ' + msg + ' (проверьте сеть/VPN/прокси OBS и доступ к script.google.com)');
           console.error('[season-obs] poll error:', err);
         } finally {
           pollInFlight = false;
