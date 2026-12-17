@@ -1287,6 +1287,9 @@ font-display: swap;
     html[data-theme="light"] .sp-input:focus {
       border-color: #046c4e;
     }
+    .sp-input-secret {
+      -webkit-text-security: disc;
+    }
 
     /* Live Stage + Controls */
     .sp-obs-row {
@@ -2102,12 +2105,12 @@ font-display: swap;
           <details class="sp-accordion">
             <summary>Настройки моста и OBS WebSocket</summary>
             <div class="sp-accordion-body">
-              <input id="spBridgeUrlInput" class="sp-input" type="url" value="http://127.0.0.1:8765" placeholder="http://127.0.0.1:8765" />
-              <input id="spObsSourceInput" class="sp-input" type="text" value="MPC-BE Трейлер" placeholder="Имя источника MPC-BE в OBS" />
-              <input id="spObsSceneInput" class="sp-input" type="text" value="" placeholder="Сцена OBS (пусто = текущая активная)" />
+              <input id="spBridgeUrlInput" class="sp-input" type="url" value="http://127.0.0.1:8765" placeholder="http://127.0.0.1:8765" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" />
+              <input id="spObsSourceInput" class="sp-input" type="text" value="MPC-BE Трейлер" placeholder="Имя источника MPC-BE в OBS" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" />
+              <input id="spObsSceneInput" class="sp-input" type="text" value="" placeholder="Сцена OBS (пусто = текущая активная)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" />
               <div class="sp-controls-group">
-                <input id="spObsPortInput" class="sp-input" type="number" value="4455" placeholder="Порт 4455" style="width:96px;" />
-                <input id="spObsPassInput" class="sp-input" type="password" value="" placeholder="Пароль OBS WebSocket" style="flex:1;" />
+                <input id="spObsPortInput" class="sp-input" type="number" value="4455" placeholder="Порт 4455" style="width:96px;" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" />
+                <input id="spObsPassInput" class="sp-input sp-input-secret" type="text" value="" placeholder="Ключ OBS WebSocket" style="flex:1;" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" />
               </div>
               <div class="sp-controls-group">
                 <button type="button" class="btn" id="spBtnTestBridge" style="flex:1;">Проверить OBS</button>
