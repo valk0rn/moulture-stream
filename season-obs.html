@@ -107,6 +107,7 @@ font-display: swap;
       justify-content: center;
       padding: 3.6vw 3.2vw;
       flex-shrink: 0;
+      perspective: 1400px;
     }
     .obs-poster-frame {
       height: 100%;
@@ -119,13 +120,16 @@ font-display: swap;
       display: flex;
       align-items: center;
       justify-content: center;
+      transform-style: preserve-3d;
+      transform-origin: center center;
+      will-change: transform;
     }
     .obs-poster-img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
-      transition: opacity 0.28s ease;
+      backface-visibility: hidden;
     }
     .obs-right {
       position: relative;
@@ -138,6 +142,7 @@ font-display: swap;
       flex-direction: column;
       justify-content: space-between;
       overflow: hidden;
+      will-change: transform, opacity;
     }
     .obs-jp {
       font-family: 'Noto Sans JP', sans-serif;
@@ -155,6 +160,14 @@ font-display: swap;
       word-break: break-word;
     }
     .obs-en {
+      font-family: 'Story', sans-serif;
+      font-weight: 400;
+      color: #f6ee31;
+      line-height: 1.28;
+      margin-top: 0.35vw;
+      word-break: break-word;
+    }
+    .obs-ru {
       font-family: 'Pilar Regular', 'Story', sans-serif;
       font-weight: 400;
       color: #ffffff;
@@ -162,19 +175,12 @@ font-display: swap;
       margin-top: 1.45vw;
       word-break: break-word;
     }
-    .obs-ru {
+    .obs-subtag {
       font-family: 'Story', sans-serif;
       font-weight: 700;
       color: #ffffff;
       line-height: 1.24;
       word-break: break-word;
-    }
-    .obs-subtag {
-      font-family: 'Story', sans-serif;
-      font-weight: 700;
-      color: rgba(255, 255, 255, 0.92);
-      line-height: 1.22;
-      margin-top: 0.35vw;
     }
     .obs-date {
       font-family: 'Pilar Regular', 'Story', sans-serif;
@@ -241,23 +247,23 @@ font-display: swap;
       <div id="standbySub" class="obs-standby-sub">Мультур · Заставка паузы</div>
     </div>
     <div class="obs-left">
-      <div class="obs-poster-frame">
+      <div id="posterFrame" class="obs-poster-frame">
         <img id="poster" class="obs-poster-img" style="opacity:0;" alt="" />
       </div>
     </div>
-    <div class="obs-right">
+    <div id="obsRight" class="obs-right">
       <div>
         <div id="jp" class="obs-jp"></div>
         <div id="romaji" class="obs-romaji"></div>
-        <div id="en" class="obs-en"></div>
+        <div id="en" class="obs-en hidden"></div>
+        <div id="ru" class="obs-ru"></div>
       </div>
       <div>
-        <div id="ru" class="obs-ru"></div>
-        <div id="subtag" class="obs-subtag hidden"></div>
+        <div id="subtag" class="obs-subtag"></div>
         <div id="date" class="obs-date"></div>
       </div>
     </div>
-    <div id="obsDiag" class="obs-diag">[season-obs v2.3] Подключение к API...</div>
+    <div id="obsDiag" class="obs-diag">[season-obs v2.6] Подключение к API...</div>
   </div>
   <script>
     (function () {
@@ -393,7 +399,54 @@ font-display: swap;
       });
       applyFallbackBg();
 
-      function renderCard(item) {
+      let lastCardIdx = null;
+      let flipSeq = 0;
+
+      function getPosterCandidates(item) {
+        const list = [];
+        if (!item) return list;
+        if (item.localPosterUrl) list.push(item.localPosterUrl);
+        if (item.posterUrl) {
+          list.push(item.posterUrl);
+          const gm = String(item.posterUrl).match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+          if (gm) list.push('https://drive.google.com/thumbnail?id=' + gm[1] + '&sz=w1600');
+        }
+        return list;
+      }
+
+      function preloadPosterUrl(candidates, timeoutMs) {
+        return new Promise((resolve) => {
+          if (!candidates || !candidates.length) { resolve(''); return; }
+          let settled = false;
+          let idx = 0;
+          const finish = (url) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            resolve(url);
+          };
+          const timer = setTimeout(() => finish(candidates[0]), timeoutMs || 380);
+          function tryNext() {
+            if (settled) return;
+            if (idx >= candidates.length) { finish(''); return; }
+            const url = candidates[idx++];
+            const probe = new Image();
+            probe.referrerPolicy = 'no-referrer';
+            probe.onload = () => {
+              if (probe.decode) {
+                probe.decode().then(() => finish(url)).catch(() => finish(url));
+              } else {
+                finish(url);
+              }
+            };
+            probe.onerror = () => tryNext();
+            probe.src = url;
+          }
+          tryNext();
+        });
+      }
+
+      function applyCardDom(item, preloadedUrl) {
         if (!item) return;
         const elJp = document.getElementById('jp');
         const elRom = document.getElementById('romaji');
@@ -402,63 +455,69 @@ font-display: swap;
         const elSub = document.getElementById('subtag');
         const elDate = document.getElementById('date');
 
-        const jpLen = (item.jp || '').length;
-        elJp.style.fontSize = jpLen <= 14 ? '2.45vw' : jpLen <= 28 ? '1.95vw' : jpLen <= 44 ? '1.52vw' : '1.22vw';
-        const romLen = (item.romaji || '').length;
-        elRom.style.fontSize = romLen <= 22 ? '2.2vw' : romLen <= 42 ? '1.75vw' : romLen <= 68 ? '1.35vw' : '1.1vw';
-        const enLen = (item.en || '').length;
-        elEn.style.fontSize = enLen <= 14 ? '4.2vw' : enLen <= 28 ? '3.5vw' : enLen <= 48 ? '2.9vw' : enLen <= 72 ? '2.4vw' : '2.0vw';
-        const hasRu = item.ru && item.ru !== '—';
-        const ruLen = hasRu ? item.ru.length : 0;
-        elRu.style.fontSize = ruLen <= 24 ? '2.15vw' : ruLen <= 48 ? '1.72vw' : ruLen <= 80 ? '1.35vw' : '1.1vw';
+        const normTitle = s => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
+        const jpStr = (item.jp && item.jp !== '—') ? String(item.jp).trim() : '';
+        const romStr = (item.romaji && item.romaji !== '—') ? String(item.romaji).trim() : '';
+        const enStr = (item.en && item.en !== '—') ? String(item.en).trim() : '';
+        const ruStr = (item.ru && item.ru !== '—') ? String(item.ru).trim() : '';
+        const showEn = Boolean(enStr) && normTitle(enStr) !== normTitle(romStr);
+        const mainTitle = ruStr || enStr || romStr || jpStr;
 
-        elJp.textContent = item.jp || '';
-        elRom.textContent = item.romaji || '';
-        elEn.textContent = item.en || '';
-        if (hasRu) {
-          elRu.textContent = item.ru;
-          elRu.classList.remove('hidden');
+        const jpLen = jpStr.length;
+        elJp.style.fontSize = jpLen <= 14 ? '2.45vw' : jpLen <= 28 ? '1.95vw' : jpLen <= 44 ? '1.52vw' : '1.22vw';
+
+        const subMaxLen = showEn ? Math.max(romStr.length, enStr.length) : romStr.length;
+        const romEnSize = subMaxLen <= 22 ? '2.2vw' : subMaxLen <= 42 ? '1.75vw' : subMaxLen <= 68 ? '1.35vw' : '1.1vw';
+        elRom.style.fontSize = romEnSize;
+        elEn.style.fontSize = romEnSize;
+
+        const mainLen = mainTitle.length;
+        elRu.style.fontSize = mainLen <= 14 ? '4.2vw' : mainLen <= 28 ? '3.5vw' : mainLen <= 48 ? '2.9vw' : mainLen <= 72 ? '2.4vw' : '2.0vw';
+
+        elJp.textContent = jpStr;
+        elRom.textContent = romStr;
+        if (showEn) {
+          elEn.textContent = enStr;
+          elEn.classList.remove('hidden');
         } else {
-          elRu.textContent = '';
-          elRu.classList.add('hidden');
+          elEn.textContent = '';
+          elEn.classList.add('hidden');
         }
-        if (item.tag === '[Продолжение]') {
-          elSub.textContent = 'Продолжение';
-          elSub.style.fontSize = ruLen > 48 ? '1.3vw' : '1.9vw';
-          elSub.classList.remove('hidden');
-        } else if (item.tag === 'Фильм' || item.tag === 'OVA') {
-          elSub.textContent = item.tag;
-          elSub.style.fontSize = ruLen > 48 ? '1.3vw' : '1.8vw';
-          elSub.classList.remove('hidden');
-        } else {
-          elSub.textContent = '';
-          elSub.classList.add('hidden');
+        elRu.textContent = mainTitle;
+        elRu.classList.toggle('hidden', !mainTitle);
+
+        const tagLow = String(item.tag || '').trim().toLowerCase();
+        const fmtLow = String(item.format || '').trim().toLowerCase();
+        let releaseLabel = 'Премьерный показ сериала';
+        if (tagLow.includes('фильм') || tagLow.includes('movie') || fmtLow === 'фильм' || fmtLow === 'movie') {
+          releaseLabel = 'Полнометражный фильм';
+        } else if (tagLow.includes('продолж') || tagLow.includes('сиквел') || tagLow.includes('sequel')) {
+          releaseLabel = 'Продолжение сериала';
         }
+        elSub.textContent = releaseLabel;
+        elSub.style.fontSize = '2.15vw';
+        elSub.classList.remove('hidden');
+
         const dStr = item.dateObs || item.dateRaw || '';
         elDate.style.fontSize = dStr.length > 16 ? '2.4vw' : '2.85vw';
         elDate.textContent = dStr;
 
         const img = document.getElementById('poster');
         img.referrerPolicy = 'no-referrer';
-        const posterCandidates = [];
-        if (item.localPosterUrl) posterCandidates.push(item.localPosterUrl);
-        if (item.posterUrl) {
-          posterCandidates.push(item.posterUrl);
-          const gm = String(item.posterUrl).match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
-          if (gm) posterCandidates.push('https://drive.google.com/thumbnail?id=' + gm[1] + '&sz=w1600');
-        }
-        if (posterCandidates.length) {
-          let candIdx = 0;
+        const candidates = getPosterCandidates(item);
+        const startUrl = preloadedUrl || candidates[0] || '';
+        if (startUrl) {
+          let candIdx = Math.max(0, candidates.indexOf(startUrl));
           img.onload = () => { img.style.opacity = '1'; };
           img.onerror = () => {
             candIdx += 1;
-            if (candIdx < posterCandidates.length) {
-              img.src = posterCandidates[candIdx];
+            if (candIdx < candidates.length) {
+              img.src = candidates[candIdx];
               return;
             }
             img.style.opacity = '0';
           };
-          img.src = posterCandidates[0];
+          img.src = startUrl;
           if (img.complete && img.naturalWidth > 0) img.style.opacity = '1';
         } else {
           img.style.opacity = '0';
@@ -466,11 +525,60 @@ font-display: swap;
         }
       }
 
+      async function renderCardAnimated(item, dir, animate) {
+        const mySeq = ++flipSeq;
+        const candidates = getPosterCandidates(item);
+        const frame = document.getElementById('posterFrame');
+        const right = document.getElementById('obsRight');
+
+        if (!animate || !frame || !right) {
+          const preloaded = await preloadPosterUrl(candidates, 1500);
+          if (mySeq !== flipSeq) return;
+          if (frame) { frame.style.transition = 'none'; frame.style.transform = 'rotateY(0deg) scale(1)'; }
+          if (right) { right.style.transition = 'none'; right.style.opacity = '1'; right.style.transform = 'translateY(0)'; }
+          applyCardDom(item, preloaded);
+          return;
+        }
+
+        const sign = dir < 0 ? -1 : 1;
+        // Start preloading & decoding new poster immediately in parallel with Phase 1
+        const preloadPromise = preloadPosterUrl(candidates, 2500);
+
+        // Phase 1: slower, smooth rotation to razor-thin edge (90deg)
+        frame.style.transition = 'transform 340ms cubic-bezier(0.55, 0.05, 0.85, 0.35)';
+        frame.style.transform = 'rotateY(' + (sign * 90) + 'deg) scale(0.94)';
+        right.style.transition = 'opacity 280ms ease-in, transform 280ms ease-in';
+        right.style.opacity = '0';
+        right.style.transform = 'translateY(' + (sign * -12) + 'px)';
+
+        // Wait until BOTH Phase 1 reaches 90deg edge AND new poster is fully decoded
+        const [, preloaded] = await Promise.all([
+          new Promise(r => setTimeout(r, 340)),
+          preloadPromise
+        ]);
+        if (mySeq !== flipSeq) return;
+
+        // Swap image & text invisibly while poster is held at razor-thin 90deg edge
+        applyCardDom(item, preloaded);
+        frame.style.transition = 'none';
+        frame.style.transform = 'rotateY(' + (-sign * 90) + 'deg) scale(0.94)';
+        right.style.transition = 'none';
+        right.style.transform = 'translateY(' + (sign * 12) + 'px)';
+        void frame.offsetWidth;
+
+        // Phase 2: smooth unfold from opposite edge (-90deg -> 0deg) with ready poster
+        frame.style.transition = 'transform 400ms cubic-bezier(0.16, 0.76, 0.26, 1)';
+        frame.style.transform = 'rotateY(0deg) scale(1)';
+        right.style.transition = 'opacity 360ms ease-out, transform 360ms cubic-bezier(0.16, 0.76, 0.26, 1)';
+        right.style.opacity = '1';
+        right.style.transform = 'translateY(0)';
+      }
+
       const diagEl = document.getElementById('obsDiag');
       let hasRenderedOnce = false;
       function showDiag(msg) {
         if (!diagEl || hasRenderedOnce) return;
-        diagEl.textContent = '[season-obs v2.3] ' + msg;
+        diagEl.textContent = '[season-obs v2.6] ' + msg;
         diagEl.classList.remove('hidden');
       }
       function hideDiag() {
@@ -499,8 +607,12 @@ font-display: swap;
         }
         const key = String(data.currentIdx) + '|' + (data.item.localPosterUrl || data.item.posterUrl || '') + '|' + String(data.standby) + '|' + (data.item.ru || '') + '|' + (data.item.en || '');
         if (key !== lastKey) {
+          const newIdx = Number(data.currentIdx);
+          const dir = (lastCardIdx !== null && !isNaN(newIdx) && newIdx < lastCardIdx) ? -1 : 1;
+          const shouldFlip = hasRenderedOnce && lastCardIdx !== null && newIdx !== lastCardIdx;
           lastKey = key;
-          renderCard(data.item);
+          if (!isNaN(newIdx)) lastCardIdx = newIdx;
+          renderCardAnimated(data.item, dir, shouldFlip);
         }
         hasRenderedOnce = true;
         hideDiag();
