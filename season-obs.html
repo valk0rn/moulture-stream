@@ -257,13 +257,14 @@ font-display: swap;
         <div id="date" class="obs-date"></div>
       </div>
     </div>
-    <div id="obsDiag" class="obs-diag">[season-obs v2.2] Подключение к API...</div>
+    <div id="obsDiag" class="obs-diag">[season-obs v2.3] Подключение к API...</div>
   </div>
   <script>
     (function () {
       'use strict';
       const params = new URLSearchParams(window.location.search);
       const apiUrl = (params.get('api') || localStorage.getItem('moulture_season_api_url_v1') || '').trim();
+      const bridgeUrl = (params.get('bridge') || 'http://127.0.0.1:8765').trim().replace(/\/+$/, '');
       const BG_STORAGE_KEY = 'moulture_season_bg_v1';
       let lastKey = '';
       let lastBgKey = '';
@@ -439,19 +440,25 @@ font-display: swap;
 
         const img = document.getElementById('poster');
         img.referrerPolicy = 'no-referrer';
+        const posterCandidates = [];
+        if (item.localPosterUrl) posterCandidates.push(item.localPosterUrl);
         if (item.posterUrl) {
-          img.dataset.fallbackTried = '';
+          posterCandidates.push(item.posterUrl);
+          const gm = String(item.posterUrl).match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+          if (gm) posterCandidates.push('https://drive.google.com/thumbnail?id=' + gm[1] + '&sz=w1600');
+        }
+        if (posterCandidates.length) {
+          let candIdx = 0;
           img.onload = () => { img.style.opacity = '1'; };
           img.onerror = () => {
-            const m = String(img.src || '').match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
-            if (m && !img.dataset.fallbackTried) {
-              img.dataset.fallbackTried = '1';
-              img.src = 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1600';
+            candIdx += 1;
+            if (candIdx < posterCandidates.length) {
+              img.src = posterCandidates[candIdx];
               return;
             }
             img.style.opacity = '0';
           };
-          img.src = item.posterUrl;
+          img.src = posterCandidates[0];
           if (img.complete && img.naturalWidth > 0) img.style.opacity = '1';
         } else {
           img.style.opacity = '0';
@@ -463,7 +470,7 @@ font-display: swap;
       let hasRenderedOnce = false;
       function showDiag(msg) {
         if (!diagEl || hasRenderedOnce) return;
-        diagEl.textContent = '[season-obs v2.2] ' + msg;
+        diagEl.textContent = '[season-obs v2.3] ' + msg;
         diagEl.classList.remove('hidden');
       }
       function hideDiag() {
@@ -471,17 +478,63 @@ font-display: swap;
         diagEl.classList.add('hidden');
       }
 
+      function applyStateData(data) {
+        document.getElementById('standbySub').textContent = 'Мультур · ' + (data.season || 'Превью сезона');
+        document.getElementById('standby').classList.toggle('hidden', !data.standby);
+        const apiC1 = data.bgColor1 || (data.obs && data.obs.bgColor1) || '';
+        const apiC2 = data.bgColor2 || (data.obs && data.obs.bgColor2) || '';
+        if (isValidHex(apiC1) && isValidHex(apiC2)) {
+          applyGradient(apiC1, apiC2);
+        } else {
+          applyFallbackBg();
+        }
+        if (!data.item) {
+          if (data.standby) {
+            hasRenderedOnce = true;
+            hideDiag();
+          } else {
+            showDiag('Состояние получено, но карточка пуста (выберите сериал в plan.html)');
+          }
+          return;
+        }
+        const key = String(data.currentIdx) + '|' + (data.item.localPosterUrl || data.item.posterUrl || '') + '|' + String(data.standby) + '|' + (data.item.ru || '') + '|' + (data.item.en || '');
+        if (key !== lastKey) {
+          lastKey = key;
+          renderCard(data.item);
+        }
+        hasRenderedOnce = true;
+        hideDiag();
+      }
+
       let pollInFlight = false;
       async function poll() {
         if (pollInFlight) return;
-        if (!apiUrl) {
-          hideDiag();
-          document.getElementById('standby').classList.remove('hidden');
-          document.getElementById('standbySub').textContent = 'Передайте ?api=URL_APPS_SCRIPT в ссылке источника OBS';
-          return;
-        }
         pollInFlight = true;
         try {
+          // 1. Try local bridge first (works without VPN/Google & syncs live colors + local posters)
+          if (bridgeUrl) {
+            try {
+              const bRes = await fetch(bridgeUrl + '/obs_state?_t=' + Date.now(), {
+                method: 'GET',
+                cache: 'no-store'
+              });
+              if (bRes.ok) {
+                const bData = await bRes.json();
+                if (bData && bData.ok) {
+                  applyStateData(bData);
+                  return;
+                }
+              }
+            } catch (_) {}
+          }
+
+          // 2. Fallback to Apps Script API
+          if (!apiUrl) {
+            hideDiag();
+            document.getElementById('standby').classList.remove('hidden');
+            document.getElementById('standbySub').textContent = 'Запустите мост или передайте ?api=URL_APPS_SCRIPT';
+            return;
+          }
           const sep = apiUrl.includes('?') ? '&' : '?';
           const reqUrl = apiUrl + sep + 'action=state&_t=' + Date.now();
           const res = await fetch(reqUrl, {
@@ -499,41 +552,17 @@ font-display: swap;
           } catch (parseErr) {
             const snippet = rawText.replace(/\s+/g, ' ').slice(0, 120);
             const looksHtml = /^\s*</.test(rawText);
-            showDiag((looksHtml ? 'API вернул HTML вместо JSON (проверьте доступ «Все / Anyone» в Apps Script): ' : 'Невалидный JSON: ') + snippet);
+            showDiag((looksHtml ? 'API вернул HTML вместо JSON: ' : 'Невалидный JSON: ') + snippet);
             return;
           }
           if (!data || !data.ok) {
             showDiag('API вернул ok:false (' + (data && data.error ? data.error : 'нет деталей') + ')');
             return;
           }
-          document.getElementById('standbySub').textContent = 'Мультур · ' + (data.season || 'Превью сезона');
-          document.getElementById('standby').classList.toggle('hidden', !data.standby);
-          const apiC1 = data.bgColor1 || (data.obs && data.obs.bgColor1) || '';
-          const apiC2 = data.bgColor2 || (data.obs && data.obs.bgColor2) || '';
-          if (isValidHex(apiC1) && isValidHex(apiC2)) {
-            applyGradient(apiC1, apiC2);
-          } else {
-            applyFallbackBg();
-          }
-          if (!data.item) {
-            if (data.standby) {
-              hasRenderedOnce = true;
-              hideDiag();
-            } else {
-              showDiag('API ответил (ok:true), но data.item пуст (currentIdx=' + String(data.currentIdx) + ', total=' + String(data.total) + ')');
-            }
-            return;
-          }
-          const key = String(data.currentIdx) + '|' + (data.item && data.item.posterUrl || '') + '|' + String(data.standby);
-          if (key !== lastKey) {
-            lastKey = key;
-            renderCard(data.item);
-          }
-          hasRenderedOnce = true;
-          hideDiag();
+          applyStateData(data);
         } catch (err) {
           const msg = err && err.message ? err.message : String(err);
-          showDiag('Ошибка fetch: ' + msg + ' (проверьте сеть/VPN/прокси OBS и доступ к script.google.com)');
+          showDiag('Мост не отвечает и ошибка API: ' + msg + ' (запустите run_trailer_bridge.bat и обновите plan.html)');
           console.error('[season-obs] poll error:', err);
         } finally {
           pollInFlight = false;
@@ -541,7 +570,7 @@ font-display: swap;
       }
 
       poll();
-      setInterval(poll, 1400);
+      setInterval(poll, 1000);
     })();
   </script>
 </body>

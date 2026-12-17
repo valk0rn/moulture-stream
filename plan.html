@@ -4192,7 +4192,32 @@ font-display: swap;
         }
       }
 
+      async function spPushStateToLocalBridge() {
+        try {
+          const bUrl = ((typeof spBridgeCfg !== 'undefined' && spBridgeCfg && spBridgeCfg.url)
+            ? spBridgeCfg.url : 'http://127.0.0.1:8765').replace(/\/+$/, '');
+          const liveItem = SP_ANIME_DATA[spLiveObsIdx] || SP_ANIME_DATA[spCurrentIdx] || null;
+          const itemPayload = liveItem ? Object.assign({}, liveItem, {
+            posterUrl: (spPosterCache[liveItem.id] && spPosterCache[liveItem.id].url) || liveItem.posterUrl || ''
+          }) : null;
+          await fetch(bUrl + '/obs_state', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              season: spSeasonName,
+              total: SP_ANIME_DATA.length,
+              currentIdx: spLiveObsIdx,
+              standby: spIsStandby,
+              bgColor1: spBgCustom ? spBgColor1 : '',
+              bgColor2: spBgCustom ? spBgColor2 : '',
+              item: itemPayload
+            })
+          });
+        } catch (_) {}
+      }
+
       async function spSyncObsState() {
+        spPushStateToLocalBridge();
         if (!spApiUrl) return;
         const payload = {
           action: 'set_obs',
@@ -4255,6 +4280,7 @@ font-display: swap;
           document.getElementById('spQueueHeading').textContent = 'Очередь · ' + spSeasonName;
           document.getElementById('spStandbySeasonSub').textContent = 'Мультур · ' + spSeasonName + ' · Заставка паузы';
           spSelectItem(spLiveObsIdx, false);
+          spPushStateToLocalBridge();
           spUpdateBatchStats();
           const connDetails = document.getElementById('spConnectDetails');
           if (connDetails) connDetails.open = false;
@@ -4673,6 +4699,9 @@ font-display: swap;
           : 'http://127.0.0.1:8765/season-obs.html';
         const qs = [];
         if (spApiUrl) qs.push('api=' + encodeURIComponent(spApiUrl));
+        const bUrl = ((typeof spBridgeCfg !== 'undefined' && spBridgeCfg && spBridgeCfg.url)
+          ? spBridgeCfg.url : 'http://127.0.0.1:8765').replace(/\/+$/, '');
+        if (bUrl) qs.push('bridge=' + encodeURIComponent(bUrl));
         if (spBgCustom && spBgColor1 && spBgColor2) {
           qs.push('c1=' + encodeURIComponent(spBgColor1));
           qs.push('c2=' + encodeURIComponent(spBgColor2));
