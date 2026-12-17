@@ -1454,10 +1454,71 @@ font-display: swap;
       box-shadow: none;
       cursor: default;
     }
+    .sp-obs-bg-canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background: var(--sp-bg-base, linear-gradient(135deg, #271a5c 0%, #4b146e 55%, #5d063c 100%));
+    }
+    .sp-obs-blob {
+      position: absolute;
+      left: 0;
+      top: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      will-change: transform;
+      mix-blend-mode: screen;
+      transform-origin: center center;
+    }
+    .sp-obs-blob--1 {
+      width: 62%;
+      height: 102%;
+      background: radial-gradient(circle at center, var(--sp-c1, #59f6a5) 0%, color-mix(in srgb, var(--sp-c1, #59f6a5) 45%, transparent) 44%, transparent 72%);
+      filter: blur(3.6cqw);
+      opacity: 0.82;
+    }
+    .sp-obs-blob--2 {
+      width: 58%;
+      height: 96%;
+      background: radial-gradient(circle at center, var(--sp-c-mid1, #3e68d8) 0%, color-mix(in srgb, var(--sp-c-mid1, #3e68d8) 45%, transparent) 44%, transparent 72%);
+      filter: blur(4cqw);
+      opacity: 0.84;
+    }
+    .sp-obs-blob--3 {
+      width: 64%;
+      height: 104%;
+      background: radial-gradient(circle at center, var(--sp-c-mid2, #6f148d) 0%, color-mix(in srgb, var(--sp-c-mid2, #6f148d) 45%, transparent) 44%, transparent 72%);
+      filter: blur(4.2cqw);
+      opacity: 0.80;
+    }
+    .sp-obs-blob--4 {
+      width: 66%;
+      height: 106%;
+      background: radial-gradient(circle at center, var(--sp-c2, #7b064d) 0%, color-mix(in srgb, var(--sp-c2, #7b064d) 48%, transparent) 44%, transparent 72%);
+      filter: blur(3.8cqw);
+      opacity: 0.90;
+    }
+    .sp-obs-blob--5 {
+      width: 52%;
+      height: 86%;
+      background: radial-gradient(circle at center, var(--sp-c-accent, #4537a8) 0%, color-mix(in srgb, var(--sp-c-accent, #4537a8) 42%, transparent) 44%, transparent 72%);
+      filter: blur(4.4cqw);
+      opacity: 0.72;
+    }
+    .sp-obs-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(11, 8, 28, 0.04) 0%, rgba(11, 8, 28, 0.10) 44%, rgba(11, 8, 28, 0.34) 52%, rgba(11, 8, 28, 0.38) 100%);
+    }
     .sp-obs-left {
+      position: relative;
+      z-index: 2;
       width: 47%;
       height: 100%;
-      background: linear-gradient(135deg, #59f6a5 0%, #3e68d8 42%, #4537a8 68%, #6f148d 100%);
+      background: transparent;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1496,9 +1557,11 @@ font-display: swap;
       color: rgba(255, 255, 255, 0.88);
     }
     .sp-obs-right {
+      position: relative;
+      z-index: 2;
       width: 53%;
       height: 100%;
-      background: linear-gradient(135deg, #4d2892 0%, #631e87 46%, #7c1389 72%, #7b064d 100%);
+      background: transparent;
       padding: 6.4cqw 4.2cqw 5.8cqw 4.6cqw;
       display: flex;
       flex-direction: column;
@@ -1829,6 +1892,117 @@ font-display: swap;
       border-color: rgba(17, 10, 56, 0.2);
       color: #110a38;
     }
+    /* Color wheel gradient picker for OBS card */
+    .sp-grad-chip {
+      width: 34px;
+      height: 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #59f6a5 0%, #3e68d8 48%, #7b064d 100%);
+    }
+    .sp-color-slots {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .sp-color-slot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
+    }
+    .sp-color-slot:hover {
+      background: var(--surface-hover);
+    }
+    .sp-color-slot.active {
+      border-color: #10b981;
+      background: var(--accent-soft);
+    }
+    html[data-theme="light"] .sp-color-slot {
+      background: #f8f9fd;
+      border-color: rgba(17, 10, 56, 0.16);
+    }
+    html[data-theme="light"] .sp-color-slot.active {
+      background: rgba(4, 108, 78, 0.10);
+      border-color: #046c4e;
+    }
+    .sp-color-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      flex-shrink: 0;
+    }
+    html[data-theme="light"] .sp-color-dot {
+      border-color: rgba(17, 10, 56, 0.25);
+    }
+    .sp-color-slot-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      line-height: 1.2;
+    }
+    .sp-color-slot-hex {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .sp-wheel-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 0 2px;
+    }
+    .sp-wheel-canvas-box {
+      position: relative;
+      width: 176px;
+      height: 176px;
+      touch-action: none;
+      user-select: none;
+    }
+    .sp-wheel-canvas {
+      display: block;
+      width: 176px;
+      height: 176px;
+      border-radius: 50%;
+      cursor: crosshair;
+      box-shadow: 0 0 0 1px var(--border-strong);
+    }
+    .sp-wheel-reticle {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.65), 0 2px 6px rgba(0, 0, 0, 0.45);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .sp-lightness-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sp-lightness-slider {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      accent-color: #10b981;
+      cursor: pointer;
+    }
     .sp-shortcuts {
       font-size: 13px;
       line-height: 1.65;
@@ -1976,6 +2150,14 @@ font-display: swap;
           <div class="sp-pane">
             <div class="sp-obs-row">
               <div id="spObsStage" class="sp-obs-stage" title="Кликните, чтобы развернуть на весь экран">
+                <div class="sp-obs-bg-canvas" id="spObsBgCanvas" aria-hidden="true">
+                  <div class="sp-obs-blob sp-obs-blob--1"></div>
+                  <div class="sp-obs-blob sp-obs-blob--2"></div>
+                  <div class="sp-obs-blob sp-obs-blob--3"></div>
+                  <div class="sp-obs-blob sp-obs-blob--4"></div>
+                  <div class="sp-obs-blob sp-obs-blob--5"></div>
+                </div>
+                <div class="sp-obs-scrim" aria-hidden="true"></div>
                 <div id="spObsStandbyLayer" class="sp-obs-standby-layer sp-hidden">
                   <div class="sp-obs-standby-title">ПРЕВЬЮ СЕЗОНА</div>
                   <div id="spStandbySeasonSub" class="sp-obs-standby-sub">Мультур · Заставка паузы</div>
@@ -2107,6 +2289,46 @@ font-display: swap;
               <button type="button" class="btn btn-danger-soft sp-hidden" id="spBtnStopPosterScript">Стоп</button>
             </div>
           </div>
+
+          <details class="sp-accordion" id="spBgDetails">
+            <summary>
+              <span>Фон карточки OBS</span>
+              <span class="sp-grad-chip" id="spBgPreviewChip" aria-hidden="true"></span>
+            </summary>
+            <div class="sp-accordion-body">
+              <div class="sp-color-slots" role="tablist" aria-label="Цвета градиента карточки OBS">
+                <button type="button" class="sp-color-slot active" id="spSlotColor1" data-slot="1" role="tab" aria-selected="true">
+                  <span class="sp-color-dot" id="spDotColor1" style="background:#59f6a5;"></span>
+                  <span class="sp-color-slot-meta">
+                    <span>Цвет 1</span>
+                    <span class="sp-color-slot-hex" id="spHexColor1">#59f6a5</span>
+                  </span>
+                </button>
+                <button type="button" class="sp-color-slot" id="spSlotColor2" data-slot="2" role="tab" aria-selected="false">
+                  <span class="sp-color-dot" id="spDotColor2" style="background:#7b064d;"></span>
+                  <span class="sp-color-slot-meta">
+                    <span>Цвет 2</span>
+                    <span class="sp-color-slot-hex" id="spHexColor2">#7b064d</span>
+                  </span>
+                </button>
+              </div>
+              <div class="sp-wheel-wrap">
+                <div class="sp-wheel-canvas-box" id="spWheelBox">
+                  <canvas id="spColorWheel" class="sp-wheel-canvas" width="176" height="176"></canvas>
+                  <div id="spWheelReticle" class="sp-wheel-reticle" style="left:88px; top:88px;"></div>
+                </div>
+                <div class="sp-lightness-row">
+                  <span class="sp-meta">Яркость</span>
+                  <input id="spWheelLightness" class="sp-lightness-slider" type="range" min="15" max="82" value="50" />
+                  <span class="sp-meta" id="spWheelLightnessVal" style="width:34px; text-align:right;">50%</span>
+                </div>
+              </div>
+              <div class="sp-controls-group">
+                <button type="button" class="btn btn-ghost" id="spBtnSwapBg" style="flex:1;">⇄ Поменять</button>
+                <button type="button" class="btn btn-ghost" id="spBtnResetBg" style="flex:1;">Сбросить</button>
+              </div>
+            </div>
+          </details>
 
           <details class="sp-accordion">
             <summary>
@@ -3907,6 +4129,13 @@ font-display: swap;
       const spPosterCache = {};
       let spBatchRunning = false;
       let spBatchAbort = false;
+      const SP_BG_STORAGE_KEY = 'moulture_season_bg_v1';
+      const SP_DEFAULT_BG1 = '#59f6a5';
+      const SP_DEFAULT_BG2 = '#7b064d';
+      let spBgCustom = false;
+      let spBgColor1 = SP_DEFAULT_BG1;
+      let spBgColor2 = SP_DEFAULT_BG2;
+      let spActiveColorSlot = 1;
 
       try {
         spApiUrl = (localStorage.getItem(SP_API_STORAGE_KEY) || '').trim();
@@ -3962,12 +4191,20 @@ font-display: swap;
 
       async function spSyncObsState() {
         if (!spApiUrl) return;
-        await spPostToApi({
+        const payload = {
           action: 'set_obs',
           currentIdx: spLiveObsIdx,
           standby: spIsStandby,
           shownIds: Array.from(spDoneSet)
-        });
+        };
+        if (spBgCustom) {
+          payload.bgColor1 = spBgColor1;
+          payload.bgColor2 = spBgColor2;
+        } else {
+          payload.bgColor1 = '';
+          payload.bgColor2 = '';
+        }
+        await spPostToApi(payload);
       }
 
       async function spLoadFromApi(url, silent) {
@@ -4000,6 +4237,13 @@ font-display: swap;
             }
             spIsStandby = Boolean(data.obs.standby);
             spLiveObsIdx = Math.max(0, Math.min(SP_ANIME_DATA.length - 1, Number(data.obs.currentIdx) || 0));
+            if (data.obs.bgColor1 && data.obs.bgColor2) {
+              spBgCustom = true;
+              spBgColor1 = data.obs.bgColor1;
+              spBgColor2 = data.obs.bgColor2;
+              spApplyCardGradient();
+              spLoadSlotIntoWheel(spActiveColorSlot);
+            }
           } else {
             spLiveObsIdx = 0;
           }
@@ -4424,7 +4668,13 @@ font-display: swap;
         const base = window.location.origin && window.location.origin !== 'null'
           ? (window.location.origin + window.location.pathname.replace(/[^/]*$/, '') + 'season-obs.html')
           : 'http://127.0.0.1:8765/season-obs.html';
-        const full = spApiUrl ? (base + '?api=' + encodeURIComponent(spApiUrl)) : base;
+        const qs = [];
+        if (spApiUrl) qs.push('api=' + encodeURIComponent(spApiUrl));
+        if (spBgCustom && spBgColor1 && spBgColor2) {
+          qs.push('c1=' + encodeURIComponent(spBgColor1));
+          qs.push('c2=' + encodeURIComponent(spBgColor2));
+        }
+        const full = qs.length ? (base + '?' + qs.join('&')) : base;
         spCopyText(full, 'Ссылка для OBS скопирована');
       });
       document.getElementById('spBtnFullscreenObs').addEventListener('click', () => spSetFullscreenObs(true));
@@ -4724,6 +4974,305 @@ font-display: swap;
         document.getElementById('spApiUrlInput').value = spApiUrl;
         spLoadFromApi(spApiUrl, true);
       }
+      // --- Цветовой круг и градиент фона карточки OBS ---
+      function spHexToRgb(hex) {
+        const m = String(hex || '').trim().match(/^#?([0-9a-f]{6})$/i);
+        if (!m) return { r: 89, g: 246, b: 165 };
+        const n = parseInt(m[1], 16);
+        return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+      }
+      function spRgbToHex(r, g, b) {
+        const cl = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+        return '#' + cl(r) + cl(g) + cl(b);
+      }
+      function spMixHex(hexA, hexB, t) {
+        const a = spHexToRgb(hexA), b = spHexToRgb(hexB);
+        return spRgbToHex(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t);
+      }
+      function spDarkenHex(hex, amount) {
+        return spMixHex(hex, '#0b081c', amount);
+      }
+      function spRgbToHsl(r, g, b) {
+        r /= 255; g /= 255; b /= 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        let h = 0, s = 0, l = (max + min) / 2;
+        if (max !== min) {
+          const d = max - min;
+          s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+          switch (max) {
+            case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
+            case g: h = ((b - r) / d + 2) / 6; break;
+            case b: h = ((r - g) / d + 4) / 6; break;
+          }
+        }
+        return { h: h * 360, s: s * 100, l: l * 100 };
+      }
+      function spHslToRgb(h, s, l) {
+        h = ((h % 360) + 360) % 360;
+        s = Math.max(0, Math.min(100, s)) / 100;
+        l = Math.max(0, Math.min(100, l)) / 100;
+        const c = (1 - Math.abs(2 * l - 1)) * s;
+        const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+        const m = l - c / 2;
+        let r = 0, g = 0, b = 0;
+        if (h < 60) { r = c; g = x; }
+        else if (h < 120) { r = x; g = c; }
+        else if (h < 180) { g = c; b = x; }
+        else if (h < 240) { g = x; b = c; }
+        else if (h < 300) { r = x; b = c; }
+        else { r = c; b = x; }
+        return { r: (r + m) * 255, g: (g + m) * 255, b: (b + m) * 255 };
+      }
+
+      const spObsBgCanvas = document.getElementById('spObsBgCanvas');
+      function spApplyCardGradient() {
+        const standbyEl = document.getElementById('spObsStandbyLayer');
+        const chipEl = document.getElementById('spBgPreviewChip');
+        const dot1 = document.getElementById('spDotColor1');
+        const dot2 = document.getElementById('spDotColor2');
+        const hex1 = document.getElementById('spHexColor1');
+        const hex2 = document.getElementById('spHexColor2');
+
+        if (dot1) dot1.style.background = spBgColor1;
+        if (dot2) dot2.style.background = spBgColor2;
+        if (hex1) hex1.textContent = spBgColor1.toLowerCase();
+        if (hex2) hex2.textContent = spBgColor2.toLowerCase();
+
+        if (!spBgCustom) {
+          if (spObsBgCanvas) {
+            spObsBgCanvas.style.setProperty('--sp-bg-base', 'linear-gradient(135deg, #271a5c 0%, #4b146e 55%, #5d063c 100%)');
+            spObsBgCanvas.style.setProperty('--sp-c1', '#59f6a5');
+            spObsBgCanvas.style.setProperty('--sp-c-mid1', '#3e68d8');
+            spObsBgCanvas.style.setProperty('--sp-c-mid2', '#6f148d');
+            spObsBgCanvas.style.setProperty('--sp-c2', '#7b064d');
+            spObsBgCanvas.style.setProperty('--sp-c-accent', '#4537a8');
+          }
+          if (standbyEl) standbyEl.style.background = '';
+          if (chipEl) chipEl.style.background = 'linear-gradient(135deg, #59f6a5 0%, #3e68d8 48%, #7b064d 100%)';
+          return;
+        }
+        const mid1 = spMixHex(spBgColor1, spBgColor2, 0.34);
+        const mid2 = spMixHex(spBgColor1, spBgColor2, 0.68);
+        const accent = spMixHex(spBgColor1, spBgColor2, 0.50);
+        const baseA = spDarkenHex(spBgColor1, 0.58);
+        const baseB = spDarkenHex(spMixHex(spBgColor1, spBgColor2, 0.55), 0.50);
+        const baseC = spDarkenHex(spBgColor2, 0.45);
+        const stStart = spDarkenHex(spBgColor1, 0.42);
+        const stEnd = spDarkenHex(spBgColor2, 0.28);
+
+        if (spObsBgCanvas) {
+          spObsBgCanvas.style.setProperty('--sp-bg-base', 'linear-gradient(135deg, ' + baseA + ' 0%, ' + baseB + ' 52%, ' + baseC + ' 100%)');
+          spObsBgCanvas.style.setProperty('--sp-c1', spBgColor1);
+          spObsBgCanvas.style.setProperty('--sp-c-mid1', mid1);
+          spObsBgCanvas.style.setProperty('--sp-c-mid2', mid2);
+          spObsBgCanvas.style.setProperty('--sp-c2', spBgColor2);
+          spObsBgCanvas.style.setProperty('--sp-c-accent', accent);
+        }
+        if (standbyEl) standbyEl.style.background = 'linear-gradient(135deg, ' + stStart + ' 0%, ' + stEnd + ' 100%)';
+        if (chipEl) chipEl.style.background = 'linear-gradient(135deg, ' + spBgColor1 + ' 0%, ' + spBgColor2 + ' 100%)';
+      }
+
+      // Independent continuous background drift on the mini/fullscreen OBS preview
+      (function startSpBgDrift() {
+        if (!spObsBgCanvas) return;
+        const blobs = Array.from(spObsBgCanvas.querySelectorAll('.sp-obs-blob')).map((el, i) => ({
+          el,
+          fx1: [0.16, 0.13, 0.11, 0.145, 0.19][i],
+          fx2: [0.073, 0.089, 0.067, 0.053, 0.081][i],
+          fy1: [0.125, 0.175, 0.14, 0.105, 0.155][i],
+          fy2: [0.061, 0.047, 0.083, 0.071, 0.059][i],
+          fs:  [0.11, 0.095, 0.13, 0.085, 0.145][i],
+          px:  [0.2, 1.9, 3.5, 5.1, 2.7][i],
+          py:  [1.1, 4.2, 0.6, 2.9, 5.4][i],
+          ps:  [0.5, 2.3, 4.1, 1.7, 3.3][i]
+        }));
+        let startTs = 0;
+        function tick(ts) {
+          if (!startTs) startTs = ts;
+          if (isSeasonTabActive() || document.body.classList.contains('sp-obs-fullscreen')) {
+            const t = (ts - startTs) / 1000;
+            const stageW = spObsBgCanvas.clientWidth || 336;
+            const stageH = spObsBgCanvas.clientHeight || 189;
+            for (let i = 0; i < blobs.length; i++) {
+              const b = blobs[i];
+              const bw = b.el.offsetWidth || stageW * 0.6;
+              const bh = b.el.offsetHeight || stageH;
+              const nx = 0.62 * Math.sin(t * b.fx1 + b.px) + 0.38 * Math.cos(t * b.fx2 + b.px * 1.7);
+              const ny = 0.60 * Math.cos(t * b.fy1 + b.py) + 0.40 * Math.sin(t * b.fy2 + b.py * 1.4);
+              const tx = stageW * (0.5 + nx * 0.48) - bw / 2;
+              const ty = stageH * (0.5 + ny * 0.50) - bh / 2;
+              const sx = 1 + 0.18 * Math.sin(t * b.fs + b.ps);
+              const sy = 1 + 0.16 * Math.cos(t * b.fs * 0.87 + b.ps + 1.2);
+              b.el.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0) scale(' + sx.toFixed(3) + ',' + sy.toFixed(3) + ')';
+            }
+          }
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      })();
+
+      function spSaveBgColors(syncNow) {
+        try {
+          if (spBgCustom) {
+            localStorage.setItem(SP_BG_STORAGE_KEY, JSON.stringify({ custom: true, c1: spBgColor1, c2: spBgColor2 }));
+          } else {
+            localStorage.removeItem(SP_BG_STORAGE_KEY);
+          }
+        } catch (_) {}
+        if (syncNow) spSyncObsState();
+      }
+
+      const spWheelCanvas = document.getElementById('spColorWheel');
+      const spWheelBox = document.getElementById('spWheelBox');
+      const spWheelReticle = document.getElementById('spWheelReticle');
+      const spWheelLightness = document.getElementById('spWheelLightness');
+      const spWheelLightnessVal = document.getElementById('spWheelLightnessVal');
+      let spWheelH = 149, spWheelS = 90, spWheelL = 66;
+
+      function spDrawColorWheel(lightnessPct) {
+        if (!spWheelCanvas) return;
+        const ctx = spWheelCanvas.getContext('2d');
+        const w = spWheelCanvas.width;
+        const h = spWheelCanvas.height;
+        const cx = w / 2, cy = h / 2, r = w / 2;
+        const img = ctx.createImageData(w, h);
+        const d = img.data;
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const dx = x - cx, dy = y - cy;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            const idx = (y * w + x) * 4;
+            if (dist <= r) {
+              let angle = Math.atan2(dy, dx) * 180 / Math.PI;
+              if (angle < 0) angle += 360;
+              const sat = (dist / r) * 100;
+              const rgb = spHslToRgb(angle, sat, lightnessPct);
+              d[idx] = rgb.r;
+              d[idx + 1] = rgb.g;
+              d[idx + 2] = rgb.b;
+              d[idx + 3] = dist > r - 1 ? Math.max(0, Math.round((r - dist) * 255)) : 255;
+            } else {
+              d[idx + 3] = 0;
+            }
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+      }
+
+      function spPositionWheelReticle() {
+        if (!spWheelReticle || !spWheelCanvas) return;
+        const r = spWheelCanvas.width / 2;
+        const dist = (spWheelS / 100) * (r - 2);
+        const rad = (spWheelH * Math.PI) / 180;
+        const x = r + Math.cos(rad) * dist;
+        const y = r + Math.sin(rad) * dist;
+        spWheelReticle.style.left = x + 'px';
+        spWheelReticle.style.top = y + 'px';
+        const rgb = spHslToRgb(spWheelH, spWheelS, spWheelL);
+        spWheelReticle.style.background = spRgbToHex(rgb.r, rgb.g, rgb.b);
+      }
+
+      function spLoadSlotIntoWheel(slotNum) {
+        spActiveColorSlot = slotNum;
+        document.getElementById('spSlotColor1').classList.toggle('active', slotNum === 1);
+        document.getElementById('spSlotColor1').setAttribute('aria-selected', slotNum === 1 ? 'true' : 'false');
+        document.getElementById('spSlotColor2').classList.toggle('active', slotNum === 2);
+        document.getElementById('spSlotColor2').setAttribute('aria-selected', slotNum === 2 ? 'true' : 'false');
+        const hex = slotNum === 1 ? spBgColor1 : spBgColor2;
+        const rgb = spHexToRgb(hex);
+        const hsl = spRgbToHsl(rgb.r, rgb.g, rgb.b);
+        spWheelH = hsl.h;
+        spWheelS = hsl.s;
+        spWheelL = Math.max(15, Math.min(82, Math.round(hsl.l)));
+        spWheelLightness.value = String(spWheelL);
+        spWheelLightnessVal.textContent = spWheelL + '%';
+        spDrawColorWheel(spWheelL);
+        spPositionWheelReticle();
+      }
+
+      function spCommitWheelColor(syncNow) {
+        const rgb = spHslToRgb(spWheelH, spWheelS, spWheelL);
+        const hex = spRgbToHex(rgb.r, rgb.g, rgb.b);
+        if (spActiveColorSlot === 1) spBgColor1 = hex;
+        else spBgColor2 = hex;
+        spBgCustom = true;
+        spPositionWheelReticle();
+        spApplyCardGradient();
+        spSaveBgColors(syncNow);
+      }
+
+      function spPickFromPointer(e, syncNow) {
+        const rect = spWheelBox.getBoundingClientRect();
+        const cx = rect.width / 2, cy = rect.height / 2, r = rect.width / 2;
+        const dx = (e.clientX - rect.left) - cx;
+        const dy = (e.clientY - rect.top) - cy;
+        const dist = Math.min(r, Math.sqrt(dx * dx + dy * dy));
+        let angle = Math.atan2(dy, dx) * 180 / Math.PI;
+        if (angle < 0) angle += 360;
+        spWheelH = angle;
+        spWheelS = (dist / r) * 100;
+        spCommitWheelColor(syncNow);
+      }
+
+      let spWheelDragging = false;
+      spWheelBox.addEventListener('pointerdown', (e) => {
+        spWheelDragging = true;
+        spWheelBox.setPointerCapture(e.pointerId);
+        spPickFromPointer(e, false);
+      });
+      spWheelBox.addEventListener('pointermove', (e) => {
+        if (!spWheelDragging) return;
+        spPickFromPointer(e, false);
+      });
+      spWheelBox.addEventListener('pointerup', (e) => {
+        if (!spWheelDragging) return;
+        spWheelDragging = false;
+        spPickFromPointer(e, true);
+      });
+      spWheelBox.addEventListener('pointercancel', () => { spWheelDragging = false; });
+
+      spWheelLightness.addEventListener('input', () => {
+        spWheelL = parseInt(spWheelLightness.value, 10) || 50;
+        spWheelLightnessVal.textContent = spWheelL + '%';
+        spDrawColorWheel(spWheelL);
+        spCommitWheelColor(false);
+      });
+      spWheelLightness.addEventListener('change', () => {
+        spSaveBgColors(true);
+      });
+
+      document.getElementById('spSlotColor1').addEventListener('click', () => spLoadSlotIntoWheel(1));
+      document.getElementById('spSlotColor2').addEventListener('click', () => spLoadSlotIntoWheel(2));
+      document.getElementById('spBtnSwapBg').addEventListener('click', () => {
+        const tmp = spBgColor1;
+        spBgColor1 = spBgColor2;
+        spBgColor2 = tmp;
+        spBgCustom = true;
+        spApplyCardGradient();
+        spLoadSlotIntoWheel(spActiveColorSlot);
+        spSaveBgColors(true);
+      });
+      document.getElementById('spBtnResetBg').addEventListener('click', () => {
+        spBgCustom = false;
+        spBgColor1 = SP_DEFAULT_BG1;
+        spBgColor2 = SP_DEFAULT_BG2;
+        spApplyCardGradient();
+        spLoadSlotIntoWheel(spActiveColorSlot);
+        spSaveBgColors(true);
+        spToast('Возвращён стандартный градиент карточки');
+      });
+
+      try {
+        const savedBg = JSON.parse(localStorage.getItem(SP_BG_STORAGE_KEY) || 'null');
+        if (savedBg && savedBg.custom && savedBg.c1 && savedBg.c2) {
+          spBgCustom = true;
+          spBgColor1 = savedBg.c1;
+          spBgColor2 = savedBg.c2;
+        }
+      } catch (_) {}
+      spApplyCardGradient();
+      spLoadSlotIntoWheel(1);
+
       spSelectItem(0, false);
       spUpdateBatchStats();
     })();
