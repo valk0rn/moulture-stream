@@ -1291,12 +1291,15 @@ font-display: swap;
       -webkit-text-security: disc;
     }
 
-    /* Live Stage + Controls */
+    /* Live Stage + Controls (fixed height, zero layout shift across cards) */
     .sp-obs-row {
       display: grid;
       grid-template-columns: 336px minmax(0, 1fr);
       gap: 20px;
-      align-items: center;
+      align-items: stretch;
+    }
+    .sp-obs-row > .sp-obs-stage {
+      align-self: center;
     }
     @media (max-width: 780px) {
       .sp-obs-row { grid-template-columns: 1fr; }
@@ -1304,15 +1307,31 @@ font-display: swap;
     .sp-obs-side {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      justify-content: space-between;
+      gap: 10px;
       min-width: 0;
+      min-height: 268px;
     }
     .sp-obs-eyebrow {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      min-height: 34px;
+    }
+    .sp-obs-eyebrow .sp-meta {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .sp-obs-title-block {
+      height: 88px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
     }
     .sp-obs-side-title {
       font-size: 18px;
@@ -1320,12 +1339,29 @@ font-display: swap;
       letter-spacing: -0.015em;
       line-height: 1.25;
       color: var(--text);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
     .sp-obs-side-sub {
       font-size: 13.5px;
       color: var(--muted);
-      margin-top: 3px;
+      margin-top: 4px;
       line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .sp-btn-done-fixed {
+      min-width: 192px;
+      justify-content: center;
+    }
+    @media (max-width: 780px) {
+      .sp-obs-side { min-height: 0; }
+      .sp-obs-title-block { height: auto; min-height: 82px; }
+      .sp-btn-done-fixed { min-width: 0; }
     }
 
     /* Connected compact stepper (Prev | Push OBS | Next) */
@@ -1939,7 +1975,7 @@ font-display: swap;
         <div class="sp-col">
           <div class="sp-pane">
             <div class="sp-obs-row">
-              <div id="spObsStage" class="sp-obs-stage" title="Кликните или нажмите F, чтобы развернуть на весь экран">
+              <div id="spObsStage" class="sp-obs-stage" title="Кликните, чтобы развернуть на весь экран">
                 <div id="spObsStandbyLayer" class="sp-obs-standby-layer sp-hidden">
                   <div class="sp-obs-standby-title">ПРЕВЬЮ СЕЗОНА</div>
                   <div id="spStandbySeasonSub" class="sp-obs-standby-sub">Мультур · Заставка паузы</div>
@@ -1971,24 +2007,26 @@ font-display: swap;
               <div class="sp-obs-side">
                 <div class="sp-obs-eyebrow">
                   <span class="sp-meta" id="spCardCounterText">#1 из 124</span>
-                  <button type="button" class="btn btn-ghost" id="spBtnFullscreenObs" title="Развернуть 16:9 на весь экран (F)">Во весь экран (F)</button>
+                  <button type="button" class="btn btn-ghost" id="spBtnFullscreenObs" title="Развернуть 16:9 на весь экран">Во весь экран</button>
                 </div>
-                <div>
+                <div class="sp-obs-title-block">
                   <div id="spSideTitleRu" class="sp-obs-side-title"></div>
                   <div id="spSideTitleEn" class="sp-obs-side-sub"></div>
                 </div>
                 <div class="sp-controls-group">
-                  <button type="button" class="btn btn-primary" id="spBtnPlayLocalTrailer" title="Запустить локальный трейлер с субтитрами в MPC-BE поверх карточки OBS (клавиша T)">▶ Запуск трейлера</button>
-                  <button type="button" class="btn btn-danger-soft sp-hidden" id="spBtnStopLocalTrailer" title="Скрыть плеер в OBS и вернуть карточку">■ Стоп</button>
                   <div class="sp-stepper" role="group" aria-label="Навигация по карточкам OBS">
-                    <button type="button" class="btn" id="spBtnPrev" title="Клавиша ←">← Пред.</button>
+                    <button type="button" class="btn" id="spBtnPrev">← Пред.</button>
                     <button type="button" class="btn sp-stepper-push" id="spBtnPushObs">Вывести в OBS</button>
-                    <button type="button" class="btn" id="spBtnNext" title="Клавиша →">След. →</button>
+                    <button type="button" class="btn" id="spBtnNext">След. →</button>
                   </div>
                   <button type="button" class="btn" id="spBtnStandby">Пауза OBS</button>
                 </div>
+                <div class="sp-controls-group">
+                  <button type="button" class="btn btn-primary" id="spBtnPlayLocalTrailer" title="Запустить локальный трейлер с субтитрами в MPC-BE поверх карточки OBS">▶ Запуск трейлера</button>
+                  <button type="button" class="btn btn-danger-soft sp-hidden" id="spBtnStopLocalTrailer" title="Скрыть плеер в OBS и вернуть карточку">■ Стоп</button>
+                </div>
                 <div class="sp-utility-row">
-                  <button type="button" class="btn sp-btn-green" id="spBtnToggleDone">✓ Отметить показанным</button>
+                  <button type="button" class="btn sp-btn-green sp-btn-done-fixed" id="spBtnToggleDone">✓ Отметить показанным</button>
                   <button type="button" class="btn btn-ghost" id="spBtnCopyPv">Копировать PV</button>
                   <a id="spBtnYoutubePv" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">YouTube ↗</a>
                 </div>
@@ -2119,11 +2157,6 @@ font-display: swap;
             </div>
           </details>
 
-          <div class="sp-aside-section">
-            <div class="sp-shortcuts">
-              Горячие клавиши: <span class="sp-kbd">←</span> <span class="sp-kbd">→</span> тайтл, <span class="sp-kbd">F</span> полный экран, <span class="sp-kbd">T</span> трейлер, <span class="sp-kbd">Space</span> показано.
-            </div>
-          </div>
         </aside>
       </div>
     </section>
@@ -4176,8 +4209,14 @@ font-display: swap;
         const item = SP_ANIME_DATA[idx];
         spApplyObsTypography(item);
         document.getElementById('spCardCounterText').textContent = '#' + item.id + ' из ' + SP_ANIME_DATA.length + ' · ' + (item.dateObs || item.dateRaw);
-        document.getElementById('spSideTitleRu').textContent = (item.ru && item.ru !== '—') ? item.ru : item.en;
-        document.getElementById('spSideTitleEn').textContent = item.en + (item.romaji && item.romaji !== item.en ? ' · ' + item.romaji : '');
+        const sideRuText = (item.ru && item.ru !== '—') ? item.ru : item.en;
+        const sideEnText = item.en + (item.romaji && item.romaji !== item.en ? ' · ' + item.romaji : '');
+        const elSideRu = document.getElementById('spSideTitleRu');
+        const elSideEn = document.getElementById('spSideTitleEn');
+        elSideRu.textContent = sideRuText;
+        elSideRu.title = sideRuText;
+        elSideEn.textContent = sideEnText;
+        elSideEn.title = sideEnText;
         document.getElementById('spHostTag').textContent = item.tag || '—';
         document.getElementById('spHostFormat').textContent = item.format || '—';
         document.getElementById('spHostStudio').textContent = item.studio || '—';
@@ -4680,22 +4719,6 @@ font-display: swap;
         if (isSeasonTabActive() && spBridgePlaying) spPollBridgeStatus(true);
       }, 2500);
 
-      document.addEventListener('keydown', (e) => {
-        if (!isSeasonTabActive()) return;
-        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-        if (e.key === 'ArrowLeft') spSelectItem((spCurrentIdx - 1 + SP_ANIME_DATA.length) % SP_ANIME_DATA.length, true);
-        else if (e.key === 'ArrowRight') spSelectItem((spCurrentIdx + 1) % SP_ANIME_DATA.length, true);
-        else if (e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') spSetFullscreenObs(!document.body.classList.contains('sp-obs-fullscreen'));
-        else if (e.key === 'Escape' && document.body.classList.contains('sp-obs-fullscreen')) spSetFullscreenObs(false);
-        else if (e.key === 't' || e.key === 'T' || e.key === 'е' || e.key === 'Е') {
-          if (spBridgePlaying) spStopCurrentTrailer();
-          else spPlayCurrentTrailer();
-        }
-        else if (e.code === 'Space') {
-          e.preventDefault();
-          document.getElementById('spBtnToggleDone').click();
-        }
-      });
 
       if (spApiUrl) {
         document.getElementById('spApiUrlInput').value = spApiUrl;
