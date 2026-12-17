@@ -503,10 +503,18 @@ font-display: swap;
 
         const tagLow = String(item.tag || '').trim().toLowerCase();
         const fmtLow = String(item.format || '').trim().toLowerCase();
+        const isSequel = tagLow.includes('продолж') || tagLow.includes('сиквел') || tagLow.includes('sequel');
+        const isMovie = tagLow.includes('фильм') || tagLow.includes('movie') || fmtLow === 'фильм' || fmtLow === 'movie';
+        const isOva = tagLow.includes('ova') || fmtLow.includes('ova');
+        const isOna = tagLow.includes('ona') || fmtLow.includes('ona');
         let releaseLabel = 'Премьерный показ сериала';
-        if (tagLow.includes('фильм') || tagLow.includes('movie') || fmtLow === 'фильм' || fmtLow === 'movie') {
+        if (isMovie) {
           releaseLabel = 'Полнометражный фильм';
-        } else if (tagLow.includes('продолж') || tagLow.includes('сиквел') || tagLow.includes('sequel')) {
+        } else if (isOva) {
+          releaseLabel = isSequel ? 'Продолжение (OVA)' : 'OVA';
+        } else if (isOna) {
+          releaseLabel = isSequel ? 'Продолжение (ONA)' : 'Премьера (ONA)';
+        } else if (isSequel) {
           releaseLabel = 'Продолжение сериала';
         }
         elSub.textContent = releaseLabel;
