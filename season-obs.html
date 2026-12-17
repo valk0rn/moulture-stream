@@ -33,7 +33,6 @@ font-display: swap;
     .obs-stage {
       width: 100vw;
       height: 100vh;
-      container-type: inline-size;
       display: flex;
       position: relative;
       overflow: hidden;
@@ -106,7 +105,7 @@ font-display: swap;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 3.6cqw 3.2cqw;
+      padding: 3.6vw 3.2vw;
       flex-shrink: 0;
     }
     .obs-poster-frame {
@@ -115,7 +114,7 @@ font-display: swap;
       aspect-ratio: 707 / 1000;
       position: relative;
       background: rgba(15, 10, 32, 0.42);
-      box-shadow: 0 1.1cqw 3cqw rgba(0, 0, 0, 0.38);
+      box-shadow: 0 1.1vw 3vw rgba(0, 0, 0, 0.38);
       overflow: hidden;
       display: flex;
       align-items: center;
@@ -134,7 +133,7 @@ font-display: swap;
       width: 53%;
       height: 100%;
       background: transparent;
-      padding: 6.4cqw 4.2cqw 5.8cqw 4.6cqw;
+      padding: 6.4vw 4.2vw 5.8vw 4.6vw;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -152,7 +151,7 @@ font-display: swap;
       font-weight: 400;
       color: #f6ee31;
       line-height: 1.28;
-      margin-top: 0.6cqw;
+      margin-top: 0.6vw;
       word-break: break-word;
     }
     .obs-en {
@@ -160,7 +159,7 @@ font-display: swap;
       font-weight: 400;
       color: #ffffff;
       line-height: 1.06;
-      margin-top: 1.45cqw;
+      margin-top: 1.45vw;
       word-break: break-word;
     }
     .obs-ru {
@@ -175,14 +174,14 @@ font-display: swap;
       font-weight: 700;
       color: rgba(255, 255, 255, 0.92);
       line-height: 1.22;
-      margin-top: 0.35cqw;
+      margin-top: 0.35vw;
     }
     .obs-date {
       font-family: 'Pilar Regular', 'Story', sans-serif;
       font-weight: 400;
       color: #f6ee31;
       line-height: 1.1;
-      margin-top: 0.65cqw;
+      margin-top: 0.65vw;
     }
     .hidden { display: none !important; }
     .obs-standby {
@@ -194,18 +193,18 @@ font-display: swap;
       align-items: center;
       justify-content: center;
       text-align: center;
-      gap: 1.6cqw;
+      gap: 1.6vw;
       z-index: 10;
     }
     .obs-standby-title {
       font-family: 'Pilar Regular', 'Story', sans-serif;
-      font-size: 5cqw;
+      font-size: 5vw;
       color: #f6ee31;
       line-height: 1.1;
     }
     .obs-standby-sub {
       font-family: 'Story', sans-serif;
-      font-size: 2cqw;
+      font-size: 2vw;
       color: #ffffff;
     }
   </style>
@@ -385,14 +384,14 @@ font-display: swap;
         const elDate = document.getElementById('date');
 
         const jpLen = (item.jp || '').length;
-        elJp.style.fontSize = jpLen <= 14 ? '2.45cqw' : jpLen <= 28 ? '1.95cqw' : jpLen <= 44 ? '1.52cqw' : '1.22cqw';
+        elJp.style.fontSize = jpLen <= 14 ? '2.45vw' : jpLen <= 28 ? '1.95vw' : jpLen <= 44 ? '1.52vw' : '1.22vw';
         const romLen = (item.romaji || '').length;
-        elRom.style.fontSize = romLen <= 22 ? '2.2cqw' : romLen <= 42 ? '1.75cqw' : romLen <= 68 ? '1.35cqw' : '1.1cqw';
+        elRom.style.fontSize = romLen <= 22 ? '2.2vw' : romLen <= 42 ? '1.75vw' : romLen <= 68 ? '1.35vw' : '1.1vw';
         const enLen = (item.en || '').length;
-        elEn.style.fontSize = enLen <= 14 ? '4.2cqw' : enLen <= 28 ? '3.5cqw' : enLen <= 48 ? '2.9cqw' : enLen <= 72 ? '2.4cqw' : '2.0cqw';
+        elEn.style.fontSize = enLen <= 14 ? '4.2vw' : enLen <= 28 ? '3.5vw' : enLen <= 48 ? '2.9vw' : enLen <= 72 ? '2.4vw' : '2.0vw';
         const hasRu = item.ru && item.ru !== '—';
         const ruLen = hasRu ? item.ru.length : 0;
-        elRu.style.fontSize = ruLen <= 24 ? '2.15cqw' : ruLen <= 48 ? '1.72cqw' : ruLen <= 80 ? '1.35cqw' : '1.1cqw';
+        elRu.style.fontSize = ruLen <= 24 ? '2.15vw' : ruLen <= 48 ? '1.72vw' : ruLen <= 80 ? '1.35vw' : '1.1vw';
 
         elJp.textContent = item.jp || '';
         elRom.textContent = item.romaji || '';
@@ -406,18 +405,18 @@ font-display: swap;
         }
         if (item.tag === '[Продолжение]') {
           elSub.textContent = 'Продолжение';
-          elSub.style.fontSize = ruLen > 48 ? '1.3cqw' : '1.9cqw';
+          elSub.style.fontSize = ruLen > 48 ? '1.3vw' : '1.9vw';
           elSub.classList.remove('hidden');
         } else if (item.tag === 'Фильм' || item.tag === 'OVA') {
           elSub.textContent = item.tag;
-          elSub.style.fontSize = ruLen > 48 ? '1.3cqw' : '1.8cqw';
+          elSub.style.fontSize = ruLen > 48 ? '1.3vw' : '1.8vw';
           elSub.classList.remove('hidden');
         } else {
           elSub.textContent = '';
           elSub.classList.add('hidden');
         }
         const dStr = item.dateObs || item.dateRaw || '';
-        elDate.style.fontSize = dStr.length > 16 ? '2.4cqw' : '2.85cqw';
+        elDate.style.fontSize = dStr.length > 16 ? '2.4vw' : '2.85vw';
         elDate.textContent = dStr;
 
         const img = document.getElementById('poster');
@@ -435,21 +434,29 @@ font-display: swap;
             img.style.opacity = '0';
           };
           img.src = item.posterUrl;
+          if (img.complete && img.naturalWidth > 0) img.style.opacity = '1';
         } else {
           img.style.opacity = '0';
           img.removeAttribute('src');
         }
       }
 
+      let pollInFlight = false;
       async function poll() {
+        if (pollInFlight) return;
         if (!apiUrl) {
           document.getElementById('standby').classList.remove('hidden');
           document.getElementById('standbySub').textContent = 'Передайте ?api=URL_APPS_SCRIPT в ссылке источника OBS';
           return;
         }
+        pollInFlight = true;
         try {
           const sep = apiUrl.includes('?') ? '&' : '?';
-          const res = await fetch(apiUrl + sep + 'action=state&_t=' + Date.now(), { cache: 'no-store' });
+          const res = await fetch(apiUrl + sep + 'action=state&_t=' + Date.now(), {
+            method: 'GET',
+            redirect: 'follow',
+            credentials: 'omit'
+          });
           if (!res.ok) return;
           const data = await res.json();
           if (!data || !data.ok) return;
@@ -467,11 +474,15 @@ font-display: swap;
             lastKey = key;
             renderCard(data.item);
           }
-        } catch (_) {}
+        } catch (err) {
+          console.error('[season-obs] poll error:', err);
+        } finally {
+          pollInFlight = false;
+        }
       }
 
       poll();
-      setInterval(poll, 1200);
+      setInterval(poll, 1400);
     })();
   </script>
 </body>
