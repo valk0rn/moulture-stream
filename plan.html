@@ -1023,6 +1023,45 @@ font-display: swap;
       }
       .plan-block-head {
         padding: 11px 12px;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 10px;
+      }
+      .plan-block-left {
+        flex: 1 1 160px;
+        min-width: 0;
+      }
+      .plan-block-title {
+        overflow-wrap: anywhere;
+      }
+      .plan-block-right {
+        flex: 0 1 auto;
+        max-width: 100%;
+        margin-left: auto;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .plan-block-head:has(.plan-block-check) .plan-block-left {
+        flex: 1 1 100%;
+      }
+      .plan-block-right:has(.plan-block-check) {
+        flex: 1 1 100%;
+        width: 100%;
+        justify-content: space-between;
+      }
+      .plan-block-check {
+        flex-shrink: 1;
+        min-width: 0;
+        margin: 0;
+        line-height: 1.25;
+      }
+      .plan-block-check input[type="checkbox"] {
+        flex-shrink: 0;
+      }
+      .plan-block-toggle {
+        flex-shrink: 0;
+        margin-left: auto;
       }
       .plan-block-body {
         padding: 0 12px 12px;
