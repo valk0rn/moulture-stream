@@ -2650,6 +2650,25 @@ font-display: swap;
         );
       }
 
+      function buildAnnounceMainTemplate() {
+        const main = state.upcomingMain;
+        const d = (main && main.date) ? parseIsoLocal(main.date) : null;
+        const prep = (d && d.getDay() === 2) ? 'во ' : 'в ';
+        const dateStr = (main && main.date) ? formatRussianAccDateNoYear(main.date) : '[день недели], [ДД МЕСЯЦ]';
+        const rawTime = (main && main.time) ? String(main.time).trim() : '';
+        const cleanTime = rawTime.replace(/\s*мск\.?$/i, '').trim();
+        const timeStr = cleanTime || '[ВРЕМЯ]';
+        return (
+          'Большая программа на этой неделе выйдет ' + prep + dateStr + ', в ' + timeStr + ' мск (UTC+3). Традиционные 2,5–3 часа онлайна и после них сеанс в грайндхаусе.\n\n' +
+          'Передача будет транслироваться на четырех площадках: YouTube, VK Видео, Twitch и в телеграме.\n\n' +
+          '❇️ Алекс и Валерий ждут ваши вопросы о Японии и ее массовой культуре, советы, предложения, пожелания, задания для гаданий по книжкам и просто донаты (от 200 ₽). Заранее с благодарностью принимаем вопросы:\n\n' +
+          '- Через бот Tribute в телеграме https://web.tribute.tg/l/Gt\n\n' +
+          '- Через DonatePay https://new.donatepay.ru/@moulture\n\n' +
+          '- Через DonationAlerts https://www.donationalerts.com/r/moulture\n\n' +
+          '📸 Фото «как я смотрю Мультур» можно закидывать прямо в ответы к этому посту.'
+        );
+      }
+
       const BLOCK_CHECKLIST_MATCHERS = {
         mascot: [/персонаж[а-яё]*[\s-]+талисман/i, /талисман/i],
         how_you_watch: [/как\s+(?:я|вы)\s+смотр/i],
@@ -2796,7 +2815,15 @@ font-display: swap;
         quiz_4: 'ВК: Четвертый раунд!',
         qa_intro: buildQuestionsTemplate,
         quiz_5: 'ВК: Пятый заключительный раунд!',
-        farewell: buildFarewellTemplate
+        farewell: buildFarewellTemplate,
+        announce_main: buildAnnounceMainTemplate,
+        announce_15m:
+          'Через 15 минут запускаем большой эфир недели, добро пожаловать!\n\n' +
+          '- YouTube • VK Видео • Twitch • Телеграм\n\n' +
+          'https://www.youtube.com/moulture ЖЖЖ\n\n' +
+          'https://twitch.tv/moulture\n\n' +
+          'https://live.vkvideo.ru/moulture\n\n' +
+          'https://t.me/moulture'
       };
 
       const state = {
@@ -3258,7 +3285,7 @@ font-display: swap;
         if (!ep.edited) ep.edited = {};
         if (!ep.blockUpdatedAt) ep.blockUpdatedAt = {};
         if (!Array.isArray(ep.qaDonationIds)) ep.qaDonationIds = [];
-        NUMBERED_BLOCKS.forEach(b => {
+        ALL_NUMBERED_BLOCKS.forEach(b => {
           const tpl = DEFAULT_BLOCK_TEMPLATES[b.id];
           if (!tpl) return;
           if (!ep.edited[b.id]) {
