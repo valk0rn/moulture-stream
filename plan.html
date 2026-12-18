@@ -678,6 +678,33 @@ font-display: swap;
       background: var(--surface-hover);
       border-color: var(--border-strong);
     }
+    .plan-block-remove-news {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 160ms var(--ease), color 160ms var(--ease), border-color 160ms var(--ease);
+    }
+    .plan-block-remove-news:hover {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+    html[data-theme="light"] .plan-block-remove-news:hover {
+      color: #b91c1c;
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(220, 38, 38, 0.40);
+    }
     .plan-block-toggle svg {
       transition: transform 200ms var(--ease);
     }
@@ -2150,6 +2177,7 @@ font-display: swap;
         <div class="toolbar-actions">
           <button type="button" id="expandAllBtn" class="btn">Развернуть все</button>
           <button type="button" id="collapseEmptyBtn" class="btn">Свернуть пустые</button>
+          <button type="button" id="addNewsBtn" class="btn" title="Добавить дополнительный блок новости (до 10 всего)">+ Новость (6/10)</button>
           <button type="button" id="saveEpisodeBtn" class="btn btn-primary">Сохранить</button>
           <button type="button" id="copyScriptBtn" class="btn">txt для промптера и бэкапа</button>
           <button type="button" id="clearEpisodeBtn" class="btn btn-danger-soft">Очистить выпуск</button>
@@ -2501,7 +2529,60 @@ font-display: swap;
         { id: 'announce_15m', title: 'Анонс за 15 минут до старта', checkLabel: 'Опубликовано' }
       ];
 
-      const ALL_NUMBERED_BLOCKS = NUMBERED_BLOCKS.concat(ANNOUNCE_BLOCKS);
+      const EXTRA_NEWS_BLOCKS = [
+        { id: 'news_7', title: 'Новость 7', isExtraNews: true },
+        { id: 'news_8', title: 'Новость 8', isExtraNews: true },
+        { id: 'news_9', title: 'Новость 9', isExtraNews: true },
+        { id: 'news_10', title: 'Новость 10', isExtraNews: true }
+      ];
+      const MAX_NEWS_BLOCKS = 6 + EXTRA_NEWS_BLOCKS.length;
+      const ALL_NUMBERED_BLOCKS = NUMBERED_BLOCKS.concat(EXTRA_NEWS_BLOCKS, ANNOUNCE_BLOCKS);
+
+      function isNewsBlockId(blockId) {
+        return /^news_\d+$/.test(String(blockId || ''));
+      }
+
+      function getActiveExtraNewsIds(ep) {
+        const raw = Array.isArray(ep && ep.extraNewsIds) ? ep.extraNewsIds : [];
+        const valid = new Set(EXTRA_NEWS_BLOCKS.map(b => b.id));
+        const seen = new Set();
+        const out = [];
+        raw.forEach(id => {
+          if (valid.has(id) && !seen.has(id)) {
+            seen.add(id);
+            out.push(id);
+          }
+        });
+        return out;
+      }
+
+      function getActiveNumberedBlocks(ep) {
+        const extraIds = new Set(getActiveExtraNewsIds(ep));
+        return NUMBERED_BLOCKS.concat(EXTRA_NEWS_BLOCKS.filter(b => extraIds.has(b.id)));
+      }
+
+      function getAllActiveBlocks(ep) {
+        return getActiveNumberedBlocks(ep).concat(ANNOUNCE_BLOCKS);
+      }
+
+      function getNewsRankMap(orderedBlocks) {
+        const map = new Map();
+        let rank = 0;
+        (orderedBlocks || []).forEach(b => {
+          if (b && isNewsBlockId(b.id)) {
+            rank += 1;
+            map.set(b.id, rank);
+          }
+        });
+        return map;
+      }
+
+      function getBlockDisplayTitle(b, rankMap) {
+        if (b && isNewsBlockId(b.id) && rankMap && rankMap.has(b.id)) {
+          return 'Новость ' + rankMap.get(b.id);
+        }
+        return b ? b.title : '';
+      }
 
       const WEEKDAYS_RU = ['ВС', 'ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ'];
       const WEEKDAYS_FULL_RU = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
@@ -2707,9 +2788,9 @@ font-display: swap;
           'Большая программа на этой неделе выйдет ' + prep + dateStr + ', в ' + timeStr + ' мск (UTC+3). Традиционные 2,5–3 часа онлайна и после них сеанс в грайндхаусе.\n\n' +
           'Передача будет транслироваться на четырех площадках: YouTube, VK Видео, Twitch и в телеграме.\n\n' +
           '❇️ Алекс и Валерий ждут ваши вопросы о Японии и ее массовой культуре, советы, предложения, пожелания, задания для гаданий по книжкам и просто донаты (от 200 ₽). Заранее с благодарностью принимаем вопросы:\n\n' +
-          '- Через бот Tribute в телеграме https://web.tribute.tg/l/Gt\n\n' +
-          '- Через DonatePay https://new.donatepay.ru/@moulture\n\n' +
-          '- Через DonationAlerts https://www.donationalerts.com/r/moulture\n\n' +
+          '▸ Через бот Tribute в телеграме https://web.tribute.tg/l/Gt\n\n' +
+          '▸ Через DonatePay https://new.donatepay.ru/@moulture\n\n' +
+          '▸ Через DonationAlerts https://www.donationalerts.com/r/moulture\n\n' +
           '📸 Фото «как я смотрю Мультур» можно закидывать прямо в ответы к этому посту.'
         );
       }
@@ -2723,6 +2804,10 @@ font-display: swap;
         news_4: [/новость\s*4\b/i],
         news_5: [/новость\s*5\b/i],
         news_6: [/новость\s*6\b/i],
+        news_7: [/новость\s*7\b/i],
+        news_8: [/новость\s*8\b/i],
+        news_9: [/новость\s*9\b/i],
+        news_10: [/новость\s*10\b/i],
         screening_announce: [/анонс\s+(?:кино)?показа/i],
         book_giveaway: [/розыгрыш[а-яё]*\s+книг/i],
         artifact: [/артефакт/i],
@@ -2731,16 +2816,139 @@ font-display: swap;
         announce_15m: [/анонс.*(?:скором\s+старте|за\s+15\s+мин)/i, /за\s+15\s+минут/i]
       };
 
-      function findLinkedChecklistItem(blockId) {
-        const patterns = BLOCK_CHECKLIST_MATCHERS[blockId];
+      function isNewsChecklistText(text) {
+        return /^\s*новость(?:\s+\d+)?(?:\s*[—–-]|\s*$)/i.test(String(text || ''));
+      }
+
+      function getNewsChecklistItems(task) {
+        if (!task || !Array.isArray(task.checklist)) return [];
+        return task.checklist.filter(c => c && isNewsChecklistText(c.text || c.title || ''));
+      }
+
+      function normalizeNewsChecklistLabel(text, rank) {
+        const raw = String(text || '').trim();
+        if (!raw) return 'Новость ' + rank + ' — текст и картинки';
+        if (/^новость\s+\d+/i.test(raw)) {
+          return raw.replace(/^новость\s+\d+/i, 'Новость ' + rank);
+        }
+        if (/^новость(?:\s*[—–-]|$)/i.test(raw)) {
+          return raw.replace(/^новость/i, 'Новость ' + rank);
+        }
+        return 'Новость ' + rank + ' — текст и картинки';
+      }
+
+      function findLinkedChecklistItem(blockId, epArg) {
         const task = state.upcomingMain;
-        if (!patterns || !task || !Array.isArray(task.checklist)) return null;
+        if (!task || !Array.isArray(task.checklist)) return null;
+        if (isNewsBlockId(blockId)) {
+          const ep = epArg || (state.episodes && state.episodes[state.episodeKey || 'default']) || null;
+          const ordered = getOrderedBlocks(ep);
+          const rankMap = getNewsRankMap(ordered);
+          const rank = rankMap.get(blockId);
+          if (!rank) return null;
+          const newsItems = getNewsChecklistItems(task);
+          return newsItems[rank - 1] || null;
+        }
+        const patterns = BLOCK_CHECKLIST_MATCHERS[blockId];
+        if (!patterns) return null;
         for (let i = 0; i < patterns.length; i++) {
           const rx = patterns[i];
           const found = task.checklist.find(c => c && rx.test(String(c.text || c.title || '')));
           if (found) return found;
         }
         return null;
+      }
+
+      async function syncNewsChecklistToTasks(ep, opts) {
+        const task = state.upcomingMain;
+        if (!task || !Array.isArray(task.checklist) || !ep) return false;
+        const options = opts || {};
+        const orderedNews = getOrderedBlocks(ep).filter(b => isNewsBlockId(b.id));
+        if (!ep.checked) ep.checked = {};
+
+        const actor = getCurrentActorName();
+        const nowIso = new Date().toISOString();
+        let changed = false;
+
+        let newsItems = getNewsChecklistItems(task);
+
+        if (options.ensureCount && newsItems.length < orderedNews.length) {
+          let insertAt = -1;
+          for (let i = task.checklist.length - 1; i >= 0; i--) {
+            if (task.checklist[i] && isNewsChecklistText(task.checklist[i].text || task.checklist[i].title || '')) {
+              insertAt = i + 1;
+              break;
+            }
+          }
+          if (insertAt < 0) insertAt = task.checklist.length;
+          const toAdd = [];
+          for (let n = newsItems.length + 1; n <= orderedNews.length; n++) {
+            const blk = orderedNews[n - 1];
+            const isDone = Boolean(ep.checked[blk.id]);
+            toAdd.push({
+              id: 'c_news_' + Date.now() + '_' + n,
+              text: 'Новость ' + n + ' — текст и картинки',
+              done: isDone,
+              assignee: 'Валера',
+              updatedBy: isDone ? actor : '',
+              updatedAt: isDone ? nowIso : ''
+            });
+          }
+          task.checklist.splice(insertAt, 0, ...toAdd);
+          newsItems = getNewsChecklistItems(task);
+          changed = true;
+        }
+
+        if (options.trimExtra && newsItems.length > Math.max(6, orderedNews.length)) {
+          const targetLen = Math.max(6, orderedNews.length);
+          const excess = newsItems.slice(targetLen);
+          const excessSet = new Set(excess);
+          task.checklist = task.checklist.filter(c => !excessSet.has(c));
+          newsItems = getNewsChecklistItems(task);
+          changed = true;
+        }
+
+        const syncLen = Math.min(orderedNews.length, newsItems.length);
+        for (let i = 0; i < syncLen; i++) {
+          const blk = orderedNews[i];
+          const item = newsItems[i];
+          const wantDone = Boolean(ep.checked[blk.id]);
+          const wantText = normalizeNewsChecklistLabel(item.text || item.title || '', i + 1);
+          if (Boolean(item.done) !== wantDone) {
+            item.done = wantDone;
+            item.updatedBy = actor;
+            item.updatedAt = nowIso;
+            changed = true;
+          }
+          if (item.text !== wantText) {
+            item.text = wantText;
+            changed = true;
+          }
+        }
+
+        if (!changed) return false;
+        task.updatedAt = nowIso;
+        task.updatedBy = actor;
+        persistTasksCacheLocally();
+
+        const apiUrl = (lsGet(TASKS_API_KEY, '') || '').trim() || DEFAULT_TASKS_API_URL;
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'upsert_task',
+              task: task,
+              actor: actor
+            })
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return true;
+        } catch (err) {
+          console.error('[Plan News Checklist Sync]', err);
+          return false;
+        }
       }
 
       function persistTasksCacheLocally() {
@@ -2766,8 +2974,17 @@ font-display: swap;
         savePlanState();
 
         const task = state.upcomingMain;
-        const item = findLinkedChecklistItem(blockId);
-        if (!task || !item) {
+        const item = findLinkedChecklistItem(blockId, ep);
+        if (!task) {
+          showToast('Отмечено локально (карточка Эфира не найдена)');
+          return;
+        }
+        if (!item) {
+          if (isNewsBlockId(blockId)) {
+            const ok = await syncNewsChecklistToTasks(ep, { ensureCount: true });
+            showToast(ok ? 'Чек-лист новостей синхронизирован с Задачами' : 'Отмечено локально (нет связи со Штабом)');
+            return;
+          }
           showToast('Отмечено локально (пункт не найден в чек-листе карточки Эфира)');
           return;
         }
@@ -2843,6 +3060,10 @@ font-display: swap;
         news_4: NEWS_TEMPLATE,
         news_5: NEWS_TEMPLATE,
         news_6: NEWS_TEMPLATE,
+        news_7: NEWS_TEMPLATE,
+        news_8: NEWS_TEMPLATE,
+        news_9: NEWS_TEMPLATE,
+        news_10: NEWS_TEMPLATE,
         screening_announce:
           'ВК: Периодически кинопрокатчики приглашают меня провести в Москве спецпоказы тех или иных аниме. Сейчас на горизонте у нас сеанс в (…) . Я представлю фильм и после его показа расскажу о съемках этой картины и проведу обсуждение со зрителями. Будете в Москве — заглядывайте. (ДАТА, ЛОКАЦИЯ, СЕАНС, ВРЕМЯ). Стоимость билета (ЦЕНА) рублей. Ссылка на бронирование билета уже есть в описании к этому видео.',
         new_video:
@@ -3082,6 +3303,16 @@ font-display: swap;
         if (Array.isArray(ep.order) && ep.order.length > 0) {
           out.order = ep.order.slice();
         }
+        if (Array.isArray(ep.extraNewsIds) && ep.extraNewsIds.length > 0) {
+          out.extraNewsIds = getActiveExtraNewsIds(ep);
+        }
+        if (ep.checked && typeof ep.checked === 'object') {
+          const chk = {};
+          Object.keys(ep.checked).forEach(bid => {
+            if (ep.checked[bid]) chk[bid] = true;
+          });
+          if (Object.keys(chk).length > 0) out.checked = chk;
+        }
         if (Array.isArray(ep.qaDonationIds) && ep.qaDonationIds.length > 0) {
           out.qaDonationIds = ep.qaDonationIds.slice(-200);
         }
@@ -3160,6 +3391,8 @@ font-display: swap;
               collapsed: Object.assign({}, rEp.collapsed || {}),
               blockUpdatedAt: Object.assign({}, rEp.blockUpdatedAt || {}),
               order: Array.isArray(rEp.order) ? rEp.order.slice() : [],
+              extraNewsIds: getActiveExtraNewsIds(rEp),
+              checked: Object.assign({}, rEp.checked || {}),
               qaDonationIds: Array.isArray(rEp.qaDonationIds) ? rEp.qaDonationIds.slice(-200) : []
             };
             changed = true;
@@ -3207,6 +3440,14 @@ font-display: swap;
             }
             if (Array.isArray(rEp.order) && rEp.order.length > 0) {
               lEp.order = rEp.order.slice();
+              changed = true;
+            }
+            if (Array.isArray(rEp.extraNewsIds)) {
+              lEp.extraNewsIds = getActiveExtraNewsIds(rEp);
+              changed = true;
+            }
+            if (rEp.checked && typeof rEp.checked === 'object') {
+              lEp.checked = Object.assign({}, rEp.checked);
               changed = true;
             }
           }
@@ -3328,9 +3569,11 @@ font-display: swap;
         if (!ep.texts) ep.texts = {};
         if (!ep.collapsed) ep.collapsed = {};
         if (!ep.edited) ep.edited = {};
+        if (!ep.checked) ep.checked = {};
         if (!ep.blockUpdatedAt) ep.blockUpdatedAt = {};
+        if (!Array.isArray(ep.extraNewsIds)) ep.extraNewsIds = [];
         if (!Array.isArray(ep.qaDonationIds)) ep.qaDonationIds = [];
-        ALL_NUMBERED_BLOCKS.forEach(b => {
+        getAllActiveBlocks(ep).forEach(b => {
           const tpl = DEFAULT_BLOCK_TEMPLATES[b.id];
           if (!tpl) return;
           if (!ep.edited[b.id]) {
@@ -3519,7 +3762,8 @@ font-display: swap;
       function updateBlocksStats() {}
 
       function getOrderedBlocks(ep) {
-        const byId = new Map(NUMBERED_BLOCKS.map(b => [b.id, b]));
+        const activeBlocks = getActiveNumberedBlocks(ep);
+        const byId = new Map(activeBlocks.map(b => [b.id, b]));
         const savedOrder = Array.isArray(ep && ep.order) ? ep.order : [];
         const seen = new Set();
         const ordered = [];
@@ -3529,7 +3773,7 @@ font-display: swap;
             ordered.push(byId.get(id));
           }
         });
-        NUMBERED_BLOCKS.forEach(b => {
+        activeBlocks.forEach(b => {
           if (!seen.has(b.id)) {
             seen.add(b.id);
             ordered.push(b);
@@ -3546,7 +3790,8 @@ font-display: swap;
         return '';
       }
 
-      function renderBlockCardHtml(b, ep, draggable) {
+      function renderBlockCardHtml(b, ep, draggable, displayTitle) {
+        const title = displayTitle || b.title;
         const collapsed = Boolean(ep.collapsed[b.id]);
         const val = String(ep.texts[b.id] || '');
         const checkLabel = b.checkLabel || 'Текст есть, картинки собраны';
@@ -3564,21 +3809,27 @@ font-display: swap;
                       '</svg>' +
                     '</span>'
                   : '') +
-                '<span class="plan-block-title">' + esc(b.title) + '</span>' +
+                '<span class="plan-block-title">' + esc(title) + '</span>' +
               '</div>' +
               '<div class="plan-block-right">' +
                 (BLOCK_CHECKLIST_MATCHERS[b.id]
                   ? (function () {
-                      const linked = findLinkedChecklistItem(b.id);
+                      const linked = findLinkedChecklistItem(b.id, ep);
                       const isChecked = linked ? Boolean(linked.done) : Boolean(ep.checked && ep.checked[b.id]);
+                      if (linked && ep.checked) {
+                        ep.checked[b.id] = isChecked;
+                      }
                       const tip = linked
                         ? ('Связано с пунктом в Задачах: «' + linked.text + '»')
-                        : 'Отметка готовности блока (свяжется с карточкой Эфира при наличии пункта в Задачах)';
+                        : 'Отметка готовности блока (свяжется с карточкой Эфира в Задачах)';
                       return '<label class="plan-block-check" data-block-check-wrap="1" title="' + esc(tip) + '">' +
                         '<span>' + esc(checkLabel) + '</span>' +
                         '<input type="checkbox" data-block-check="' + esc(b.id) + '"' + (isChecked ? ' checked' : '') + ' />' +
                       '</label>';
                     })()
+                  : '') +
+                (b.isExtraNews
+                  ? '<button type="button" class="plan-block-remove-news" data-remove-news="' + esc(b.id) + '" title="Удалить дополнительную новость" aria-label="Удалить дополнительную новость">×</button>'
                   : '') +
                 '<button type="button" class="plan-block-toggle" data-toggle-block="' + esc(b.id) + '" aria-expanded="' + (!collapsed) + '">' +
                   '<span>' + (collapsed ? 'Вернуть' : 'Свернуть') + '</span>' +
@@ -3589,25 +3840,64 @@ font-display: swap;
             '<div class="plan-block-body">' +
               '<div class="plan-editor-wrap">' +
                 '<div class="plan-editor-backdrop" aria-hidden="true">' + renderHighlightedScript(val) + '</div>' +
-                '<textarea class="plan-textarea" rows="1" data-block-input="' + esc(b.id) + '" placeholder="Текст блока «' + esc(b.title) + '»…">' + esc(val) + '</textarea>' +
+                '<textarea class="plan-textarea" rows="1" data-block-input="' + esc(b.id) + '" placeholder="Текст блока «' + esc(title) + '»…">' + esc(val) + '</textarea>' +
               '</div>' +
             '</div>' +
           '</article>'
         );
       }
 
+      function updateAddNewsButtonState(ep) {
+        const btn = document.getElementById('addNewsBtn');
+        if (!btn) return;
+        const count = 6 + getActiveExtraNewsIds(ep).length;
+        const atMax = count >= MAX_NEWS_BLOCKS;
+        btn.disabled = atMax;
+        btn.textContent = atMax
+          ? ('Макс. новостей (' + count + '/' + MAX_NEWS_BLOCKS + ')')
+          : ('+ Новость (' + count + '/' + MAX_NEWS_BLOCKS + ')');
+      }
+
+      function refreshNewsTitlesInDom(ep) {
+        const ordered = getOrderedBlocks(ep);
+        const rankMap = getNewsRankMap(ordered);
+        const container = document.getElementById('numberedBlocks');
+        if (!container) return;
+        container.querySelectorAll('.plan-block').forEach(card => {
+          const bid = card.dataset.blockId;
+          if (!isNewsBlockId(bid)) return;
+          const rank = rankMap.get(bid);
+          if (!rank) return;
+          const newTitle = 'Новость ' + rank;
+          const titleEl = card.querySelector('.plan-block-title');
+          if (titleEl) titleEl.textContent = newTitle;
+          const ta = card.querySelector('.plan-textarea');
+          if (ta) ta.placeholder = 'Текст блока «' + newTitle + '»…';
+          const chkWrap = card.querySelector('.plan-block-check');
+          if (chkWrap) {
+            const linked = findLinkedChecklistItem(bid, ep);
+            chkWrap.title = linked
+              ? ('Связано с пунктом в Задачах: «' + normalizeNewsChecklistLabel(linked.text || linked.title || '', rank) + '»')
+              : 'Отметка готовности блока (свяжется с карточкой Эфира в Задачах)';
+          }
+        });
+        updateAddNewsButtonState(ep);
+      }
+
       function renderNumberedBlocks() {
         const ep = getCurrentEpisodeData();
         const container = document.getElementById('numberedBlocks');
         const orderedBlocks = getOrderedBlocks(ep);
-        container.innerHTML = orderedBlocks.map(b => renderBlockCardHtml(b, ep, true)).join('');
+        const rankMap = getNewsRankMap(orderedBlocks);
+        container.innerHTML = orderedBlocks.map(b => renderBlockCardHtml(b, ep, true, getBlockDisplayTitle(b, rankMap))).join('');
         container.querySelectorAll('.plan-textarea').forEach(autoResizeTextarea);
 
         const annContainer = document.getElementById('numberedAnnounceBlocks');
         if (annContainer) {
-          annContainer.innerHTML = ANNOUNCE_BLOCKS.map(b => renderBlockCardHtml(b, ep, false)).join('');
+          annContainer.innerHTML = ANNOUNCE_BLOCKS.map(b => renderBlockCardHtml(b, ep, false, b.title)).join('');
           annContainer.querySelectorAll('.plan-textarea').forEach(autoResizeTextarea);
         }
+        updateAddNewsButtonState(ep);
         updateBlocksStats();
       }
 
@@ -3787,15 +4077,26 @@ font-display: swap;
             .map(el => el.dataset.blockId)
             .filter(Boolean);
           const ep = getCurrentEpisodeData();
+          container.querySelectorAll('[data-block-check]').forEach(cb => {
+            const bid = cb.dataset.blockCheck;
+            if (bid) {
+              if (!ep.checked) ep.checked = {};
+              ep.checked[bid] = Boolean(cb.checked);
+            }
+          });
           ep.order = newOrder;
           state.dirty = true;
+          refreshNewsTitlesInDom(ep);
           savePlanState(true);
+          if (isNewsBlockId(card.dataset.blockId)) {
+            syncNewsChecklistToTasks(ep, { ensureCount: false });
+          }
         }
 
         // Desktop: mouse drag from handle (immediate on 5px move) or header (excluding toggle button)
         container.addEventListener('mousedown', e => {
           if (e.button !== 0) return;
-          if (e.target.closest('.plan-block-toggle, [data-block-check-wrap]')) return;
+          if (e.target.closest('.plan-block-toggle, [data-block-check-wrap], [data-remove-news]')) return;
           const head = e.target.closest('.plan-block-head');
           if (!head) return;
           const card = head.closest('.plan-block');
@@ -3838,7 +4139,7 @@ font-display: swap;
 
         container.addEventListener('touchstart', e => {
           if (e.touches.length !== 1) return;
-          if (e.target.closest('.plan-block-toggle, [data-block-check-wrap]')) return;
+          if (e.target.closest('.plan-block-toggle, [data-block-check-wrap], [data-remove-news]')) return;
           const head = e.target.closest('.plan-block-head');
           if (!head) return;
           const card = head.closest('.plan-block');
@@ -3913,6 +4214,33 @@ font-display: swap;
 
       document.getElementById('tab-numbered').addEventListener('click', e => {
         if (Date.now() < suppressBlockClickUntil) return;
+        const rmBtn = e.target.closest('[data-remove-news]');
+        if (rmBtn) {
+          const bid = rmBtn.dataset.removeNews;
+          const ep = getCurrentEpisodeData();
+          const txt = String((ep.texts && ep.texts[bid]) || '').trim();
+          const hasCustomText = Boolean(txt && txt !== NEWS_TEMPLATE.trim());
+          const doRemove = () => {
+            ep.extraNewsIds = getActiveExtraNewsIds(ep).filter(id => id !== bid);
+            if (Array.isArray(ep.order)) ep.order = ep.order.filter(id => id !== bid);
+            if (ep.texts) delete ep.texts[bid];
+            if (ep.edited) delete ep.edited[bid];
+            if (ep.collapsed) delete ep.collapsed[bid];
+            if (ep.checked) delete ep.checked[bid];
+            if (ep.blockUpdatedAt) delete ep.blockUpdatedAt[bid];
+            state.dirty = true;
+            savePlanState(true);
+            renderNumberedBlocks();
+            syncNewsChecklistToTasks(ep, { trimExtra: true });
+            showToast('Дополнительная новость удалена');
+          };
+          if (hasCustomText) {
+            openConfirm('Удалить новость?', 'В этом блоке уже есть текст. Удалить его из плана выпуска?', doRemove);
+          } else {
+            doRemove();
+          }
+          return;
+        }
         if (e.target.closest('[data-drag-handle], [data-block-check-wrap]')) return;
         const toggleEl = e.target.closest('[data-toggle-block]');
         if (!toggleEl) return;
@@ -3955,7 +4283,7 @@ font-display: swap;
 
       document.getElementById('expandAllBtn').addEventListener('click', () => {
         const ep = getCurrentEpisodeData();
-        ALL_NUMBERED_BLOCKS.forEach(b => { ep.collapsed[b.id] = false; });
+        getAllActiveBlocks(ep).forEach(b => { ep.collapsed[b.id] = false; });
         savePlanState();
         renderNumberedBlocks();
         showToast('Все блоки развёрнуты');
@@ -3963,7 +4291,7 @@ font-display: swap;
 
       document.getElementById('collapseEmptyBtn').addEventListener('click', () => {
         const ep = getCurrentEpisodeData();
-        ALL_NUMBERED_BLOCKS.forEach(b => {
+        getAllActiveBlocks(ep).forEach(b => {
           if (!String(ep.texts[b.id] || '').trim()) ep.collapsed[b.id] = true;
         });
         savePlanState();
@@ -3971,16 +4299,56 @@ font-display: swap;
         showToast('Пустые блоки свёрнуты');
       });
 
+      document.getElementById('addNewsBtn').addEventListener('click', () => {
+        syncAllVisibleInputsToState();
+        const ep = getCurrentEpisodeData();
+        const activeExtras = getActiveExtraNewsIds(ep);
+        const nextExtra = EXTRA_NEWS_BLOCKS.find(b => !activeExtras.includes(b.id));
+        if (!nextExtra) {
+          showToast('Уже добавлено максимум новостей (10)');
+          return;
+        }
+        const currentOrder = getOrderedBlocks(ep).map(b => b.id);
+        let insertIdx = -1;
+        for (let i = currentOrder.length - 1; i >= 0; i--) {
+          if (isNewsBlockId(currentOrder[i])) {
+            insertIdx = i + 1;
+            break;
+          }
+        }
+        if (insertIdx < 0) insertIdx = currentOrder.length;
+        currentOrder.splice(insertIdx, 0, nextExtra.id);
+
+        ep.extraNewsIds = activeExtras.concat([nextExtra.id]);
+        ep.order = currentOrder;
+        ep.texts[nextExtra.id] = NEWS_TEMPLATE;
+        ep.collapsed[nextExtra.id] = false;
+        ep.edited[nextExtra.id] = false;
+        if (!ep.checked) ep.checked = {};
+        ep.checked[nextExtra.id] = false;
+        state.dirty = true;
+        pinCurrentEpisode();
+        savePlanState(true);
+        renderNumberedBlocks();
+        syncNewsChecklistToTasks(ep, { ensureCount: true });
+        const newRank = getNewsRankMap(getOrderedBlocks(ep)).get(nextExtra.id) || (6 + ep.extraNewsIds.length);
+        showToast('Добавлена Новость ' + newRank);
+        const newCard = document.querySelector('.plan-block[data-block-id="' + nextExtra.id + '"]');
+        if (newCard) newCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
       document.getElementById('copyScriptBtn').addEventListener('click', () => {
         syncAllVisibleInputsToState();
         const ep = getCurrentEpisodeData();
         const heading = (document.getElementById('numberedHeading').textContent || '').trim();
         const parts = heading ? [heading] : [];
-        getOrderedBlocks(ep).forEach(b => {
+        const ordered = getOrderedBlocks(ep);
+        const rankMap = getNewsRankMap(ordered);
+        ordered.forEach(b => {
           if (ep.collapsed && ep.collapsed[b.id]) return;
           const txt = String(ep.texts[b.id] || '').trim();
           if (!txt) return;
-          parts.push('=== ' + b.title + ' ===\n' + txt);
+          parts.push('=== ' + getBlockDisplayTitle(b, rankMap) + ' ===\n' + txt);
         });
         const full = parts.join('\n\n') + '\n';
         const today = new Date().toISOString().slice(0, 10);
@@ -4106,7 +4474,7 @@ font-display: swap;
             state.pinnedTaskMeta = null;
             updateUpcomingFromTasks();
             state.resetAt = new Date().toISOString();
-            state.episodes[state.episodeKey] = { texts: {}, collapsed: {}, edited: {}, blockUpdatedAt: {}, order: [], qaDonationIds: [] };
+            state.episodes[state.episodeKey] = { texts: {}, collapsed: {}, edited: {}, checked: {}, blockUpdatedAt: {}, order: [], extraNewsIds: [], qaDonationIds: [] };
             getCurrentEpisodeData();
             savePlanState(true);
             state.dirty = false;
