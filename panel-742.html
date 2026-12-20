@@ -3400,9 +3400,9 @@ button, a, input, select, textarea, label {
             <div id="anKpiViewsSub" class="kpi-sub">За последний период</div>
           </div>
           <div class="kpi-cell">
-            <div class="kpi-label">Доход (₽)</div>
+            <div class="kpi-label">Доход с 1-го числа (₽)</div>
             <div id="anKpiRub" class="kpi-val amber">—</div>
-            <div id="anKpiRubSub" class="kpi-sub">Boosty + VK Donut + донаты</div>
+            <div id="anKpiRubSub" class="kpi-sub">Boosty + VK Donut + донаты (с 1-го числа)</div>
           </div>
           <div class="kpi-cell">
             <div class="kpi-label">Доход ($)</div>
@@ -7790,8 +7790,48 @@ button, a, input, select, textarea, label {
     $('anKpiAudience').textContent = fmtInt(k.totalAudience);
     $('anKpiPaid').textContent = fmtInt(k.paidSubscribers);
     $('anKpiViews').textContent = fmtNum(k.periodViews);
-    $('anKpiRub').textContent = fmtRub(k.incomeRub);
     $('anKpiUsd').textContent = fmtUsd(k.incomeUsd);
+
+    // Доход (₽) строго с 1-го числа текущего месяца по сегодняшнюю дату (по Москве):
+    // Boosty MRR + VK Donut + донаты с 1-го числа текущего месяца
+    const mskParts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Europe/Moscow',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).format(new Date()).split('-');
+    const curYear = mskParts[0];
+    const curMonthIdx = Math.max(0, Math.min(11, parseInt(mskParts[1], 10) - 1));
+    const curDay = parseInt(mskParts[2], 10);
+    const curYM = curYear + '-' + mskParts[1];
+    const RU_MONTHS_GEN = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+    const periodTag = curDay <= 1
+      ? ('1 ' + RU_MONTHS_GEN[curMonthIdx])
+      : ('1–' + curDay + ' ' + RU_MONTHS_GEN[curMonthIdx]);
+
+    const boostyRub = Number((byName['Boosty'] && byName['Boosty'].income) || 0) || 0;
+    const donutRub = Number((byName['VK Donut'] && byName['VK Donut'].income) || 0) || 0;
+    const donMonthly = (anData.donations && Array.isArray(anData.donations.monthly)) ? anData.donations.monthly : null;
+    let donationsMtdRub = 0;
+    if (donMonthly) {
+      const curDonRow = donMonthly.find(m => m && String(m.month || '').slice(0, 7) === curYM);
+      donationsMtdRub = curDonRow ? (Number(curDonRow.rub || 0) || 0) : 0;
+    }
+    const hasMtdBreakdown = Boolean(byName['Boosty'] || byName['VK Donut'] || donMonthly);
+    const incomeRubMtd = hasMtdBreakdown ? (boostyRub + donutRub + donationsMtdRub) : k.incomeRub;
+    $('anKpiRub').textContent = fmtRub(incomeRubMtd);
+    const rubSubEl = $('anKpiRubSub');
+    if (rubSubEl) {
+      if (hasMtdBreakdown) {
+        const parts = [];
+        if (boostyRub > 0) parts.push('Boosty ' + fmtRub(boostyRub));
+        if (donutRub > 0) parts.push('Donut ' + fmtRub(donutRub));
+        parts.push('донаты ' + fmtRub(donationsMtdRub));
+        rubSubEl.textContent = 'с ' + periodTag + ' · ' + parts.join(' + ');
+      } else {
+        rubSubEl.textContent = 'с ' + periodTag + ' · Boosty + VK Donut + донаты';
+      }
+    }
 
     const paidParts = [];
     if (byName['Boosty'] && byName['Boosty'].audience) paidParts.push('Boosty: ' + fmtInt(byName['Boosty'].audience));
