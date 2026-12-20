@@ -1986,7 +1986,222 @@ body {
 ::-webkit-scrollbar-thumb:hover { background: rgba(199, 210, 254, 0.38); }
 .header-inner { width: 100%; }
 .container { width: 100%; }
-#questionsSection, #financeSection, #creditsSection, .quiz-module, #gamequizSection { width: 100%; }
+#questionsSection, #financeSection, #analyticsSection, #creditsSection, .quiz-module, #gamequizSection { width: 100%; }
+
+/* ── Analytics Section ─────────────────────────────────────────────────── */
+#analyticsSection .an-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#analyticsSection .an-conn-bar {
+  margin-bottom: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 12px);
+  background: var(--surface);
+  overflow: hidden;
+}
+#analyticsSection .an-conn-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+  list-style: none;
+  font-size: var(--text-sm, 0.875rem);
+  font-weight: 600;
+  color: var(--text);
+}
+#analyticsSection .an-conn-summary::-webkit-details-marker { display: none; }
+#analyticsSection .an-conn-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+#analyticsSection .an-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--amber, #f59e0b);
+  flex: 0 0 auto;
+}
+#analyticsSection .an-dot.ok { background: var(--emerald, #10b981); }
+#analyticsSection .an-conn-hint {
+  font-size: var(--text-xs, 0.78rem);
+  font-weight: 500;
+  color: var(--muted);
+}
+#analyticsSection .an-conn-body {
+  padding: 0 16px 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+}
+#analyticsSection .an-conn-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+#analyticsSection .an-conn-row input {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+#analyticsSection .an-status-bar {
+  margin-bottom: 16px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm, 8px);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  font-size: var(--text-sm, 0.875rem);
+  color: var(--text);
+  white-space: pre-line;
+}
+#analyticsSection .an-status-bar.ok {
+  border-color: rgba(16, 185, 129, 0.35);
+  background: rgba(16, 185, 129, 0.1);
+  color: var(--emerald, #34d399);
+}
+#analyticsSection .an-status-bar.err {
+  border-color: rgba(244, 63, 94, 0.35);
+  background: rgba(244, 63, 94, 0.1);
+  color: var(--rose, #fb7185);
+}
+#analyticsSection .an-table-row-click {
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+#analyticsSection .an-table-row-click:hover {
+  background: var(--surface-subtle);
+}
+#analyticsSection .an-delta-pos { color: var(--emerald, #34d399); font-weight: 600; }
+#analyticsSection .an-delta-neg { color: var(--rose, #fb7185); font-weight: 600; }
+#analyticsSection .an-muted { color: var(--muted); }
+#analyticsSection .an-bars-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#analyticsSection .an-bars-subhead {
+  font-size: var(--text-xs, 0.78rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin: 14px 0 6px;
+}
+#analyticsSection .an-bars-subhead:first-child { margin-top: 0; }
+#analyticsSection .an-bar-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+#analyticsSection .an-bar-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: var(--text-sm, 0.875rem);
+}
+#analyticsSection .an-bar-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  overflow: hidden;
+}
+#analyticsSection .an-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent, #6366f1);
+  transition: width 0.35s ease;
+}
+#analyticsSection .an-bar-fill.paid { background: var(--emerald, #10b981); }
+#analyticsSection .an-chart-wrap {
+  width: 100%;
+  overflow-x: auto;
+  padding-top: 4px;
+}
+#analyticsSection .an-chart-svg {
+  display: block;
+  width: 100%;
+  min-width: 520px;
+  height: 220px;
+}
+#analyticsSection .an-don-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: var(--text-xs, 0.8rem);
+  color: var(--muted);
+}
+#analyticsSection .an-don-meta strong { color: var(--text); }
+#analyticsSection .an-sheet-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+#analyticsSection .an-pill {
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: var(--text-xs, 0.82rem);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+#analyticsSection .an-pill:hover { color: var(--text); border-color: var(--accent); }
+#analyticsSection .an-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+#analyticsSection .an-empty {
+  padding: 24px 12px;
+  text-align: center;
+  color: var(--muted);
+  font-size: var(--text-sm, 0.875rem);
+}
+.an-boosty-bridge {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  font-size: 0.8rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.an-boosty-bridge.ok {
+  border-color: rgba(16, 185, 129, 0.35);
+  color: var(--emerald, #34d399);
+}
+.an-boosty-bridge.err {
+  border-color: rgba(244, 63, 94, 0.35);
+  color: var(--rose, #fb7185);
+}
+html[data-theme="light"] #analyticsSection .an-status-bar.ok,
+html[data-theme="light"] .an-boosty-bridge.ok {
+  color: #047857;
+  background: rgba(16, 185, 129, 0.08);
+}
+html[data-theme="light"] #analyticsSection .an-status-bar.err,
+html[data-theme="light"] .an-boosty-bridge.err {
+  color: #be123c;
+  background: rgba(244, 63, 94, 0.08);
+}
+html[data-theme="light"] #analyticsSection .an-delta-pos { color: #047857; }
+html[data-theme="light"] #analyticsSection .an-delta-neg { color: #be123c; }
 .header-inner { min-height: 60px; }
 
 body.is-gamequiz {
@@ -2575,6 +2790,7 @@ button, a, input, select, textarea, label {
             <button type="button" class="nav-link" data-section="gamequiz">Игроквиз</button>
             <button type="button" class="nav-link" data-section="credits">Титры</button>
             <button type="button" class="nav-link" data-section="finance">Финансы</button>
+            <button type="button" class="nav-link" data-section="analytics">Аналитика</button>
           </nav>
         </div>
         <div class="header-right">
@@ -3120,6 +3336,128 @@ button, a, input, select, textarea, label {
       </section>
       </div><!-- /#financeSection -->
 
+      <div id="analyticsSection" class="hidden">
+        <div class="page-head">
+          <div>
+            <h1>Аналитика Мультура</h1>
+            <div class="topbar-sub" id="anSyncStatus">Не подключено · вставь URL веб-приложения ниже</div>
+          </div>
+          <div class="an-head-actions">
+            <button id="anRunAllBtn" type="button" class="btn btn-primary btn-sm">Собрать свежий срез</button>
+            <a id="anSheetLink" class="btn btn-sm" href="https://docs.google.com/spreadsheets/d/1CbB4q-uB5hDFa3eQBCSMTQ8XBMI3zBuEem7LaHDRAys/edit" target="_blank" rel="noopener">Открыть таблицу ↗</a>
+          </div>
+        </div>
+
+        <details id="anConnDetails" class="an-conn-bar" open>
+          <summary class="an-conn-summary">
+            <span class="an-conn-left">
+              <span id="anConnDot" class="an-dot"></span>
+              <span id="anConnTitle">Подключение к таблице «Аналитика Мультура»</span>
+            </span>
+            <span class="an-conn-hint">Apps Script Web App URL</span>
+          </summary>
+          <div class="an-conn-body">
+            <div class="an-conn-row">
+              <input id="anApiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
+              <button id="anSaveConnBtn" type="button" class="btn btn-primary btn-sm">Сохранить и загрузить</button>
+              <button id="anClearConnBtn" type="button" class="btn btn-ghost btn-sm">Сбросить</button>
+            </div>
+            <div class="an-conn-hint">Один и тот же URL используется для загрузки дашборда и для автоматической отправки среза Boosty из раздела «Титры». Личные email и имена подписчиков Boosty никогда не отправляются — только итоговые числа и разбивка по тарифам.</div>
+          </div>
+        </details>
+
+        <div id="anStatusBar" class="an-status-bar hidden" role="status" aria-live="polite"></div>
+
+        <div class="kpi-strip">
+          <div class="kpi-cell">
+            <div class="kpi-label">Общая аудитория</div>
+            <div id="anKpiAudience" class="kpi-val">—</div>
+            <div id="anKpiAudienceSub" class="kpi-sub">Все площадки проекта</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Платные подписчики</div>
+            <div id="anKpiPaid" class="kpi-val green">—</div>
+            <div id="anKpiPaidSub" class="kpi-sub">Boosty + Patreon + VK Donut</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Просмотры / охват</div>
+            <div id="anKpiViews" class="kpi-val sky">—</div>
+            <div id="anKpiViewsSub" class="kpi-sub">За последний период</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Доход (₽)</div>
+            <div id="anKpiRub" class="kpi-val amber">—</div>
+            <div id="anKpiRubSub" class="kpi-sub">Boosty + VK Donut + донаты</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">Доход ($)</div>
+            <div id="anKpiUsd" class="kpi-val green">—</div>
+            <div id="anKpiUsdSub" class="kpi-sub">Patreon MRR</div>
+          </div>
+        </div>
+
+        <div class="split-grid" style="margin-bottom: 20px;">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Сводка по площадкам</h2>
+              <span class="an-conn-hint">Клик по строке откроет историю</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Платформа</th>
+                    <th>Период</th>
+                    <th>Аудитория</th>
+                    <th>Прирост</th>
+                    <th>Просмотры</th>
+                    <th>Доход</th>
+                  </tr>
+                </thead>
+                <tbody id="anPlatformsBody">
+                  <tr><td colspan="6" class="an-empty">Нет данных. Подключи URL веб-приложения выше.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Структура аудитории и поддержки</h2>
+            </div>
+            <div id="anBarsContainer" class="an-bars-group">
+              <div class="an-empty">Появится после загрузки данных.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-bottom: 20px;">
+          <div class="panel-head" style="flex-wrap:wrap; gap:10px;">
+            <h2>Динамика донатов по месяцам (₽)</h2>
+            <div id="anDonationsMeta" class="an-don-meta"></div>
+          </div>
+          <div id="anDonationsChart" class="an-chart-wrap">
+            <div class="an-empty">Появится после загрузки данных.</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>История срезов по площадкам</h2>
+            <span id="anHistoryMeta" class="an-conn-hint"></span>
+          </div>
+          <div id="anSheetPills" class="an-sheet-pills"></div>
+          <div class="table-wrap">
+            <table>
+              <thead id="anHistoryHead"></thead>
+              <tbody id="anHistoryBody">
+                <tr><td class="an-empty">Выбери площадку после загрузки данных.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div><!-- /#analyticsSection -->
+
       <div id="questionsSection" class="hidden">
         <div class="page-head">
           <h1>Сообщения и вопросы донатеров</h1>
@@ -3195,6 +3533,7 @@ button, a, input, select, textarea, label {
                 <button type="button" class="btn btn-primary btn-sm" id="btn-import-boosty">Загрузить</button>
               </div>
               <p class="cr-import-desc">Отбирает активные платные подписки, пропускает Follower и Сотку, апгрейды сводит к старшему уровню и обновляет общий счётчик Boosty.</p>
+              <div id="boosty-analytics-bridge" class="an-boosty-bridge hidden"></div>
             </div>
 
             <!-- Patreon -->
@@ -4480,9 +4819,10 @@ button, a, input, select, textarea, label {
       }
 
       function switchSection(sec) {
-        state.activeSection = (sec === 'questions' || sec === 'finance' || sec === 'credits' || sec === 'quiz' || sec === 'gamequiz') ? sec : 'questions';
+        state.activeSection = (sec === 'questions' || sec === 'finance' || sec === 'analytics' || sec === 'credits' || sec === 'quiz' || sec === 'gamequiz') ? sec : 'questions';
         const isQ = state.activeSection === 'questions';
         const isF = state.activeSection === 'finance';
+        const isA = state.activeSection === 'analytics';
         const isC = state.activeSection === 'credits';
         const isZ = state.activeSection === 'quiz';
         const isG = state.activeSection === 'gamequiz';
@@ -4490,6 +4830,7 @@ button, a, input, select, textarea, label {
           btn.classList.toggle('current', btn.dataset.section === state.activeSection);
         });
         document.getElementById('financeSection').classList.toggle('hidden', !isF);
+        document.getElementById('analyticsSection').classList.toggle('hidden', !isA);
         document.getElementById('questionsSection').classList.toggle('hidden', !isQ);
         document.getElementById('creditsSection').classList.toggle('hidden', !isC);
         document.getElementById('quizSection').classList.toggle('hidden', !isZ);
@@ -4497,7 +4838,7 @@ button, a, input, select, textarea, label {
         document.body.classList.toggle('is-gamequiz', isG);
         if (typeof window.__syncAdminThemeBg === 'function') window.__syncAdminThemeBg();
         document.getElementById('qAutoPollWrap').classList.toggle('hidden', !isQ);
-        document.getElementById('modePill').classList.toggle('hidden', !state.isDemo || isC || isZ || isG);
+        document.getElementById('modePill').classList.toggle('hidden', !state.isDemo || isC || isZ || isG || isA);
         document.getElementById('refreshBtn').classList.toggle('hidden', isC);
         document.getElementById('exportCsvBtn').classList.toggle('hidden', !isF);
         document.getElementById('btn-download').classList.toggle('hidden', !isC);
@@ -4510,7 +4851,9 @@ button, a, input, select, textarea, label {
               ? 'Викторина — Мультур'
               : isG
                 ? 'Игроквиз — Мультур'
-                : 'Финансы — Мультур';
+                : isA
+                  ? 'Аналитика — Мультур'
+                  : 'Финансы — Мультур';
         try {
           if (window.location.hash !== '#' + state.activeSection) {
             history.replaceState(null, '', '#' + state.activeSection);
@@ -4530,6 +4873,9 @@ button, a, input, select, textarea, label {
         }
         if (isG && window.__moultureGameQuiz && typeof window.__moultureGameQuiz.onShow === 'function') {
           window.__moultureGameQuiz.onShow();
+        }
+        if (isA && window.__moultureAnalytics && typeof window.__moultureAnalytics.onShow === 'function') {
+          window.__moultureAnalytics.onShow();
         }
       }
 
@@ -4629,6 +4975,7 @@ button, a, input, select, textarea, label {
         if (hash === '#quiz' || viewParam === 'quiz') return 'quiz';
         if (hash === '#credits' || viewParam === 'credits') return 'credits';
         if (hash === '#finance' || viewParam === 'finance') return 'finance';
+        if (hash === '#analytics' || viewParam === 'analytics') return 'analytics';
         if (hash === '#questions' || viewParam === 'questions') return 'questions';
         return null;
       }
@@ -4828,6 +5175,10 @@ button, a, input, select, textarea, label {
         if (state.activeSection === 'gamequiz' && window.__moultureGameQuiz && typeof window.__moultureGameQuiz.sync === 'function') {
           await window.__moultureGameQuiz.sync();
           toast('Статус Игроквиза обновлён');
+          return;
+        }
+        if (state.activeSection === 'analytics' && window.__moultureAnalytics && typeof window.__moultureAnalytics.refresh === 'function') {
+          await window.__moultureAnalytics.refresh(true);
           return;
         }
         try {
@@ -5786,9 +6137,14 @@ button, a, input, select, textarea, label {
         renderPreviewTabs();
         renderPreview();
         showStatus(
-          `Boosty загружен (на ${today}): Мультуристы: ${buckets.multuristy.length}, Мультиплекс: ${buckets.multiplex.length}, Мульт-привет: ${buckets.multprivet.length} (Сотка и истёкшие пропущены).`,
+          `Boosty загружен (на ${today}): Мультуристы: ${buckets.multuristy.length}, Мультиплекс: ${buckets.multiplex.length}, Мульт-привет: ${buckets.multprivet.length} (Сотка и истекшие пропущены).`,
           'ok'
         );
+
+        // Мост в «Аналитику Мультура»: отправляем только агрегированные числа без имен и email
+        if (window.__moultureAnalytics && typeof window.__moultureAnalytics.ingestBoostyCsv === 'function') {
+          window.__moultureAnalytics.ingestBoostyCsv(lines, delim, header, parseCSVLine);
+        }
       });
 
       // 2. Импорт Patreon CSV
@@ -7221,6 +7577,627 @@ button, a, input, select, textarea, label {
     })();
   </script>
 
+
+<script>
+(function initMoultureAnalytics() {
+  const API_URL_KEY = 'moulture_analytics_api_url_v1';
+  const CACHE_KEY = 'moulture_analytics_cache_v1';
+  const DEFAULT_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1CbB4q-uB5hDFa3eQBCSMTQ8XBMI3zBuEem7LaHDRAys/edit';
+
+  const SHEET_TABS = [
+    { key: 'yt_main', label: 'YouTube' },
+    { key: 'yt_games', label: 'YT Игры' },
+    { key: 'telegram', label: 'Telegram' },
+    { key: 'vk', label: 'VK и Donut' },
+    { key: 'boosty', label: 'Boosty' },
+    { key: 'patreon', label: 'Patreon' },
+    { key: 'twitch', label: 'Twitch' },
+    { key: 'rutube', label: 'Rutube' },
+    { key: 'x', label: 'X' }
+  ];
+
+  const PLATFORM_TO_SHEET = {
+    'YouTube (Основной)': 'yt_main',
+    'YouTube Игры': 'yt_games',
+    'Telegram': 'telegram',
+    'VK (паблик)': 'vk',
+    'VK Donut': 'vk',
+    'Boosty': 'boosty',
+    'Patreon': 'patreon',
+    'Twitch': 'twitch',
+    'Rutube': 'rutube',
+    'X (@otakuru)': 'x'
+  };
+
+  let anData = null;
+  let activeSheetKey = 'yt_main';
+  let loadedOnce = false;
+  let lastBoostySnapshot = null;
+
+  const $ = id => document.getElementById(id);
+
+  function getApiUrl() {
+    try { return (localStorage.getItem(API_URL_KEY) || '').trim(); } catch (_) { return ''; }
+  }
+  function setApiUrl(url) {
+    try {
+      if (url) localStorage.setItem(API_URL_KEY, url.trim());
+      else localStorage.removeItem(API_URL_KEY);
+    } catch (_) {}
+  }
+
+  function escHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function fmtInt(n) {
+    if (n === null || n === undefined || n === '' || isNaN(Number(n))) return '—';
+    return Math.round(Number(n)).toLocaleString('ru-RU');
+  }
+
+  function fmtNum(n) {
+    if (n === null || n === undefined || n === '' || isNaN(Number(n))) return '—';
+    const v = Number(n);
+    return Number.isInteger(v)
+      ? v.toLocaleString('ru-RU')
+      : v.toLocaleString('ru-RU', { maximumFractionDigits: 1 });
+  }
+
+  function fmtRub(n) {
+    if (n === null || n === undefined || n === '' || isNaN(Number(n))) return '—';
+    return Math.round(Number(n)).toLocaleString('ru-RU') + ' ₽';
+  }
+
+  function fmtUsd(n) {
+    if (n === null || n === undefined || n === '' || isNaN(Number(n))) return '—';
+    const v = Number(n);
+    return '$' + v.toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  }
+
+  function setStatus(msg, kind) {
+    const el = $('anStatusBar');
+    if (!el) return;
+    if (!msg) {
+      el.classList.add('hidden');
+      el.textContent = '';
+      el.className = 'an-status-bar hidden';
+      return;
+    }
+    el.textContent = msg;
+    el.className = 'an-status-bar' + (kind ? ' ' + kind : '');
+  }
+
+  function syncConnUi() {
+    const url = getApiUrl();
+    const dot = $('anConnDot');
+    const title = $('anConnTitle');
+    const input = $('anApiUrlInput');
+    const details = $('anConnDetails');
+    if (input && input.value !== url) input.value = url;
+    if (dot) dot.classList.toggle('ok', !!url);
+    if (title) {
+      title.textContent = url
+        ? 'Подключено к таблице «Аналитика Мультура»'
+        : 'Подключение к таблице «Аналитика Мультура»';
+    }
+    if (details && url && anData) {
+      details.open = false;
+    }
+  }
+
+  function saveCache(data) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (_) {}
+  }
+
+  function loadCache() {
+    try { return JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (_) { return null; }
+  }
+
+  function renderAll() {
+    syncConnUi();
+    if (!anData) return;
+
+    const sheetLink = $('anSheetLink');
+    if (sheetLink) sheetLink.href = anData.spreadsheetUrl || DEFAULT_SHEET_URL;
+
+    const syncEl = $('anSyncStatus');
+    if (syncEl) {
+      syncEl.textContent = 'Обновлено: ' + (anData.updatedAt || '—') + (anData.periodLabel ? ' · период ' + anData.periodLabel : '');
+    }
+
+    const k = anData.kpis || {};
+    const platforms = Array.isArray(anData.platforms) ? anData.platforms : [];
+    const byName = {};
+    platforms.forEach(p => { byName[p.name] = p; });
+
+    $('anKpiAudience').textContent = fmtInt(k.totalAudience);
+    $('anKpiPaid').textContent = fmtInt(k.paidSubscribers);
+    $('anKpiViews').textContent = fmtNum(k.periodViews);
+    $('anKpiRub').textContent = fmtRub(k.incomeRub);
+    $('anKpiUsd').textContent = fmtUsd(k.incomeUsd);
+
+    const paidParts = [];
+    if (byName['Boosty'] && byName['Boosty'].audience) paidParts.push('Boosty: ' + fmtInt(byName['Boosty'].audience));
+    if (byName['Patreon'] && byName['Patreon'].audience) paidParts.push('Patreon: ' + fmtInt(byName['Patreon'].audience));
+    if (byName['VK Donut'] && byName['VK Donut'].audience) paidParts.push('VK Donut: ' + fmtInt(byName['VK Donut'].audience));
+    $('anKpiPaidSub').textContent = paidParts.length ? paidParts.join(' · ') : 'Boosty + Patreon + VK Donut';
+
+    // 1. Таблица сводки по площадкам
+    const tbody = $('anPlatformsBody');
+    if (tbody) {
+      if (!platforms.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="an-empty">Нет строк в листе «Сводка».</td></tr>';
+      } else {
+        tbody.innerHTML = platforms.map(p => {
+          const sheetKey = PLATFORM_TO_SHEET[p.name] || '';
+          const deltaNum = (p.delta !== null && p.delta !== '' && !isNaN(Number(p.delta))) ? Number(p.delta) : null;
+          let deltaHtml = '<span class="an-muted">—</span>';
+          if (deltaNum !== null) {
+            const sign = deltaNum > 0 ? '+' : '';
+            const cls = deltaNum > 0 ? 'an-delta-pos' : (deltaNum < 0 ? 'an-delta-neg' : 'an-muted');
+            const pct = (p.growthPct !== null && p.growthPct !== '' && !isNaN(Number(p.growthPct)))
+              ? ' (' + sign + (Number(p.growthPct) * 100).toFixed(1) + '%)'
+              : '';
+            deltaHtml = `<span class="${cls}">${sign}${fmtInt(deltaNum)}${pct}</span>`;
+          }
+          const isUsd = p.name === 'Patreon';
+          const incomeHtml = (p.income !== null && p.income !== '' && !isNaN(Number(p.income)))
+            ? (isUsd ? fmtUsd(p.income) : fmtRub(p.income))
+            : '<span class="an-muted">—</span>';
+          const viewsHtml = (p.views !== null && p.views !== '' && !isNaN(Number(p.views)))
+            ? (p.name === 'Twitch' ? fmtNum(p.views) + ' ч' : fmtNum(p.views))
+            : '<span class="an-muted">—</span>';
+          return `<tr class="${sheetKey ? 'an-table-row-click' : ''}" data-sheet-jump="${escHtml(sheetKey)}">
+            <td><strong>${escHtml(p.name)}</strong></td>
+            <td class="an-muted" style="white-space:nowrap;">${escHtml(p.period || '—')}</td>
+            <td><strong>${fmtInt(p.audience)}</strong></td>
+            <td style="white-space:nowrap;">${deltaHtml}</td>
+            <td>${viewsHtml}</td>
+            <td style="white-space:nowrap;">${incomeHtml}</td>
+          </tr>`;
+        }).join('');
+
+        tbody.querySelectorAll('tr[data-sheet-jump]').forEach(tr => {
+          const sk = tr.getAttribute('data-sheet-jump');
+          if (!sk) return;
+          tr.addEventListener('click', () => {
+            activeSheetKey = sk;
+            renderHistory();
+            const pills = $('anSheetPills');
+            if (pills) pills.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          });
+        });
+      }
+    }
+
+    // 2. Полосы распределения аудитории и платной поддержки
+    const barsEl = $('anBarsContainer');
+    if (barsEl) {
+      const audNames = ['YouTube (Основной)', 'VK (паблик)', 'Telegram', 'Rutube', 'Twitch', 'YouTube Игры', 'X (@otakuru)'];
+      const audItems = audNames
+        .map(n => ({ name: n, val: Number((byName[n] && byName[n].audience) || 0) }))
+        .filter(x => x.val > 0)
+        .sort((a, b) => b.val - a.val);
+      const audTotal = audItems.reduce((s, x) => s + x.val, 0) || 1;
+      const audMax = audItems.length ? audItems[0].val : 1;
+
+      const paidNames = ['Boosty', 'Patreon', 'VK Donut'];
+      const paidItems = paidNames
+        .map(n => ({ name: n, val: Number((byName[n] && byName[n].audience) || 0) }))
+        .filter(x => x.val > 0)
+        .sort((a, b) => b.val - a.val);
+      const paidTotal = paidItems.reduce((s, x) => s + x.val, 0) || 1;
+      const paidMax = paidItems.length ? paidItems[0].val : 1;
+
+      let htmlParts = '<div class="an-bars-subhead">Аудитория по площадкам</div>';
+      if (!audItems.length) {
+        htmlParts += '<div class="an-muted">Пока нет данных по аудитории.</div>';
+      } else {
+        htmlParts += audItems.map(x => {
+          const w = Math.max(3, Math.round((x.val / audMax) * 100));
+          const share = Math.round((x.val / audTotal) * 100);
+          return `<div class="an-bar-item">
+            <div class="an-bar-meta"><span>${escHtml(x.name)}</span><span><strong>${fmtInt(x.val)}</strong> <span class="an-muted">(${share}%)</span></span></div>
+            <div class="an-bar-track"><div class="an-bar-fill" style="width:${w}%"></div></div>
+          </div>`;
+        }).join('');
+      }
+
+      htmlParts += '<div class="an-bars-subhead">Платные подписчики</div>';
+      if (!paidItems.length) {
+        htmlParts += '<div class="an-muted">Загрузи stat-subscriptions.csv в «Титрах» или запусти сбор Patreon/VK.</div>';
+      } else {
+        htmlParts += paidItems.map(x => {
+          const w = Math.max(5, Math.round((x.val / paidMax) * 100));
+          const share = Math.round((x.val / paidTotal) * 100);
+          return `<div class="an-bar-item">
+            <div class="an-bar-meta"><span>${escHtml(x.name)}</span><span><strong>${fmtInt(x.val)}</strong> <span class="an-muted">(${share}%)</span></span></div>
+            <div class="an-bar-track"><div class="an-bar-fill paid" style="width:${w}%"></div></div>
+          </div>`;
+        }).join('');
+      }
+      barsEl.innerHTML = htmlParts;
+    }
+
+    // 3. График донатов по месяцам
+    renderDonationsChart();
+
+    // 4. История срезов по листам
+    renderHistory();
+  }
+
+  function renderDonationsChart() {
+    const metaEl = $('anDonationsMeta');
+    const wrapEl = $('anDonationsChart');
+    if (!wrapEl) return;
+    const don = (anData && anData.donations) || {};
+    const tot = don.totalAllTime;
+    if (metaEl) {
+      if (tot) {
+        metaEl.innerHTML = `
+          <span>За всё время: <strong>${fmtRub(tot.collectedRub)}</strong></span>
+          <span>На руки: <strong>${fmtRub(tot.receivedRub)}</strong></span>
+          <span>Записей: <strong>${fmtInt(tot.count)}</strong></span>`;
+      } else {
+        metaEl.innerHTML = '';
+      }
+    }
+
+    const monthly = Array.isArray(don.monthly) ? don.monthly.slice(0, 12).reverse() : [];
+    if (!monthly.length) {
+      wrapEl.innerHTML = '<div class="an-empty">Нет помесячной статистики донатов.</div>';
+      return;
+    }
+
+    const maxRub = Math.max(...monthly.map(m => Number(m.rub || 0)), 1);
+    const W = 760, H = 220;
+    const padL = 16, padR = 16, padT = 28, padB = 38;
+    const chartW = W - padL - padR;
+    const chartH = H - padT - padB;
+    const step = chartW / monthly.length;
+    const barW = Math.max(18, Math.min(44, step * 0.62));
+
+    const barsSvg = monthly.map((m, i) => {
+      const val = Number(m.rub || 0);
+      const h = Math.max(4, Math.round((val / maxRub) * chartH));
+      const x = padL + i * step + (step - barW) / 2;
+      const y = padT + (chartH - h);
+      const isLast = i === monthly.length - 1;
+      const fill = isLast ? 'var(--emerald, #10b981)' : 'var(--accent, #6366f1)';
+      const shortVal = val >= 1000 ? (val / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(Math.round(val));
+      const shortMonth = m.month.slice(5, 7) + '.' + m.month.slice(2, 4);
+      const tip = `${m.month}: ${fmtRub(val)} (${fmtInt(m.count)} донатов, уник. ${fmtInt(m.uniqueDonors)})`;
+      return `<g>
+        <title>${escHtml(tip)}</title>
+        <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h}" rx="5" fill="${fill}" opacity="${isLast ? '1' : '0.85'}" />
+        <text x="${(x + barW / 2).toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" fill="var(--muted)" font-size="11" font-weight="600">${escHtml(shortVal)}</text>
+        <text x="${(x + barW / 2).toFixed(1)}" y="${H - 14}" text-anchor="middle" fill="var(--muted)" font-size="11">${escHtml(shortMonth)}</text>
+      </g>`;
+    }).join('');
+
+    wrapEl.innerHTML = `<svg class="an-chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Динамика донатов по месяцам">
+      <line x1="${padL}" y1="${padT + chartH}" x2="${W - padR}" y2="${padT + chartH}" stroke="var(--border)" stroke-width="1" />
+      ${barsSvg}
+    </svg>`;
+  }
+
+  function renderHistory() {
+    const pillsEl = $('anSheetPills');
+    const headEl = $('anHistoryHead');
+    const bodyEl = $('anHistoryBody');
+    const metaEl = $('anHistoryMeta');
+    if (!pillsEl || !headEl || !bodyEl) return;
+
+    const sheets = (anData && anData.sheets) || {};
+    pillsEl.innerHTML = SHEET_TABS.map(t => {
+      const sh = sheets[t.key];
+      const cnt = (sh && Array.isArray(sh.rows)) ? sh.rows.length : 0;
+      const active = t.key === activeSheetKey ? ' active' : '';
+      return `<button type="button" class="an-pill${active}" data-an-sheet="${t.key}">${escHtml(t.label)} (${cnt})</button>`;
+    }).join('');
+
+    pillsEl.querySelectorAll('button[data-an-sheet]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeSheetKey = btn.getAttribute('data-an-sheet');
+        renderHistory();
+      });
+    });
+
+    const cur = sheets[activeSheetKey];
+    if (!cur || !cur.headers || !cur.headers.length) {
+      headEl.innerHTML = '';
+      bodyEl.innerHTML = '<tr><td class="an-empty">Лист пуст или не найден.</td></tr>';
+      if (metaEl) metaEl.textContent = '';
+      return;
+    }
+
+    if (metaEl) metaEl.textContent = cur.title + ' · записей: ' + (cur.rows ? cur.rows.length : 0);
+    headEl.innerHTML = '<tr>' + cur.headers.map(h => `<th>${escHtml(h)}</th>`).join('') + '</tr>';
+
+    if (!cur.rows || !cur.rows.length) {
+      bodyEl.innerHTML = `<tr><td colspan="${cur.headers.length}" class="an-empty">Пока нет записей на листе «${escHtml(cur.title)}».</td></tr>`;
+      return;
+    }
+
+    const revRows = cur.rows.slice().reverse();
+    bodyEl.innerHTML = revRows.map(row => {
+      return '<tr>' + cur.headers.map((h, idx) => {
+        const val = row[idx];
+        if (val === null || val === undefined || val === '') return '<td class="an-muted">—</td>';
+        if (typeof val === 'number') {
+          const hl = h.toLowerCase();
+          if (hl.includes('%') || hl.includes('err') || hl.includes('удержание') || hl.includes('ctr')) {
+            return `<td>${(val <= 1 ? val * 100 : val).toFixed(1)}%</td>`;
+          }
+          if (hl.includes('₽')) return `<td style="white-space:nowrap;">${fmtRub(val)}</td>`;
+          if (hl.includes('$')) return `<td style="white-space:nowrap;">${fmtUsd(val)}</td>`;
+          return `<td>${fmtNum(val)}</td>`;
+        }
+        return `<td>${escHtml(val)}</td>`;
+      }).join('') + '</tr>';
+    }).join('');
+  }
+
+  async function fetchAnalytics(showToastMsg) {
+    const url = getApiUrl();
+    if (!url) {
+      syncConnUi();
+      if (showToastMsg) setStatus('Сначала вставь URL веб-приложения Google Apps Script и нажми «Сохранить и загрузить».', 'err');
+      return null;
+    }
+    setStatus('Загружаю данные из «Аналитики Мультура»…', '');
+    try {
+      const sep = url.includes('?') ? '&' : '?';
+      const resp = await fetch(url + sep + 't=' + Date.now(), { method: 'GET', redirect: 'follow' });
+      const data = await resp.json();
+      if (!data || data.ok === false) {
+        throw new Error((data && data.error) || 'Скрипт вернул некорректный ответ.');
+      }
+      anData = data;
+      loadedOnce = true;
+      saveCache(data);
+      renderAll();
+      setStatus('', '');
+      if (showToastMsg && typeof window.toast === 'function') {
+        window.toast('Аналитика обновлена');
+      }
+      return data;
+    } catch (err) {
+      setStatus('Ошибка загрузки аналитики: ' + err.message, 'err');
+      return null;
+    }
+  }
+
+  async function triggerRunAll() {
+    const url = getApiUrl();
+    if (!url) {
+      setStatus('Сначала вставь URL веб-приложения и сохрани подключение.', 'err');
+      return;
+    }
+    const btn = $('anRunAllBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Собираю…'; }
+    setStatus('Запускаю сбор по 7 площадкам в Google Таблице (обычно 15–30 секунд)…', '');
+    try {
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'runAll' }),
+        redirect: 'follow'
+      });
+      const data = await resp.json();
+      if (!data || data.ok === false) {
+        throw new Error((data && data.error) || 'Не удалось выполнить сбор.');
+      }
+      anData = data;
+      loadedOnce = true;
+      saveCache(data);
+      renderAll();
+      const reportText = Array.isArray(data.runReport) ? data.runReport.join('\n') : 'Срез успешно собран.';
+      setStatus('Свежий срез собран:\n' + reportText, 'ok');
+    } catch (err) {
+      setStatus('Ошибка запуска сбора: ' + err.message, 'err');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'Собрать свежий срез'; }
+    }
+  }
+
+  // ── Boosty CSV -> Аналитика Мультура (только агрегаты, без email/имен) ──
+  function parseRuPrice(s) {
+    if (!s) return 0;
+    const v = parseFloat(String(s).replace(/\s+/g, '').replace(',', '.'));
+    return isFinite(v) ? v : 0;
+  }
+
+  function formatIsoDate(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function computeBoostySnapshot(lines, delim, header, parseCSVLineFn) {
+    const typeIdx = header.indexOf('type');
+    const levelIdx = header.indexOf('level_name');
+    const levelPriceIdx = header.indexOf('level_price');
+    const startIdx = header.indexOf('start_date');
+    const endIdx = header.indexOf('end_date');
+    const emailIdx = header.indexOf('email');
+    const nameIdx = header.indexOf('name');
+
+    const nowD = new Date();
+    const todayIso = formatIsoDate(nowD);
+    const weekAgoD = new Date(nowD.getTime() - 7 * 24 * 60 * 60 * 1000);
+    const weekAgoIso = formatIsoDate(weekAgoD);
+
+    // Активные подписки с автопродлением (end_date === '-' || ''), дедупликация по пользователю (берем старший тариф)
+    const activeByUser = new Map();
+    const expiringUsers = new Set();
+    let new7d = 0;
+    let churned7d = 0;
+
+    for (let i = 1; i < lines.length; i++) {
+      const cols = parseCSVLineFn(lines[i], delim);
+      if ((cols[typeIdx] || '').trim().toLowerCase() !== 'subscription') continue;
+      const levelName = (cols[levelIdx] || '').trim();
+      if (!levelName || levelName.toLowerCase() === 'follower') continue;
+
+      const userKey = ((cols[emailIdx] || cols[nameIdx] || ('row_' + i)) + '').toLowerCase().trim();
+      const price = levelPriceIdx !== -1 ? parseRuPrice(cols[levelPriceIdx]) : 0;
+      const startVal = startIdx !== -1 ? (cols[startIdx] || '').trim().slice(0, 10) : '';
+      const endVal = endIdx !== -1 ? (cols[endIdx] || '').trim().slice(0, 10) : '';
+
+      if (startVal && startVal >= weekAgoIso && startVal <= todayIso) new7d++;
+      if (endVal && endVal !== '-' && endVal >= weekAgoIso && endVal <= todayIso) churned7d++;
+
+      if (endVal === '-' || endVal === '') {
+        const prev = activeByUser.get(userKey);
+        if (!prev || price > prev.price) {
+          activeByUser.set(userKey, { levelName, price });
+        }
+      } else if (endVal > todayIso) {
+        expiringUsers.add(userKey);
+      }
+    }
+
+    const tierCounts = {};
+    let mrrRub = 0;
+    for (const item of activeByUser.values()) {
+      mrrRub += item.price;
+      tierCounts[item.levelName] = (tierCounts[item.levelName] || 0) + 1;
+    }
+
+    const tierSummary = Object.entries(tierCounts)
+      .sort((a, b) => b[1] - a[1])
+      .map(([k, v]) => `${k}: ${v}`)
+      .join(', ');
+
+    const noteParts = ['MRR по тарифам (автопродление)'];
+    if (tierSummary) noteParts.push(tierSummary);
+    if (expiringUsers.size > 0) noteParts.push('до окончания периода: +' + expiringUsers.size);
+
+    return {
+      paidCount: activeByUser.size,
+      newCount: new7d,
+      churnedCount: churned7d,
+      mrrRub: Math.round(mrrRub * 100) / 100,
+      notes: noteParts.join('; ')
+    };
+  }
+
+  function renderBoostyBridge(text, kind, showManualBtn) {
+    const el = $('boosty-analytics-bridge');
+    if (!el) return;
+    el.className = 'an-boosty-bridge' + (kind ? ' ' + kind : '');
+    el.innerHTML = `<span>${escHtml(text)}</span>` +
+      (showManualBtn ? `<button type="button" class="btn btn-sm" id="btn-push-boosty-analytics">Отправить в Аналитику</button>` : '');
+    const btn = $('btn-push-boosty-analytics');
+    if (btn) {
+      btn.addEventListener('click', () => {
+        if (lastBoostySnapshot) pushBoostySnapshot(lastBoostySnapshot);
+      });
+    }
+  }
+
+  async function pushBoostySnapshot(snapshot) {
+    lastBoostySnapshot = snapshot;
+    const summaryText = `Аналитика Boosty: ${fmtInt(snapshot.paidCount)} платных · MRR ${fmtRub(snapshot.mrrRub)}`;
+    const url = getApiUrl();
+    if (!url) {
+      renderBoostyBridge(summaryText + ' · подключи URL в разделе «Аналитика», чтобы отправлять автоматически.', '', true);
+      return;
+    }
+    renderBoostyBridge(summaryText + ' · отправляю в таблицу…', '', false);
+    try {
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'saveBoostySnapshot',
+          paidCount: snapshot.paidCount,
+          newCount: snapshot.newCount,
+          churnedCount: snapshot.churnedCount,
+          mrrRub: snapshot.mrrRub,
+          notes: snapshot.notes
+        }),
+        redirect: 'follow'
+      });
+      const data = await resp.json();
+      if (!data || data.ok === false) {
+        throw new Error((data && data.error) || 'Не удалось сохранить срез Boosty.');
+      }
+      anData = data;
+      loadedOnce = true;
+      saveCache(data);
+      renderAll();
+      renderBoostyBridge(summaryText + ' · записано в «Аналитику Мультура» ✓', 'ok', false);
+    } catch (err) {
+      renderBoostyBridge(summaryText + ' · ошибка отправки: ' + err.message, 'err', true);
+    }
+  }
+
+  // Event bindings
+  const saveBtn = $('anSaveConnBtn');
+  if (saveBtn) {
+    saveBtn.addEventListener('click', async () => {
+      const val = ($('anApiUrlInput') && $('anApiUrlInput').value || '').trim();
+      if (!val || !/^https:\/\/script\.google\.com\//i.test(val)) {
+        setStatus('Вставь корректный URL веб-приложения вида https://script.google.com/macros/s/.../exec', 'err');
+        return;
+      }
+      setApiUrl(val);
+      syncConnUi();
+      await fetchAnalytics(true);
+    });
+  }
+
+  const clearBtn = $('anClearConnBtn');
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      setApiUrl('');
+      try { localStorage.removeItem(CACHE_KEY); } catch (_) {}
+      anData = null;
+      loadedOnce = false;
+      syncConnUi();
+      const details = $('anConnDetails');
+      if (details) details.open = true;
+      setStatus('Подключение сброшено.', '');
+    });
+  }
+
+  const runBtn = $('anRunAllBtn');
+  if (runBtn) runBtn.addEventListener('click', triggerRunAll);
+
+  // Restore cache on boot
+  const cached = loadCache();
+  if (cached && cached.ok) {
+    anData = cached;
+    renderAll();
+  } else {
+    syncConnUi();
+  }
+
+  window.__moultureAnalytics = {
+    onShow() {
+      syncConnUi();
+      if (!loadedOnce && getApiUrl()) {
+        fetchAnalytics(false);
+      }
+    },
+    refresh(showToastMsg) {
+      return fetchAnalytics(!!showToastMsg);
+    },
+    ingestBoostyCsv(lines, delim, header, parseCSVLineFn) {
+      try {
+        const snap = computeBoostySnapshot(lines, delim, header, parseCSVLineFn);
+        pushBoostySnapshot(snap);
+      } catch (err) {
+        renderBoostyBridge('Не удалось подсчитать срез Boosty для Аналитики: ' + err.message, 'err', false);
+      }
+    }
+  };
+})();
+</script>
 
 <script>
 (function initHeaderScrollBlur() {
