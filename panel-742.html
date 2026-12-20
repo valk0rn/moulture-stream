@@ -2785,7 +2785,6 @@ button, a, input, select, textarea, label {
           <nav class="site-nav" aria-label="Разделы сайта">
             <a class="nav-link" href="tasks.html">Задачи</a>
             <a class="nav-link" href="plan.html">Эфир</a>
-            <button type="button" class="nav-link current" data-section="questions">Вопросы</button>
             <button type="button" class="nav-link" data-section="quiz">Викторина</button>
             <button type="button" class="nav-link" data-section="gamequiz">Игроквиз</button>
             <button type="button" class="nav-link" data-section="credits">Титры</button>
@@ -3338,33 +3337,9 @@ button, a, input, select, textarea, label {
 
       <div id="analyticsSection" class="hidden">
         <div class="page-head">
-          <div>
-            <h1>Аналитика Мультура</h1>
-            <div class="topbar-sub" id="anSyncStatus">Не подключено · вставь URL веб-приложения ниже</div>
-          </div>
-          <div class="an-head-actions">
-            <button id="anRunAllBtn" type="button" class="btn btn-primary btn-sm">Собрать свежий срез</button>
-            <a id="anSheetLink" class="btn btn-sm" href="https://docs.google.com/spreadsheets/d/1CbB4q-uB5hDFa3eQBCSMTQ8XBMI3zBuEem7LaHDRAys/edit" target="_blank" rel="noopener">Открыть таблицу ↗</a>
-          </div>
+          <h1>Аналитика</h1>
+          <div class="topbar-sub" id="anSyncStatus">Не подключено · настрой URL внизу страницы</div>
         </div>
-
-        <details id="anConnDetails" class="an-conn-bar" open>
-          <summary class="an-conn-summary">
-            <span class="an-conn-left">
-              <span id="anConnDot" class="an-dot"></span>
-              <span id="anConnTitle">Подключение к таблице «Аналитика Мультура»</span>
-            </span>
-            <span class="an-conn-hint">Apps Script Web App URL</span>
-          </summary>
-          <div class="an-conn-body">
-            <div class="an-conn-row">
-              <input id="anApiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
-              <button id="anSaveConnBtn" type="button" class="btn btn-primary btn-sm">Сохранить и загрузить</button>
-              <button id="anClearConnBtn" type="button" class="btn btn-ghost btn-sm">Сбросить</button>
-            </div>
-            <div class="an-conn-hint">Один и тот же URL используется для загрузки дашборда и для автоматической отправки среза Boosty из раздела «Титры». Личные email и имена подписчиков Boosty никогда не отправляются — только итоговые числа и разбивка по тарифам.</div>
-          </div>
-        </details>
 
         <div id="anStatusBar" class="an-status-bar hidden" role="status" aria-live="polite"></div>
 
@@ -3415,7 +3390,7 @@ button, a, input, select, textarea, label {
                   </tr>
                 </thead>
                 <tbody id="anPlatformsBody">
-                  <tr><td colspan="6" class="an-empty">Нет данных. Подключи URL веб-приложения выше.</td></tr>
+                  <tr><td colspan="6" class="an-empty">Нет данных. Подключи URL веб-приложения внизу страницы.</td></tr>
                 </tbody>
               </table>
             </div>
@@ -3441,7 +3416,7 @@ button, a, input, select, textarea, label {
           </div>
         </div>
 
-        <div class="panel">
+        <div class="panel" style="margin-bottom: 20px;">
           <div class="panel-head">
             <h2>История срезов по площадкам</h2>
             <span id="anHistoryMeta" class="an-conn-hint"></span>
@@ -3456,6 +3431,38 @@ button, a, input, select, textarea, label {
             </table>
           </div>
         </div>
+
+        <div class="panel" style="margin-bottom: 14px;">
+          <div class="panel-head" style="flex-wrap:wrap; gap:10px;">
+            <h2>Сбор данных и выгрузка</h2>
+            <div class="an-head-actions">
+              <button id="anRunAllBtn" type="button" class="btn btn-primary btn-sm">Собрать свежий срез</button>
+              <button id="anExportTxtBtn" type="button" class="btn btn-sm">Выгрузить .txt на Диск</button>
+              <button id="anBoostyFileBtn" type="button" class="btn btn-sm">Загрузить Boosty CSV</button>
+              <input id="anBoostyFileInput" type="file" accept=".csv" class="hidden" />
+              <a id="anSheetLink" class="btn btn-sm" href="https://docs.google.com/spreadsheets/d/1CbB4q-uB5hDFa3eQBCSMTQ8XBMI3zBuEem7LaHDRAys/edit" target="_blank" rel="noopener">Открыть таблицу ↗</a>
+            </div>
+          </div>
+          <div class="an-conn-hint">Автосбор и выгрузка текстового файла на Google Диск выполняются по расписанию каждый понедельник. Данные Boosty подхватываются автоматически при загрузке stat-subscriptions.csv в «Титрах» или кнопкой выше (без имен и email).</div>
+        </div>
+
+        <details id="anConnDetails" class="an-conn-bar" open>
+          <summary class="an-conn-summary">
+            <span class="an-conn-left">
+              <span id="anConnDot" class="an-dot"></span>
+              <span id="anConnTitle">Подключение к таблице «Аналитика Мультура»</span>
+            </span>
+            <span class="an-conn-hint">Apps Script Web App URL</span>
+          </summary>
+          <div class="an-conn-body">
+            <div class="an-conn-row">
+              <input id="anApiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
+              <button id="anSaveConnBtn" type="button" class="btn btn-primary btn-sm">Сохранить и загрузить</button>
+              <button id="anClearConnBtn" type="button" class="btn btn-ghost btn-sm">Сбросить</button>
+            </div>
+            <div class="an-conn-hint">Один и тот же URL используется для загрузки дашборда, выгрузки .txt и автоматической отправки среза Boosty из раздела «Титры».</div>
+          </div>
+        </details>
       </div><!-- /#analyticsSection -->
 
       <div id="questionsSection" class="hidden">
@@ -4086,7 +4093,7 @@ button, a, input, select, textarea, label {
         thermometer: null,
         bookWinners: [],
         selectedGoalId: 'japan',
-        activeSection: 'questions',
+        activeSection: 'finance',
         qLimit: 50
       };
       let qPollTimer = null;
@@ -4819,7 +4826,7 @@ button, a, input, select, textarea, label {
       }
 
       function switchSection(sec) {
-        state.activeSection = (sec === 'questions' || sec === 'finance' || sec === 'analytics' || sec === 'credits' || sec === 'quiz' || sec === 'gamequiz') ? sec : 'questions';
+        state.activeSection = (sec === 'questions' || sec === 'finance' || sec === 'analytics' || sec === 'credits' || sec === 'quiz' || sec === 'gamequiz') ? sec : 'finance';
         const isQ = state.activeSection === 'questions';
         const isF = state.activeSection === 'finance';
         const isA = state.activeSection === 'analytics';
@@ -7582,6 +7589,7 @@ button, a, input, select, textarea, label {
 (function initMoultureAnalytics() {
   const API_URL_KEY = 'moulture_analytics_api_url_v1';
   const CACHE_KEY = 'moulture_analytics_cache_v1';
+  const PENDING_BOOSTY_KEY = 'moulture_analytics_pending_boosty_v1';
   const DEFAULT_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1CbB4q-uB5hDFa3eQBCSMTQ8XBMI3zBuEem7LaHDRAys/edit';
 
   const SHEET_TABS = [
@@ -8099,15 +8107,77 @@ button, a, input, select, textarea, label {
     }
   }
 
-  async function pushBoostySnapshot(snapshot) {
+  function savePendingBoosty(snap) {
+    try {
+      if (snap) localStorage.setItem(PENDING_BOOSTY_KEY, JSON.stringify(snap));
+      else localStorage.removeItem(PENDING_BOOSTY_KEY);
+    } catch (_) {}
+  }
+  function loadPendingBoosty() {
+    try { return JSON.parse(localStorage.getItem(PENDING_BOOSTY_KEY) || 'null'); } catch (_) { return null; }
+  }
+
+  function parseCsvLineSimple(line, delim) {
+    const out = [];
+    let cur = '';
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (inQuotes) {
+        if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+        else if (ch === '"') inQuotes = false;
+        else cur += ch;
+      } else {
+        if (ch === '"') inQuotes = true;
+        else if (ch === delim) { out.push(cur.trim()); cur = ''; }
+        else cur += ch;
+      }
+    }
+    out.push(cur.trim());
+    return out;
+  }
+
+  async function triggerExportTxt() {
+    const url = getApiUrl();
+    if (!url) {
+      setStatus('Сначала вставь URL веб-приложения внизу страницы и сохрани подключение.', 'err');
+      return;
+    }
+    const btn = $('anExportTxtBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Выгружаю…'; }
+    setStatus('Сохраняю текстовый файл со всеми данными аналитики на Google Диск…', '');
+    try {
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'exportTxt' }),
+        redirect: 'follow'
+      });
+      const data = await resp.json();
+      if (!data || data.ok === false || !data.exportTxt) {
+        throw new Error((data && data.error) || 'Скрипт не вернул данные файла (проверь, что развернута версия v7).');
+      }
+      const info = data.exportTxt;
+      setStatus(`Файл ${info.fileName} сохранен в Google Диск → Аналитика Мультура / ${info.folderName}`, 'ok');
+    } catch (err) {
+      setStatus('Ошибка выгрузки .txt: ' + err.message, 'err');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'Выгрузить .txt на Диск'; }
+    }
+  }
+
+  async function pushBoostySnapshot(snapshot, fromAnalyticsTab) {
     lastBoostySnapshot = snapshot;
     const summaryText = `Аналитика Boosty: ${fmtInt(snapshot.paidCount)} платных · MRR ${fmtRub(snapshot.mrrRub)}`;
     const url = getApiUrl();
     if (!url) {
-      renderBoostyBridge(summaryText + ' · подключи URL в разделе «Аналитика», чтобы отправлять автоматически.', '', true);
+      savePendingBoosty(snapshot);
+      renderBoostyBridge(summaryText + ' · сохранено локально, отправится после подключения URL в «Аналитике».', '', true);
+      if (fromAnalyticsTab) setStatus('Сначала вставь URL веб-приложения внизу страницы и нажми «Сохранить и загрузить».', 'err');
       return;
     }
     renderBoostyBridge(summaryText + ' · отправляю в таблицу…', '', false);
+    if (fromAnalyticsTab) setStatus(summaryText + ' · отправляю в таблицу…', '');
     try {
       const resp = await fetch(url, {
         method: 'POST',
@@ -8126,13 +8196,17 @@ button, a, input, select, textarea, label {
       if (!data || data.ok === false) {
         throw new Error((data && data.error) || 'Не удалось сохранить срез Boosty.');
       }
+      savePendingBoosty(null);
       anData = data;
       loadedOnce = true;
       saveCache(data);
       renderAll();
       renderBoostyBridge(summaryText + ' · записано в «Аналитику Мультура» ✓', 'ok', false);
+      if (fromAnalyticsTab) setStatus(summaryText + ' · записано в лист Boosty ✓', 'ok');
     } catch (err) {
+      savePendingBoosty(snapshot);
       renderBoostyBridge(summaryText + ' · ошибка отправки: ' + err.message, 'err', true);
+      if (fromAnalyticsTab) setStatus('Ошибка отправки Boosty: ' + err.message, 'err');
     }
   }
 
@@ -8168,6 +8242,34 @@ button, a, input, select, textarea, label {
   const runBtn = $('anRunAllBtn');
   if (runBtn) runBtn.addEventListener('click', triggerRunAll);
 
+  const exportTxtBtn = $('anExportTxtBtn');
+  if (exportTxtBtn) exportTxtBtn.addEventListener('click', triggerExportTxt);
+
+  const boostyFileBtn = $('anBoostyFileBtn');
+  const boostyFileInput = $('anBoostyFileInput');
+  if (boostyFileBtn && boostyFileInput) {
+    boostyFileBtn.addEventListener('click', () => boostyFileInput.click());
+    boostyFileInput.addEventListener('change', async () => {
+      if (!boostyFileInput.files || !boostyFileInput.files.length) return;
+      try {
+        const text = await boostyFileInput.files[0].text();
+        const lines = text.split(/\r?\n/).filter(l => l.trim());
+        if (lines.length < 2) throw new Error('Файл Boosty пуст.');
+        const delim = lines[0].includes(';') ? ';' : ',';
+        const header = parseCsvLineSimple(lines[0].replace(/^\uFEFF/, ''), delim).map(h => h.toLowerCase());
+        if (header.indexOf('type') === -1 || header.indexOf('level_name') === -1 || header.indexOf('end_date') === -1) {
+          throw new Error('Не найдены колонки Boosty (type, level_name, end_date).');
+        }
+        const snap = computeBoostySnapshot(lines, delim, header, parseCsvLineSimple);
+        await pushBoostySnapshot(snap, true);
+      } catch (err) {
+        setStatus('Ошибка чтения Boosty CSV: ' + err.message, 'err');
+      } finally {
+        boostyFileInput.value = '';
+      }
+    });
+  }
+
   // Restore cache on boot
   const cached = loadCache();
   if (cached && cached.ok) {
@@ -8180,6 +8282,11 @@ button, a, input, select, textarea, label {
   window.__moultureAnalytics = {
     onShow() {
       syncConnUi();
+      const pending = loadPendingBoosty();
+      if (pending && getApiUrl()) {
+        pushBoostySnapshot(pending, true);
+        return;
+      }
       if (!loadedOnce && getApiUrl()) {
         fetchAnalytics(false);
       }
