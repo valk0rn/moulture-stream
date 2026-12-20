@@ -3486,25 +3486,25 @@ button, a, input, select, textarea, label {
           <div class="an-conn-hint">Автосбор и выгрузка текстового файла на Google Диск выполняются по расписанию каждый понедельник. Данные Boosty подхватываются автоматически при загрузке stat-subscriptions.csv в «Титрах» или кнопкой выше (без имен и email).</div>
           <div class="an-x-box">
             <div class="an-x-head">
-              <span>X (@otakuru) — быстрый ввод за 7 дней</span>
-              <a class="an-conn-hint" href="https://x.com/i/account_analytics" target="_blank" rel="noopener" style="text-decoration:underline;">Открыть x.com/i/account_analytics (7D) ↗</a>
+              <span>X (@otakuru) — вкладка «Обзор» за 7 дней</span>
+              <a class="an-conn-hint" href="https://x.com/i/account_analytics" target="_blank" rel="noopener" style="text-decoration:underline;">Открыть Аналитику X (Обзор · 7D) ↗</a>
             </div>
             <div class="an-x-grid">
               <div class="an-x-field">
-                <label for="anXSubs">Подписчики</label>
-                <input id="anXSubs" type="text" inputmode="numeric" placeholder="напр. 1250" autocomplete="off" />
+                <label for="anXSubs">Читатели</label>
+                <input id="anXSubs" type="text" placeholder="напр. 3,3 тыс." autocomplete="off" />
               </div>
               <div class="an-x-field">
-                <label for="anXImpressions">Показы (7D)</label>
-                <input id="anXImpressions" type="text" inputmode="numeric" placeholder="напр. 18400" autocomplete="off" />
+                <label for="anXImpressions">Показы</label>
+                <input id="anXImpressions" type="text" placeholder="напр. 9,1 тыс." autocomplete="off" />
               </div>
               <div class="an-x-field">
-                <label for="anXEng">Вовлеченность (%)</label>
-                <input id="anXEng" type="text" inputmode="decimal" placeholder="напр. 3.2" autocomplete="off" />
+                <label for="anXEng">Уровень вовлеченности</label>
+                <input id="anXEng" type="text" placeholder="напр. 2,8 %" autocomplete="off" />
               </div>
               <div class="an-x-field">
-                <label for="anXInteractions">Лайки / репосты</label>
-                <input id="anXInteractions" type="text" inputmode="numeric" placeholder="напр. 420" autocomplete="off" />
+                <label for="anXInteractions">Взаимодействия</label>
+                <input id="anXInteractions" type="text" placeholder="напр. 259" autocomplete="off" />
               </div>
               <button id="anSaveXBtn" type="button" class="btn btn-primary btn-sm">Сохранить X</button>
             </div>
@@ -8311,10 +8311,18 @@ button, a, input, select, textarea, label {
   if (exportTxtBtn) exportTxtBtn.addEventListener('click', triggerExportTxt);
 
   function parseCleanNum(str) {
-    const clean = String(str || '').replace(/\s+/g, '').replace('%', '').replace(',', '.').trim();
+    let clean = String(str || '').toLowerCase().replace(/\u00a0/g, ' ').replace(/\s+/g, '').replace('%', '').replace(',', '.').trim();
     if (!clean) return '';
+    let mult = 1;
+    if (/(тыс\.?|k|к)$/.test(clean)) {
+      mult = 1000;
+      clean = clean.replace(/(тыс\.?|k|к)$/, '');
+    } else if (/(млн\.?|m|м)$/.test(clean)) {
+      mult = 1000000;
+      clean = clean.replace(/(млн\.?|m|м)$/, '');
+    }
     const v = parseFloat(clean);
-    return isFinite(v) ? v : NaN;
+    return isFinite(v) ? Math.round(v * mult * 1000) / 1000 : NaN;
   }
 
   const saveXBtn = $('anSaveXBtn');
