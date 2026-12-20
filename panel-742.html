@@ -2786,6 +2786,142 @@ button, a, input, select, textarea, label {
     padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px));
   }
 }
+
+#analyticsSection .an-cl-details {
+  margin-bottom: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 12px);
+  background: var(--surface);
+  overflow: hidden;
+}
+#analyticsSection .an-cl-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+#analyticsSection .an-cl-summary::-webkit-details-marker { display: none; }
+#analyticsSection .an-cl-summary-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+#analyticsSection .an-cl-chevron {
+  display: inline-block;
+  font-size: 0.85rem;
+  color: var(--muted);
+  transition: transform 0.18s ease;
+}
+#analyticsSection .an-cl-details[open] .an-cl-chevron {
+  transform: rotate(90deg);
+}
+#analyticsSection .an-cl-title {
+  font-size: var(--text-base, 0.95rem);
+  font-weight: 700;
+  color: var(--text);
+}
+#analyticsSection .an-cl-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+#analyticsSection .an-cl-body {
+  padding: 14px 16px 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+#analyticsSection .an-cl-form {
+  display: grid;
+  grid-template-columns: 140px 180px minmax(180px, 1.3fr) minmax(160px, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+}
+#analyticsSection .an-cl-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+#analyticsSection .an-cl-field label {
+  font-size: var(--text-xs, 0.76rem);
+  color: var(--muted);
+  font-weight: 500;
+}
+#analyticsSection .an-cl-field input {
+  width: 100%;
+  min-width: 0;
+}
+#analyticsSection .an-cl-verdict {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--surface-subtle);
+  color: var(--muted);
+  white-space: nowrap;
+}
+#analyticsSection .an-cl-verdict.ok {
+  background: rgba(16, 185, 129, 0.14);
+  color: var(--emerald, #34d399);
+}
+#analyticsSection .an-cl-verdict.neg {
+  background: rgba(244, 63, 94, 0.14);
+  color: var(--rose, #fb7185);
+}
+html[data-theme="light"] #analyticsSection .an-cl-verdict.ok { color: #047857; }
+html[data-theme="light"] #analyticsSection .an-cl-verdict.neg { color: #be123c; }
+#analyticsSection .an-cl-del-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 6px;
+  width: 26px;
+  height: 26px;
+  line-height: 1;
+  font-size: 0.95rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+#analyticsSection .an-cl-del-btn:hover {
+  border-color: rgba(244, 63, 94, 0.55);
+  color: var(--rose, #fb7185);
+  background: rgba(244, 63, 94, 0.08);
+}
+@media (max-width: 900px) {
+  #analyticsSection .an-cl-form {
+    grid-template-columns: 1fr 1fr;
+  }
+  #analyticsSection .an-cl-form button {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+@media (max-width: 560px) {
+  #analyticsSection .an-cl-form {
+    grid-template-columns: 1fr;
+  }
+}
 </style>
 </head>
 <body>
@@ -3410,6 +3546,69 @@ button, a, input, select, textarea, label {
             <div id="anKpiUsdSub" class="kpi-sub">Patreon MRR</div>
           </div>
         </div>
+
+        <details id="anChangeLogDetails" class="an-cl-details">
+          <summary class="an-cl-summary">
+            <div class="an-cl-summary-left">
+              <span class="an-cl-chevron" aria-hidden="true">▸</span>
+              <span class="an-cl-title">Журнал изменений</span>
+              <span id="anClCount" class="an-cl-badge">0</span>
+            </div>
+            <span class="an-conn-hint">События и гипотезы для сверки ИИ-аналитикой</span>
+          </summary>
+          <div class="an-cl-body">
+            <div class="an-cl-form">
+              <div class="an-cl-field">
+                <label for="anClDate">Дата</label>
+                <input id="anClDate" type="date" />
+              </div>
+              <div class="an-cl-field">
+                <label for="anClPlatform">Площадка</label>
+                <input id="anClPlatform" type="text" list="anClPlatformsList" placeholder="напр. Telegram / VK" autocomplete="off" />
+                <datalist id="anClPlatformsList">
+                  <option value="Все площадки"></option>
+                  <option value="YouTube (Основной)"></option>
+                  <option value="YouTube Игры"></option>
+                  <option value="Telegram"></option>
+                  <option value="VK"></option>
+                  <option value="Telegram / VK"></option>
+                  <option value="X (@otakuru)"></option>
+                  <option value="Boosty"></option>
+                  <option value="Patreon"></option>
+                  <option value="Twitch"></option>
+                  <option value="Rutube"></option>
+                  <option value="Эфиры / стримы"></option>
+                </datalist>
+              </div>
+              <div class="an-cl-field">
+                <label for="anClChange">Что изменили</label>
+                <input id="anClChange" type="text" placeholder="Коротко: новая рубрика, перенос, формат..." autocomplete="off" />
+              </div>
+              <div class="an-cl-field">
+                <label for="anClExpected">Чего ждем</label>
+                <input id="anClExpected" type="text" placeholder="Ожидаемый эффект или метрика" autocomplete="off" />
+              </div>
+              <button id="anClAddBtn" type="button" class="btn btn-primary btn-sm">+ Добавить</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:108px;">Дата</th>
+                    <th style="width:150px;">Площадка</th>
+                    <th>Что изменили</th>
+                    <th>Чего ждем</th>
+                    <th style="width:140px;">Вердикт (ИИ)</th>
+                    <th style="width:42px;"></th>
+                  </tr>
+                </thead>
+                <tbody id="anChangeLogBody">
+                  <tr><td colspan="6" class="an-empty">Загрузи данные аналитики, чтобы увидеть записи журнала.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
 
         <div class="split-grid" style="margin-bottom: 20px;">
           <div class="panel">
@@ -7941,6 +8140,155 @@ button, a, input, select, textarea, label {
 
     // 4. История срезов по листам
     renderHistory();
+
+    // 5. Журнал изменений
+    renderChangeLog();
+  }
+
+  function getMskTodayIso() {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Europe/Moscow',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).format(new Date());
+  }
+
+  function renderChangeLog() {
+    const tbody = $('anChangeLogBody');
+    const countEl = $('anClCount');
+    const dateInput = $('anClDate');
+    if (dateInput && !dateInput.value) dateInput.value = getMskTodayIso();
+    if (!tbody) return;
+
+    if (!anData) {
+      if (countEl) countEl.textContent = '0';
+      tbody.innerHTML = '<tr><td colspan="6" class="an-empty">Загрузи данные аналитики, чтобы увидеть записи журнала.</td></tr>';
+      return;
+    }
+
+    if (!Array.isArray(anData.changeLog)) {
+      if (countEl) countEl.textContent = '—';
+      tbody.innerHTML = '<tr><td colspan="6" class="an-empty">В Apps Script еще не добавлен обработчик «Журнал изменений» — обнови moulture_analytics.js и опубликуй новую версию развертывания.</td></tr>';
+      return;
+    }
+
+    const rows = anData.changeLog.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    if (countEl) countEl.textContent = String(rows.length);
+
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="an-empty">Записей пока нет. Добавь первое изменение выше.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = rows.map(item => {
+      const vRaw = String(item.verdict || 'на проверке').trim();
+      const vLow = vRaw.toLowerCase();
+      const vCls = (vLow.includes('подтвержд') || vLow.includes('сработало') || vLow.includes('рост'))
+        ? 'ok'
+        : ((vLow.includes('не подтверд') || vLow.includes('без эффекта')) ? 'neg' : '');
+      const rowIdx = Number(item.rowIndex || 0);
+      return `<tr>
+        <td class="an-muted" style="white-space:nowrap;">${escHtml(item.date || '—')}</td>
+        <td><strong>${escHtml(item.platform || '—')}</strong></td>
+        <td>${escHtml(item.change || '—')}</td>
+        <td class="an-muted">${escHtml(item.expected || '—')}</td>
+        <td><span class="an-cl-verdict ${vCls}">${escHtml(vRaw || 'на проверке')}</span></td>
+        <td style="text-align:right;">
+          ${rowIdx > 1 ? `<button type="button" class="an-cl-del-btn" data-cl-del="${rowIdx}" data-cl-label="${escHtml(item.change || item.platform || '')}" title="Удалить запись">×</button>` : ''}
+        </td>
+      </tr>`;
+    }).join('');
+
+    tbody.querySelectorAll('button[data-cl-del]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const rIdx = Number(btn.getAttribute('data-cl-del'));
+        const lbl = btn.getAttribute('data-cl-label') || 'эту запись';
+        deleteChangeLogEntry(rIdx, lbl, btn);
+      });
+    });
+  }
+
+  async function addChangeLogEntry() {
+    const url = getApiUrl();
+    if (!url) {
+      setStatus('Сначала укажи и сохрани URL веб-приложения внизу страницы.', 'err');
+      return;
+    }
+    const dateEl = $('anClDate');
+    const platEl = $('anClPlatform');
+    const chgEl = $('anClChange');
+    const expEl = $('anClExpected');
+    const btn = $('anClAddBtn');
+
+    const date = (dateEl && dateEl.value ? dateEl.value.trim() : '') || getMskTodayIso();
+    const platform = platEl ? platEl.value.trim() : '';
+    const change = chgEl ? chgEl.value.trim() : '';
+    const expected = expEl ? expEl.value.trim() : '';
+
+    if (!platform || !change) {
+      setStatus('Заполни поля «Площадка» и «Что изменили».', 'err');
+      return;
+    }
+
+    if (btn) btn.disabled = true;
+    setStatus('Сохраняю запись в «Журнал изменений»…');
+    try {
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'addChangeLog',
+          date: date,
+          platform: platform,
+          change: change,
+          expected: expected
+        }),
+        redirect: 'follow'
+      });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const data = await resp.json();
+      if (!data || data.ok === false) throw new Error((data && data.error) || 'Не удалось сохранить запись');
+      anData = data;
+      saveCache(data);
+      if (chgEl) chgEl.value = '';
+      if (expEl) expEl.value = '';
+      renderAll();
+      setStatus('Запись добавлена в «Журнал изменений».', 'ok');
+    } catch (e) {
+      setStatus('Не удалось добавить запись: ' + (e.message || e), 'err');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function deleteChangeLogEntry(rowIndex, label, btn) {
+    const url = getApiUrl();
+    if (!url || !rowIndex || rowIndex < 2) return;
+    if (!window.confirm('Удалить запись «' + label + '» из Журнала изменений?')) return;
+    if (btn) btn.disabled = true;
+    setStatus('Удаляю запись из «Журнала изменений»…');
+    try {
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'deleteChangeLog',
+          rowIndex: rowIndex
+        }),
+        redirect: 'follow'
+      });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const data = await resp.json();
+      if (!data || data.ok === false) throw new Error((data && data.error) || 'Не удалось удалить запись');
+      anData = data;
+      saveCache(data);
+      renderAll();
+      setStatus('Запись удалена из «Журнала изменений».', 'ok');
+    } catch (e) {
+      setStatus('Не удалось удалить запись: ' + (e.message || e), 'err');
+      if (btn) btn.disabled = false;
+    }
   }
 
   function renderDonationsChart() {
@@ -8349,6 +8697,20 @@ button, a, input, select, textarea, label {
 
   const exportTxtBtn = $('anExportTxtBtn');
   if (exportTxtBtn) exportTxtBtn.addEventListener('click', triggerExportTxt);
+
+  const clAddBtn = $('anClAddBtn');
+  if (clAddBtn) clAddBtn.addEventListener('click', addChangeLogEntry);
+  const clDateInit = $('anClDate');
+  if (clDateInit && !clDateInit.value) clDateInit.value = getMskTodayIso();
+  ['anClPlatform', 'anClChange', 'anClExpected'].forEach(id => {
+    const inp = $(id);
+    if (inp) inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addChangeLogEntry();
+      }
+    });
+  });
 
   function parseCleanNum(str) {
     let clean = String(str || '').toLowerCase().replace(/\u00a0/g, ' ').replace(/\s+/g, '').replace('%', '').replace(',', '.').trim();
