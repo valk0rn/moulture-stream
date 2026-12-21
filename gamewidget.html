@@ -1004,7 +1004,7 @@
         if (fetchInFlight) return;
         fetchInFlight = true;
         const sep = API_URL.includes('?') ? '&' : '?';
-        const url = API_URL + sep + 'action=streamWidget&t=' + Date.now();
+        const url = API_URL + sep + 'action=streamWidget&live=1&t=' + Date.now();
         let lastErr = '';
         try {
           let data = null;
@@ -1050,7 +1050,7 @@
         }, IS_PREVIEW ? 1200 : 2500);
       }
 
-      setInterval(fetchWidgetData, 10000);
+      setInterval(fetchWidgetData, 5000);
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
           if (!showingJustNow && rotationItems.length) {

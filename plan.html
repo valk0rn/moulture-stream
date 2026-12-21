@@ -517,6 +517,98 @@ font-display: swap;
       background: linear-gradient(180deg, rgba(34, 197, 94, 0.115), rgba(34, 197, 94, 0.075)), var(--surface);
       border-color: rgba(34, 197, 94, 0.30);
     }
+    .plan-qa-status-wrap {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(34, 197, 94, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .plan-qa-status-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--muted);
+    }
+    .plan-qa-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .plan-qa-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(16, 15, 40, 0.55);
+      border: 1px solid rgba(199, 210, 254, 0.14);
+      transition: opacity 160ms var(--ease), border-color 160ms var(--ease), background-color 160ms var(--ease);
+    }
+    .plan-qa-row.is-answered {
+      opacity: 0.65;
+      border-color: rgba(0, 139, 104, 0.32);
+    }
+    .plan-qa-row-info {
+      min-width: 0;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .plan-qa-row-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .plan-qa-row-msg {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .plan-qa-ans-label {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      user-select: none;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      transition: background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease);
+    }
+    .plan-qa-ans-label:hover {
+      background: var(--surface-hover);
+    }
+    .plan-qa-ans-label.checked {
+      background: rgba(0, 126, 95, 0.22);
+      border-color: rgba(0, 139, 104, 0.55);
+      color: #6ee7b7;
+    }
+    .plan-qa-ans-label input {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: #007e5f;
+      cursor: pointer;
+    }
     .plan-block-head {
       display: flex;
       align-items: center;
@@ -959,6 +1051,15 @@ font-display: swap;
     html[data-theme="light"] .plan-block--qa {
       background: #e9f9ee;
       border-color: rgba(22, 138, 66, 0.28);
+    }
+    html[data-theme="light"] .plan-qa-row {
+      background: rgba(255, 255, 255, 0.78);
+      border-color: rgba(17, 10, 56, 0.14);
+    }
+    html[data-theme="light"] .plan-qa-ans-label.checked {
+      background: rgba(0, 117, 88, 0.14);
+      border-color: rgba(0, 117, 88, 0.45);
+      color: #065f46;
     }
     html[data-theme="light"] .plan-editor-wrap {
       background: transparent;
@@ -2691,6 +2792,121 @@ font-display: swap;
         return true;
       }
 
+      function getQaChecklistDonations(ep) {
+        const currentEp = ep || getCurrentEpisodeData();
+        const trackedIds = new Set(Array.isArray(currentEp.qaDonationIds) ? currentEp.qaDonationIds : []);
+        return (Array.isArray(state.donations) ? state.donations : [])
+          .filter(d => {
+            if (!d || String(d.message || '').trim().length === 0) return false;
+            if (!d.answered) return true;
+            const key = getDonationQuestionKey(d);
+            return Boolean(key && trackedIds.has(key));
+          })
+          .sort((a, b) => (new Date(a.date).getTime() || 0) - (new Date(b.date).getTime() || 0));
+      }
+
+      function renderQaChecklistInnerHtml(ep) {
+        const list = getQaChecklistDonations(ep);
+        if (!list.length) return '';
+        const unansweredCount = list.filter(d => !d.answered).length;
+        const rowsHtml = list.map((d, idx) => {
+          const author = String(d.author || 'Аноним').trim();
+          const meta = [];
+          if (d.amount) meta.push(formatCurrencyShort(d.amount, d.currency));
+          if (d.platform) meta.push(String(d.platform).trim());
+          const header = (idx + 1) + '. ' + author + (meta.length ? ' (' + meta.join(', ') + ')' : '');
+          const msgPreview = String(d.message || '').trim().replace(/\s+/g, ' ');
+          const isAns = Boolean(d.answered);
+          const hasId = d.id !== undefined && d.id !== null && String(d.id).trim() !== '';
+          return (
+            '<div class="plan-qa-row' + (isAns ? ' is-answered' : '') + '">' +
+              '<div class="plan-qa-row-info">' +
+                '<div class="plan-qa-row-title">' + esc(header) + '</div>' +
+                '<div class="plan-qa-row-msg" title="' + esc(msgPreview) + '">' + esc(msgPreview) + '</div>' +
+              '</div>' +
+              (hasId
+                ? '<label class="plan-qa-ans-label' + (isAns ? ' checked' : '') + '">' +
+                    '<input type="checkbox" class="plan-qa-ans-cb" data-qa-ans-id="' + esc(String(d.id)) + '"' + (isAns ? ' checked' : '') + ' />' +
+                    '<span>Отвечен</span>' +
+                  '</label>'
+                : '') +
+            '</div>'
+          );
+        }).join('');
+        return (
+          '<div class="plan-qa-status-head">' +
+            '<span>Отметки по вопросам в базе донатов</span>' +
+            '<span>Неотвеченных: ' + unansweredCount + '</span>' +
+          '</div>' +
+          '<div class="plan-qa-list">' + rowsHtml + '</div>'
+        );
+      }
+
+      function refreshQaChecklistInDom() {
+        const wrap = document.getElementById('planQaStatusWrap');
+        if (!wrap) return;
+        const inner = renderQaChecklistInnerHtml(getCurrentEpisodeData());
+        wrap.innerHTML = inner;
+        wrap.classList.toggle('hidden', !inner);
+      }
+
+      async function toggleQaDonationAnswered(id, checked, cbEl) {
+        const item = (Array.isArray(state.donations) ? state.donations : []).find(d => d && String(d.id) === String(id));
+        const savedConn = JSON.parse(lsGet(DONATIONS_CONN_KEY, 'null'));
+        if (!savedConn || !savedConn.login || !savedConn.password) {
+          if (cbEl) cbEl.checked = !checked;
+          showToast('Сначала войдите в разделе «Финансы», чтобы менять статус вопросов', true);
+          return;
+        }
+        const prevVal = item ? Boolean(item.answered) : !checked;
+        if (item) item.answered = checked;
+        refreshQaChecklistInDom();
+        try {
+          const prevCache = JSON.parse(lsGet(DONATIONS_CACHE_KEY, 'null')) || {};
+          prevCache.donations = state.donations;
+          prevCache.savedAt = Date.now();
+          lsSet(DONATIONS_CACHE_KEY, JSON.stringify(prevCache));
+        } catch (_) {}
+
+        try {
+          const apiUrl = (savedConn.apiUrl || '').trim() || DEFAULT_DONATIONS_API_URL;
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              login: savedConn.login,
+              password: savedConn.password,
+              action: 'toggleAnswered',
+              id: id,
+              answered: checked
+            })
+          });
+          const data = await res.json();
+          if (!data || !data.ok) throw new Error((data && data.error) || 'Ошибка сохранения');
+          if (Array.isArray(data.donations)) {
+            state.donations = data.donations;
+            try {
+              const prevCache = JSON.parse(lsGet(DONATIONS_CACHE_KEY, 'null')) || {};
+              prevCache.donations = data.donations;
+              prevCache.savedAt = Date.now();
+              lsSet(DONATIONS_CACHE_KEY, JSON.stringify(prevCache));
+            } catch (_) {}
+          }
+          refreshQaChecklistInDom();
+          showToast(checked ? 'Отмечено как «Отвечен»' : 'Отметка снята');
+        } catch (err) {
+          if (item) item.answered = prevVal;
+          try {
+            const prevCache = JSON.parse(lsGet(DONATIONS_CACHE_KEY, 'null')) || {};
+            prevCache.donations = state.donations;
+            prevCache.savedAt = Date.now();
+            lsSet(DONATIONS_CACHE_KEY, JSON.stringify(prevCache));
+          } catch (_) {}
+          refreshQaChecklistInDom();
+          showToast('Не удалось сохранить: ' + (err && err.message ? err.message : err), true);
+        }
+      }
+
       function reconcileQaDonations(notifyUser) {
         const ep = getCurrentEpisodeData();
         if (!Array.isArray(ep.qaDonationIds)) ep.qaDonationIds = [];
@@ -3546,6 +3762,7 @@ font-display: swap;
               lsSet(DONATIONS_CACHE_KEY, JSON.stringify(prevCache));
             } catch (_) {}
             const addedCount = reconcileQaDonations(Boolean(isLivePoll));
+            refreshQaChecklistInDom();
             if (addedCount > 0 && state.episodes[state.episodeKey] && state.episodes[state.episodeKey].edited && state.episodes[state.episodeKey].edited['qa_intro']) {
               // Keep teammates in sync if Q&A already has custom edits
               state.dirty = true;
@@ -3842,6 +4059,12 @@ font-display: swap;
                 '<div class="plan-editor-backdrop" aria-hidden="true">' + renderHighlightedScript(val) + '</div>' +
                 '<textarea class="plan-textarea" rows="1" data-block-input="' + esc(b.id) + '" placeholder="Текст блока «' + esc(title) + '»…">' + esc(val) + '</textarea>' +
               '</div>' +
+              (b.id === 'qa_intro'
+                ? (function () {
+                    const qaInner = renderQaChecklistInnerHtml(ep);
+                    return '<div class="plan-qa-status-wrap' + (qaInner ? '' : ' hidden') + '" id="planQaStatusWrap">' + qaInner + '</div>';
+                  })()
+                : '') +
             '</div>' +
           '</article>'
         );
@@ -4191,6 +4414,11 @@ font-display: swap;
       })();
 
       document.getElementById('tab-numbered').addEventListener('change', e => {
+        if (e.target && e.target.classList && e.target.classList.contains('plan-qa-ans-cb')) {
+          const qid = e.target.getAttribute('data-qa-ans-id');
+          if (qid) toggleQaDonationAnswered(qid, Boolean(e.target.checked), e.target);
+          return;
+        }
         const cb = e.target.closest('[data-block-check]');
         if (!cb) return;
         syncChecklistToggleToTasks(cb.dataset.blockCheck, cb.checked);
