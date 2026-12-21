@@ -940,7 +940,21 @@ font-display: swap;
         -webkit-overflow-scrolling: touch;
       }
     }
-  </style>
+  
+/* === Unified Visual Hierarchy & Border Decluttering (gemini-frontend-design) === */
+#kpiStrip,
+.task-card,
+#viewContainer{font-variant-numeric:tabular-nums}
+#filterBar{border:1px solid rgba(199,210,254,0.18);border-radius:12px}
+html[data-theme="light"] #filterBar{border:1px solid rgba(17,10,56,0.20)}
+.task-card{border-radius:10px}
+#inspectorModal > div{border-radius:12px}
+@media (prefers-reduced-motion: reduce){
+  .task-card,
+  .fade-in{transition:none !important;animation:none !important;transform:none !important}
+}
+
+</style>
 </head>
 <body class="min-h-screen text-white antialiased selection:bg-[#008b68]/40 selection:text-[#6ee7b7]">
   <!-- Top Header -->
@@ -2291,7 +2305,7 @@ font-display: swap;
         btn.disabled = !isDirty || isSaving;
         btn.textContent = isSaving ? 'Сохранение…' : 'Сохранить';
         if (isDirty && !isSaving) {
-          btn.className = 'btn-accent px-3 py-1 rounded-lg text-[12px] font-bold whitespace-nowrap transition-all shrink-0 cursor-pointer';
+          btn.className = 'btn-accent px-3 py-1 rounded-lg text-[12px] font-bold whitespace-nowrap transition-colors shrink-0 cursor-pointer';
           btn.title = 'Сохранить изменения карточки';
         } else if (isSaving) {
           btn.className = 'btn-accent px-3 py-1 rounded-lg text-[12px] font-bold whitespace-nowrap opacity-80 cursor-wait shrink-0';
@@ -3811,7 +3825,7 @@ font-display: swap;
                     ? (isSel ? 'bg-[#23131a] border-[#6b3042] text-[#c7d2fe]' : 'bg-[#170e13] border-[#331a22] text-[#c7d2fe]/80 hover:border-[#4c2432]')
                     : ((isSel ? 'bg-slate-900 text-[#c7d2fe] ' : (isDone ? 'bg-slate-950/70 text-slate-400 line-through ' : 'bg-slate-950/85 text-[#c7d2fe]/80 ')) + getAuthorBorder(t, isSel))) + opacityCls;
                   return (
-                    '<button type="button" data-select-task="' + esc(t.id) + '" title="' + esc(t.title + ' · ' + t.status + ' · ' + shortAuthor(t.assignee)) + '" class="w-full text-left px-1.5 py-1 rounded-md border text-[11px] leading-tight transition-all flex items-start gap-1.5 ' + calCls + '">' +
+                    '<button type="button" data-select-task="' + esc(t.id) + '" title="' + esc(t.title + ' · ' + t.status + ' · ' + shortAuthor(t.assignee)) + '" class="w-full text-left px-1.5 py-1 rounded-md border text-[11px] leading-tight transition-colors flex items-start gap-1.5 ' + calCls + '">' +
                       '<span class="w-1.5 h-1.5 rounded-full mt-1 shrink-0 ' + (isBlocked ? 'bg-rose-400 animate-pulse' : (overdue ? 'bg-rose-500/70' : cfg.dot)) + '"></span>' +
                       '<span class="line-clamp-2 break-words">' + esc(compactTitle(t.title)) + '</span>' +
                     '</button>'
@@ -3825,20 +3839,20 @@ font-display: swap;
                   const ruleLabel = src.repeat === 'daily' ? 'ежедневно' : (src.repeat === 'weekly' ? 'еженедельно' : 'ежемесячно');
                   const displayTitle = rep.title || src.title;
                   return (
-                    '<button type="button" data-open-repeat="' + esc(src.id) + '" data-repeat-date="' + rep.date + '" title="' + esc('Повтор (' + ruleLabel + '): ' + displayTitle + '. Кликни, чтобы открыть и отредактировать') + '" class="w-full text-left px-1.5 py-1 rounded-md border border-dashed text-[11px] leading-tight transition-all flex items-start gap-1.5 bg-slate-950/85 text-[#c7d2fe]/80 ' + getAuthorBorder(src, false) + opacityCls + '">' +
+                    '<button type="button" data-open-repeat="' + esc(src.id) + '" data-repeat-date="' + rep.date + '" title="' + esc('Повтор (' + ruleLabel + '): ' + displayTitle + '. Кликни, чтобы открыть и отредактировать') + '" class="w-full text-left px-1.5 py-1 rounded-md border border-dashed text-[11px] leading-tight transition-colors flex items-start gap-1.5 bg-slate-950/85 text-[#c7d2fe]/80 ' + getAuthorBorder(src, false) + opacityCls + '">' +
                       '<span class="w-1.5 h-1.5 rounded-full mt-1 shrink-0 ' + cfg.dot + '"></span>' +
                       '<span class="line-clamp-2 break-words"><span class="opacity-70 mr-0.5">↻</span>' + esc(compactTitle(displayTitle)) + '</span>' +
                     '</button>'
                   );
                 }).join('') : '') +
                 (isInMonth && pollStubByDate[dateIso] ? (
-                  '<button type="button" data-create-stub-type="poll" data-create-stub-date="' + dateIso + '" data-create-stub-source="' + esc(pollStubByDate[dateIso].streamTitle) + '" data-create-stub-stream-id="' + esc(pollStubByDate[dateIso].streamId || '') + '" data-create-stub-title="' + esc(pollStubByDate[dateIso].pollTitle) + '" title="' + esc(pollStubByDate[dateIso].pollTitle + ' (+3 дня после эфира ' + formatRuDate(pollStubByDate[dateIso].streamDate) + '). Кликни, чтобы открыть и отредактировать') + '" class="w-full text-left px-1.5 py-1 rounded-md border border-dashed text-[11px] leading-tight transition-all flex items-start gap-1.5 bg-slate-950/85 text-[#c7d2fe]/80 ' + getAuthorBorder({ assignee: 'Оба', createdBy: state.actor }, false) + '">' +
+                  '<button type="button" data-create-stub-type="poll" data-create-stub-date="' + dateIso + '" data-create-stub-source="' + esc(pollStubByDate[dateIso].streamTitle) + '" data-create-stub-stream-id="' + esc(pollStubByDate[dateIso].streamId || '') + '" data-create-stub-title="' + esc(pollStubByDate[dateIso].pollTitle) + '" title="' + esc(pollStubByDate[dateIso].pollTitle + ' (+3 дня после эфира ' + formatRuDate(pollStubByDate[dateIso].streamDate) + '). Кликни, чтобы открыть и отредактировать') + '" class="w-full text-left px-1.5 py-1 rounded-md border border-dashed text-[11px] leading-tight transition-colors flex items-start gap-1.5 bg-slate-950/85 text-[#c7d2fe]/80 ' + getAuthorBorder({ assignee: 'Оба', createdBy: state.actor }, false) + '">' +
                     '<span class="w-1.5 h-1.5 rounded-full mt-1 shrink-0 ' + TYPE_CONFIG.poll.dot + '"></span>' +
                     '<span class="line-clamp-2 break-words"><span class="opacity-70 mr-0.5">↻</span>' + esc(compactTitle(pollStubByDate[dateIso].pollTitle)) + '</span>' +
                   '</button>'
                 ) : '') +
                 (isInMonth && showNewsStubs && dateIso >= todayIso && !newsDays.has(dateIso) ? (
-                  '<button type="button" data-create-stub-type="daily_news" data-create-stub-date="' + dateIso + '" title="Повтор (ежедневно): Новость по актуальному шаблону. Кликни, чтобы открыть и отредактировать" class="w-full text-left px-1.5 py-1 rounded-md border border-dashed text-[11px] leading-tight transition-all flex items-start gap-1.5 bg-slate-950/85 text-[#c7d2fe]/80 ' + getAuthorBorder({ assignee: 'Валера', createdBy: 'Валера' }, false) + (state.actor !== 'Валера' ? ' opacity-[0.15] blur-[0.75px] hover:opacity-100 hover:blur-none' : '') + '">' +
+                  '<button type="button" data-create-stub-type="daily_news" data-create-stub-date="' + dateIso + '" title="Повтор (ежедневно): Новость по актуальному шаблону. Кликни, чтобы открыть и отредактировать" class="w-full text-left px-1.5 py-1 rounded-md border border-dashed text-[11px] leading-tight transition-colors flex items-start gap-1.5 bg-slate-950/85 text-[#c7d2fe]/80 ' + getAuthorBorder({ assignee: 'Валера', createdBy: 'Валера' }, false) + (state.actor !== 'Валера' ? ' opacity-[0.15] blur-[0.75px] hover:opacity-100 hover:blur-none' : '') + '">' +
                     '<span class="w-1.5 h-1.5 rounded-full mt-1 shrink-0 ' + TYPE_CONFIG.daily_news.dot + '"></span>' +
                     '<span class="truncate"><span class="opacity-70 mr-0.5">↻</span>Новость</span>' +
                   '</button>'
@@ -3882,7 +3896,7 @@ font-display: swap;
                     const isSel = t.id === state.selectedTaskId;
                     const isOtherAuthor = t.assignee !== 'Оба' && getTaskAuthorKey(t) !== state.actor;
                     const opacityCls = (!isSel && isOtherAuthor) ? ' opacity-[0.15] blur-[0.75px] hover:opacity-100 hover:blur-none' : '';
-                    return '<button type="button" data-select-task="' + esc(t.id) + '" class="px-2.5 py-1.5 rounded-lg border text-xs flex items-center gap-1.5 transition-all ' +
+                    return '<button type="button" data-select-task="' + esc(t.id) + '" class="px-2.5 py-1.5 rounded-lg border text-xs flex items-center gap-1.5 transition-colors ' +
                       (isSel ? 'bg-slate-800 text-[#c7d2fe] ' : 'bg-slate-900 text-[#c7d2fe]/80 ') + getAuthorBorder(t, isSel) + opacityCls +
                       '"><span class="w-1.5 h-1.5 rounded-full ' + cfg.dot + '"></span><span>' + esc(compactTitle(t.title)) + '</span></button>';
                   }).join('') +
@@ -3996,7 +4010,7 @@ font-display: swap;
               '<div class="flex items-center gap-1.5 shrink-0">' +
                 '<button type="button" id="saveInspectorTaskBtn"' +
                   ((state.inspectorDirtyTaskId === task.id && !state.inspectorSaving)
-                    ? ' title="Сохранить изменения карточки" class="btn-accent px-3 py-1 rounded-lg text-[12px] font-bold whitespace-nowrap transition-all shrink-0 cursor-pointer"'
+                    ? ' title="Сохранить изменения карточки" class="btn-accent px-3 py-1 rounded-lg text-[12px] font-bold whitespace-nowrap transition-colors shrink-0 cursor-pointer"'
                     : (state.inspectorSaving
                       ? ' disabled title="Идёт сохранение…" class="btn-accent px-3 py-1 rounded-lg text-[12px] font-bold whitespace-nowrap opacity-80 cursor-wait shrink-0"'
                       : ' disabled title="Нет несохранённых изменений" class="px-3 py-1 rounded-lg text-[12px] font-semibold bg-slate-800/70 text-slate-500 border border-slate-700/60 opacity-60 cursor-not-allowed whitespace-nowrap shrink-0"')) +
@@ -4194,7 +4208,7 @@ font-display: swap;
         list.innerHTML = archived.map(t => {
           const p = getProgress(t);
           return (
-            '<div class="flex items-center justify-between gap-3 rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2.5 text-xs">' +
+            '<div class="flex items-center justify-between gap-3 rounded-lg bg-slate-950/70 px-3 py-2.5 text-xs">' +
               '<div class="min-w-0">' +
                 '<div class="font-semibold text-slate-200 truncate">' + esc(t.title) + '</div>' +
                 '<div class="text-[11px] text-slate-500">' + esc(formatRuDate(t.date)) + ' · ' + esc(shortAuthor(t.assignee)) + ' · ' + p.done + '/' + p.total + '</div>' +
