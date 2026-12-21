@@ -2418,10 +2418,22 @@ font-display: swap;
 
     <!-- Tab 2: Игрострим -->
     <section id="tab-gamestream" class="tab-panel hidden" role="tabpanel">
-      <div id="gamestreamContent" class="placeholder-card">
-        <h3>Игрострим</h3>
-        <p>Структура блоков для игрострима будет добавлена на следующем этапе.</p>
+      <div class="episode-header">
+        <div class="episode-title-wrap">
+          <h2 id="gamestreamHeading" class="episode-heading">Игрострим</h2>
+          <div id="gamestreamSubmeta" class="episode-submeta"></div>
+        </div>
+        <div class="episode-actions">
+          <button type="button" id="gsExpandAllBtn" class="btn">Развернуть все</button>
+          <button type="button" id="gsCollapseEmptyBtn" class="btn">Свернуть пустые</button>
+          <button type="button" id="gsSaveBtn" class="btn btn-primary">Сохранить</button>
+          <button type="button" id="gsClearBtn" class="btn btn-danger-soft">Очистить выпуск</button>
+        </div>
       </div>
+
+      <div id="gamestreamBlocks" class="blocks-list"></div>
+      <hr class="plan-blocks-divider" />
+      <div id="gamestreamAnnounceBlocks" class="blocks-list"></div>
     </section>
 
     <!-- Tab 3: Гостевой эфир -->
@@ -2756,6 +2768,18 @@ font-display: swap;
         { id: 'announce_donate_bait', title: 'Сбор вопросов и донатов (ротация)', checkLabel: 'Опубликовано' },
         { id: 'announce_15m', title: 'Анонс за 15 минут до старта', checkLabel: 'Опубликовано' }
       ];
+
+      const GAMESTREAM_BLOCKS = [
+        { id: 'gs_greeting', title: 'Приветствие' },
+        { id: 'gs_summary', title: 'Краткое содержание' }
+      ];
+
+      const GAMESTREAM_ANNOUNCE_BLOCKS = [
+        { id: 'gs_announce_main', title: 'Анонс основной', checkLabel: 'Опубликовано' },
+        { id: 'gs_announce_15m', title: 'Анонс за 15 минут до старта', checkLabel: 'Опубликовано' }
+      ];
+
+      const ALL_GAMESTREAM_BLOCKS = GAMESTREAM_BLOCKS.concat(GAMESTREAM_ANNOUNCE_BLOCKS);
 
       const EXTRA_NEWS_BLOCKS = [
         { id: 'news_7', title: 'Новость 7', isExtraNews: true },
@@ -3572,21 +3596,273 @@ font-display: swap;
         }
       ];
 
+      function getGameStreamContext() {
+        const gs = state.upcomingGame;
+        const rawTitle = (gs && gs.title) ? String(gs.title).trim() : '';
+        const cleanedGame = rawTitle
+          .replace(/^игрострим\s*[:—–-]?\s*/i, '')
+          .replace(/^стрим\s*[:—–-]?\s*/i, '')
+          .trim();
+        const gameTitle = cleanedGame || '[название игры]';
+        const d = (gs && gs.date) ? parseIsoLocal(gs.date) : null;
+        const prep = (d && d.getDay() === 2) ? 'во ' : 'в ';
+        const dateStr = (gs && gs.date) ? formatRussianAccDateNoYear(gs.date) : '[день недели], [ДД МЕСЯЦ]';
+        const rawTime = (gs && gs.time) ? String(gs.time).trim() : '';
+        const cleanTime = rawTime.replace(/\s*мск\.?$/i, '').trim();
+        const timeStr = cleanTime || '[ВРЕМЯ]';
+        const streamLinks =
+          '- YouTube («Мультур Игры») • VK Видео • Twitch • Телеграм\n\n' +
+          'https://www.youtube.com/@MoultureGames ЖЖЖ\n\n' +
+          'https://twitch.tv/moulture\n\n' +
+          'https://live.vkvideo.ru/moulture\n\n' +
+          'https://t.me/moulture';
+        return { gameTitle, prep, dateStr, timeStr, streamLinks };
+      }
+
+      const GS_ANNOUNCE_MAIN_VARIANTS = [
+        {
+          id: 'gs_classic',
+          label: 'Классический игровой',
+          build: function (ctx) {
+            return (
+              'Игровой стрим канала «Мультур Игры» выйдет ' + ctx.prep + ctx.dateStr + ', в ' + ctx.timeStr + ' мск (UTC+3). В программе — ' + ctx.gameTitle + '.\n\n' +
+              'Трансляция пройдет одновременно на YouTube («Мультур Игры»), VK Видео, Twitch и прямо здесь, в телеграме. Заходите в чат!'
+            );
+          }
+        },
+        {
+          id: 'gs_continue',
+          label: 'Продолжаем прохождение',
+          build: function (ctx) {
+            return (
+              'Продолжаем прохождение ' + ctx.gameTitle + ' на канале «Мультур Игры»! Встречаемся ' + ctx.prep + ctx.dateStr + ', в ' + ctx.timeStr + ' мск (UTC+3).\n\n' +
+              'Смотрим на YouTube («Мультур Игры»), VK Видео, Twitch и в телеграме. Присоединяйтесь к вечернему стриму!'
+            );
+          }
+        },
+        {
+          id: 'gs_gamepad',
+          label: 'Вечер с геймпадом',
+          build: function (ctx) {
+            return (
+              'Заряжаем геймпады: ' + ctx.prep + ctx.dateStr + ', в ' + ctx.timeStr + ' мск (UTC+3) выходим в игровой эфир с ' + ctx.gameTitle + '.\n\n' +
+              'Подключайтесь там, где удобнее: YouTube («Мультур Игры»), VK Видео, Twitch или телеграм.'
+            );
+          }
+        },
+        {
+          id: 'gs_cozy_pause',
+          label: 'Уютный игровой вечер',
+          build: function (ctx) {
+            return (
+              'Берем паузу от новостей и погружаемся в игру: ' + ctx.prep + ctx.dateStr + ', в ' + ctx.timeStr + ' мск (UTC+3) запускаем ' + ctx.gameTitle + ' на канале «Мультур Игры».\n\n' +
+              'Эфир пойдет на четырех площадках: YouTube, VK Видео, Twitch и в телеграме. Будем рады видеть всех в чате!'
+            );
+          }
+        },
+        {
+          id: 'gs_igroquiz',
+          label: 'С Игроквизом в паузах',
+          build: function (ctx) {
+            return (
+              (ctx.prep === 'во ' ? 'Во ' : 'В ') + ctx.dateStr + ', в ' + ctx.timeStr + ' мск (UTC+3) встречаемся на игростриме: играем в ' + ctx.gameTitle + ', общаемся в чате и проверяем эрудицию в Игроквизе.\n\n' +
+              'Смотреть можно на YouTube («Мультур Игры»), VK Видео, Twitch и в телеграме.'
+            );
+          }
+        },
+        {
+          id: 'gs_hosts_console',
+          label: 'Дуэт у приставки',
+          build: function (ctx) {
+            return (
+              'Валерий и Алекс снова у экрана с геймпадом: ' + ctx.prep + ctx.dateStr + ', в ' + ctx.timeStr + ' мск (UTC+3) запускаем ' + ctx.gameTitle + ' на канале «Мультур Игры».\n\n' +
+              'Все площадки в строю: YouTube, VK Видео, Twitch и телеграм. До встречи в прямом эфире!'
+            );
+          }
+        },
+        {
+          id: 'gs_short_poster',
+          label: 'Короткая афиша',
+          build: function (ctx) {
+            return (
+              'Игровая афиша недели: ' + ctx.gameTitle + ' — ' + ctx.prep + ctx.dateStr + ', старт в ' + ctx.timeStr + ' мск (UTC+3).\n\n' +
+              'Трансляция на YouTube («Мультур Игры»), VK Видео, Twitch и в телеграме. Заходите пообщаться!'
+            );
+          }
+        },
+        {
+          id: 'gs_no_spoilers',
+          label: 'Чат без спойлеров',
+          build: function (ctx) {
+            return (
+              'Готовьте советы для чата (только без спойлеров!): ' + ctx.prep + ctx.dateStr + ', в ' + ctx.timeStr + ' мск (UTC+3) играем в ' + ctx.gameTitle + ' на канале «Мультур Игры».\n\n' +
+              'Смотрим одновременно на YouTube, VK Видео, Twitch и в телеграме.'
+            );
+          }
+        },
+        {
+          id: 'gs_midweek_break',
+          label: 'Переключиться вечером',
+          build: function (ctx) {
+            return (
+              'Отличный повод переключиться вечером: ' + ctx.prep + ctx.dateStr + ', в ' + ctx.timeStr + ' мск (UTC+3) выходим в прямой эфир на «Мультур Игры» с ' + ctx.gameTitle + '.\n\n' +
+              'Подключайтесь на YouTube, VK Видео, Twitch или прямо здесь, в телеграме.'
+            );
+          }
+        },
+        {
+          id: 'gs_story_world',
+          label: 'Сюжет и атмосфера',
+          build: function (ctx) {
+            return (
+              'Возвращаемся в мир ' + ctx.gameTitle + ': ' + ctx.prep + ctx.dateStr + ', в ' + ctx.timeStr + ' мск (UTC+3) продолжаем разбираться, что там происходит дальше, на канале «Мультур Игры».\n\n' +
+              'Трансляция пройдет на YouTube, VK Видео, Twitch и в телеграме.'
+            );
+          }
+        },
+        {
+          id: 'gs_jp_games',
+          label: 'Спокойный вечерний стрим',
+          build: function (ctx) {
+            return (
+              'Для всех любителей хороших игр и спокойных вечерних стримов: ' + ctx.prep + ctx.dateStr + ', в ' + ctx.timeStr + ' мск (UTC+3) запускаем ' + ctx.gameTitle + ' на «Мультур Игры».\n\n' +
+              'Заваривайте чай и подключайтесь на YouTube, VK Видео, Twitch или в телеграме.'
+            );
+          }
+        },
+        {
+          id: 'gs_minimal',
+          label: 'Лаконичный',
+          build: function (ctx) {
+            return (
+              'Игрострим — ' + ctx.prep + ctx.dateStr + ', ' + ctx.timeStr + ' мск (UTC+3).\n\n' +
+              'Играем в ' + ctx.gameTitle + ' на YouTube («Мультур Игры»), VK Видео, Twitch и в телеграме. До встречи!'
+            );
+          }
+        }
+      ];
+
+      const GS_ANNOUNCE_15M_VARIANTS = [
+        {
+          id: 'gs15_gamepad',
+          label: 'Геймпад на старте',
+          build: function (ctx) {
+            return 'Через 15 минут запускаем игрострим! Геймпад заряжен, ' + ctx.gameTitle + ' на старте — заходите в чат!\n\n' + ctx.streamLinks;
+          }
+        },
+        {
+          id: 'gs15_channel',
+          label: 'Канал «Мультур Игры»',
+          build: function (ctx) {
+            return 'Ровно через 15 минут выходим в эфир на канале «Мультур Игры» с ' + ctx.gameTitle + '. Добро пожаловать!\n\n' + ctx.streamLinks;
+          }
+        },
+        {
+          id: 'gs15_continue',
+          label: 'Чай и прохождение',
+          build: function (ctx) {
+            return '15 минут до старта! Заваривайте чай и подключайтесь — продолжаем прохождение ' + ctx.gameTitle + '.\n\n' + ctx.streamLinks;
+          }
+        },
+        {
+          id: 'gs15_quarter',
+          label: 'Четверть часа',
+          build: function (ctx) {
+            return 'Через четверть часа начинаем игровой вечер с ' + ctx.gameTitle + '. Выбирайте удобную площадку и залетайте в чат!\n\n' + ctx.streamLinks;
+          }
+        },
+        {
+          id: 'gs15_save_loaded',
+          label: 'Сохранение загружено',
+          build: function (ctx) {
+            return 'Сохранение загружено, микрофоны готовы — через 15 минут нажимаем «Продолжить» в ' + ctx.gameTitle + '!\n\n' + ctx.streamLinks;
+          }
+        },
+        {
+          id: 'gs15_no_spoilers',
+          label: 'Без спойлеров',
+          build: function (ctx) {
+            return '15 минут до начала игрострима! Играем в ' + ctx.gameTitle + ', общаемся в чате (только без спойлеров) — скоро увидимся!\n\n' + ctx.streamLinks;
+          }
+        },
+        {
+          id: 'gs15_countdown',
+          label: 'Обратный отсчет',
+          build: function (ctx) {
+            return 'Обратный отсчет пошел: через 15 минут выходим в прямой эфир с ' + ctx.gameTitle + ' на «Мультур Игры».\n\n' + ctx.streamLinks;
+          }
+        },
+        {
+          id: 'gs15_hosts',
+          label: 'Валерий и Алекс',
+          build: function (ctx) {
+            return 'Через 15 минут Валерий и Алекс запускают ' + ctx.gameTitle + '. Заходите занимать места в чате!\n\n' + ctx.streamLinks;
+          }
+        },
+        {
+          id: 'gs15_cozy',
+          label: 'Отложить дела',
+          build: function (ctx) {
+            return 'Откладывайте дела: через 15 минут стартует наш игровой стрим по ' + ctx.gameTitle + '. Будем рады видеть всех в онлайне!\n\n' + ctx.streamLinks;
+          }
+        },
+        {
+          id: 'gs15_igroquiz',
+          label: 'Игра и Игроквиз',
+          build: function (ctx) {
+            return 'Через 15 минут выходим в игровой эфир: впереди ' + ctx.gameTitle + ', живой чат и каверзные вопросы. Подключайтесь!\n\n' + ctx.streamLinks;
+          }
+        },
+        {
+          id: 'gs15_minimal',
+          label: 'Лаконичный старт',
+          build: function (ctx) {
+            return '15 минут до старта игрострима (' + ctx.gameTitle + '). Ссылки на все площадки ниже — добро пожаловать!\n\n' + ctx.streamLinks;
+          }
+        },
+        {
+          id: 'gs15_lets_play',
+          label: 'Почти на месте',
+          build: function (ctx) {
+            return 'Почти на месте — через 15 минут начинаем стрим по ' + ctx.gameTitle + ' на «Мультур Игры». Несите чай и хорошее настроение!\n\n' + ctx.streamLinks;
+          }
+        }
+      ];
+
       const ANNOUNCE_VARIANT_MAP = {
         announce_main: ANNOUNCE_MAIN_VARIANTS,
         announce_donate_bait: DONATE_BAIT_VARIANTS,
-        announce_15m: ANNOUNCE_15M_VARIANTS
+        announce_15m: ANNOUNCE_15M_VARIANTS,
+        gs_announce_main: GS_ANNOUNCE_MAIN_VARIANTS,
+        gs_announce_15m: GS_ANNOUNCE_15M_VARIANTS
       };
 
       function getAnnounceDefaultIndex(blockId) {
         const list = ANNOUNCE_VARIANT_MAP[blockId];
         if (!list || !list.length) return 0;
+        const total = list.length;
+        if (String(blockId || '').startsWith('gs_')) {
+          const gs = state.upcomingGame;
+          if (gs) {
+            const gsNum = Number(extractEpisodeNumber(gs.title));
+            if (!isNaN(gsNum) && isFinite(gsNum)) {
+              return ((gsNum % total) + total) % total;
+            }
+            const allGs = (Array.isArray(state.tasks) ? state.tasks : [])
+              .filter(t => t && t.type === 'game_stream' && t.date)
+              .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+            const pos = allGs.findIndex(t => t.id === gs.id || (t.date === gs.date && t.title === gs.title));
+            if (pos >= 0) return pos % total;
+            const d = parseIsoLocal(gs.date);
+            if (d) return Math.abs(Math.floor(d.getTime() / (7 * 86400000))) % total;
+          }
+          return 0;
+        }
         const main = state.upcomingMain;
         let num = main ? Number(extractEpisodeNumber(main.title)) : NaN;
         if (isNaN(num) && state.episodeKey && state.episodeKey.startsWith('ep_')) {
           num = Number(state.episodeKey.slice(3));
         }
-        const total = list.length;
         if (!isNaN(num) && isFinite(num)) {
           return ((num % total) + total) % total;
         }
@@ -3610,12 +3886,22 @@ font-display: swap;
         const list = ANNOUNCE_VARIANT_MAP[blockId];
         if (!list || !list.length) return '';
         const total = list.length;
-        const ep = state.episodes && state.episodeKey ? state.episodes[state.episodeKey] : null;
+        const isGs = String(blockId || '').startsWith('gs_');
+        const key = isGs ? getGameStreamEpisodeKey() : state.episodeKey;
+        const ep = state.episodes && key ? state.episodes[key] : null;
         const idx = (typeof forcedIdx === 'number' && !isNaN(forcedIdx))
           ? (((forcedIdx % total) + total) % total)
           : getAnnounceActiveIndex(blockId, ep);
         const variant = list[idx] || list[0];
-        return variant.build(getAnnounceContext());
+        return variant.build(isGs ? getGameStreamContext() : getAnnounceContext());
+      }
+
+      function buildGsAnnounceMainTemplate(forcedIdx) {
+        return buildRotatingAnnounceTemplate('gs_announce_main', forcedIdx);
+      }
+
+      function buildGsAnnounce15mTemplate(forcedIdx) {
+        return buildRotatingAnnounceTemplate('gs_announce_15m', forcedIdx);
       }
 
       function buildAnnounceMainTemplate(forcedIdx) {
@@ -3649,7 +3935,9 @@ font-display: swap;
         qa_intro: [/ответы\s+на\s+вопросы/i],
         announce_main: [/анонс\s+эфира\s+для\s+соцсетей/i],
         announce_donate_bait: [/сбор\s+вопросов|пост\s+про\s+донаты/i],
-        announce_15m: [/анонс.*(?:скором\s+старте|за\s+15\s+мин)/i, /за\s+15\s+минут/i]
+        announce_15m: [/анонс.*(?:скором\s+старте|за\s+15\s+мин)/i, /за\s+15\s+минут/i],
+        gs_announce_main: [/анонс\s+(?:игро)?стрима|анонс\s+эфира/i],
+        gs_announce_15m: [/анонс.*(?:скором\s+старте|за\s+15\s+мин)/i, /за\s+15\s+минут/i]
       };
 
       function isNewsChecklistText(text) {
@@ -3674,7 +3962,7 @@ font-display: swap;
       }
 
       function findLinkedChecklistItem(blockId, epArg) {
-        const task = state.upcomingMain;
+        const task = String(blockId || '').startsWith('gs_') ? state.upcomingGame : state.upcomingMain;
         if (!task || !Array.isArray(task.checklist)) return null;
         if (isNewsBlockId(blockId)) {
           const ep = epArg || (state.episodes && state.episodes[state.episodeKey || 'default']) || null;
@@ -3920,7 +4208,11 @@ font-display: swap;
         farewell: buildFarewellTemplate,
         announce_main: buildAnnounceMainTemplate,
         announce_donate_bait: buildAnnounceDonateBaitTemplate,
-        announce_15m: buildAnnounce15mTemplate
+        announce_15m: buildAnnounce15mTemplate,
+        gs_greeting: '',
+        gs_summary: '',
+        gs_announce_main: buildGsAnnounceMainTemplate,
+        gs_announce_15m: buildGsAnnounce15mTemplate
       };
 
       const state = {
@@ -4409,6 +4701,48 @@ font-display: swap;
         return false;
       }
 
+      function getGameStreamEpisodeKey() {
+        const gs = state.upcomingGame;
+        if (gs && gs.id) return 'gs_' + gs.id;
+        if (gs && gs.date) return 'gs_' + gs.date;
+        return 'gs_default';
+      }
+
+      function getCurrentGameStreamData() {
+        const key = getGameStreamEpisodeKey();
+        if (!state.episodes[key]) {
+          state.episodes[key] = { texts: {}, collapsed: {}, edited: {} };
+        }
+        const ep = state.episodes[key];
+        if (!ep.texts) ep.texts = {};
+        if (!ep.collapsed) ep.collapsed = {};
+        if (!ep.edited) ep.edited = {};
+        if (!ep.checked) ep.checked = {};
+        if (!ep.blockUpdatedAt) ep.blockUpdatedAt = {};
+        ALL_GAMESTREAM_BLOCKS.forEach(b => {
+          const tpl = DEFAULT_BLOCK_TEMPLATES[b.id];
+          if (tpl === undefined) return;
+          if (!ep.edited[b.id]) {
+            ep.texts[b.id] = typeof tpl === 'function' ? tpl() : tpl;
+          }
+        });
+        return ep;
+      }
+
+      function renderGameStreamBlocks() {
+        const ep = getCurrentGameStreamData();
+        const container = document.getElementById('gamestreamBlocks');
+        if (container) {
+          container.innerHTML = GAMESTREAM_BLOCKS.map(b => renderBlockCardHtml(b, ep, false, b.title)).join('');
+          container.querySelectorAll('.plan-textarea').forEach(autoResizeTextarea);
+        }
+        const annContainer = document.getElementById('gamestreamAnnounceBlocks');
+        if (annContainer) {
+          annContainer.innerHTML = GAMESTREAM_ANNOUNCE_BLOCKS.map(b => renderBlockCardHtml(b, ep, false, b.title)).join('');
+          annContainer.querySelectorAll('.plan-textarea').forEach(autoResizeTextarea);
+        }
+      }
+
       function getCurrentEpisodeData() {
         const key = state.episodeKey || 'default';
         if (!state.episodes[key]) {
@@ -4513,11 +4847,25 @@ font-display: swap;
           subEl.style.display = '';
         }
 
-        // Also show nearest upcoming info on secondary tabs when available
-        const gsEl = document.getElementById('gamestreamContent');
-        if (state.upcomingGame) {
-          const dRu = formatRussianLongDate(state.upcomingGame.date);
-          gsEl.innerHTML = '<h3>' + esc(state.upcomingGame.title) + (dRu ? ' (' + esc(dRu) + ')' : '') + '</h3><p>Структура блоков для игрострима будет добавлена на следующем этапе.</p>';
+        // Update gamestream header
+        const gsHeadEl = document.getElementById('gamestreamHeading');
+        const gsSubEl = document.getElementById('gamestreamSubmeta');
+        if (gsHeadEl) {
+          const gs = state.upcomingGame;
+          if (gs) {
+            const dRu = formatRussianLongDate(gs.date);
+            const metaParts = [];
+            if (gs.time) metaParts.push(gs.time);
+            if (dRu) metaParts.push(dRu);
+            gsHeadEl.innerHTML = esc(gs.title || 'Игрострим') + (metaParts.length ? ' <span class="episode-heading-meta">(' + esc(metaParts.join(' ')) + ')</span>' : '');
+            if (gsSubEl) { gsSubEl.innerHTML = ''; gsSubEl.style.display = 'none'; }
+          } else {
+            gsHeadEl.innerHTML = 'Игрострим <span class="episode-heading-meta">(ближайший игрострим не найден в Задачах)</span>';
+            if (gsSubEl) {
+              gsSubEl.innerHTML = '<span class="episode-pill">Создай карточку «Игрострим» с датой в разделе «Задачи» и нажми «Обновить»</span>';
+              gsSubEl.style.display = '';
+            }
+          }
         }
         const guEl = document.getElementById('guestContent');
         if (state.upcomingGuest) {
@@ -4813,6 +5161,7 @@ font-display: swap;
             const isTypingNow = Boolean(silent && state.dirty && activeEl && activeEl.classList && activeEl.classList.contains('plan-textarea'));
             if (!isTypingNow) {
               renderNumberedBlocks();
+              renderGameStreamBlocks();
             }
             const now = new Date();
             const hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
@@ -5232,6 +5581,125 @@ font-display: swap;
         updateBlocksStats();
       });
 
+      // === Игрострим: обработчики блоков и кнопок ===
+      (function initGameStreamHandlers() {
+        const gsTab = document.getElementById('tab-gamestream');
+        if (!gsTab) return;
+
+        gsTab.addEventListener('change', e => {
+          const cb = e.target.closest('[data-block-check]');
+          if (!cb) return;
+          const bid = cb.getAttribute('data-block-check');
+          const ep = getCurrentGameStreamData();
+          if (!ep.checked) ep.checked = {};
+          ep.checked[bid] = Boolean(cb.checked);
+          ep.blockUpdatedAt[bid] = new Date().toISOString();
+          state.dirty = true;
+          savePlanState(true);
+          pushPlanToCloud(true);
+        });
+
+        gsTab.addEventListener('click', e => {
+          const cycleBtn = e.target.closest('[data-cycle-announce-variant]');
+          if (cycleBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            const bid = cycleBtn.getAttribute('data-cycle-announce-variant');
+            const list = ANNOUNCE_VARIANT_MAP[bid];
+            if (!list || !list.length) return;
+            const ep = getCurrentGameStreamData();
+            if (!ep.announceVariantIdx || typeof ep.announceVariantIdx !== 'object') ep.announceVariantIdx = {};
+            const total = list.length;
+            const nextIdx = (getAnnounceActiveIndex(bid, ep) + 1) % total;
+            ep.announceVariantIdx[bid] = nextIdx;
+            ep.texts[bid] = buildRotatingAnnounceTemplate(bid, nextIdx);
+            ep.edited[bid] = false;
+            ep.blockUpdatedAt[bid] = new Date().toISOString();
+            state.dirty = true;
+            savePlanState(true);
+            renderGameStreamBlocks();
+            pushPlanToCloud(true);
+            const v = list[nextIdx] || list[0];
+            showToast('Вариант ' + (nextIdx + 1) + '/' + total + ': ' + v.label);
+            return;
+          }
+          if (e.target.closest('[data-drag-handle], [data-block-check-wrap], [data-cycle-announce-variant]')) return;
+          const toggleEl = e.target.closest('[data-toggle-block]');
+          if (!toggleEl) return;
+          const bid = toggleEl.dataset.toggleBlock;
+          const ep = getCurrentGameStreamData();
+          ep.collapsed[bid] = !ep.collapsed[bid];
+          savePlanState();
+          const card = gsTab.querySelector('.plan-block[data-block-id="' + bid + '"]');
+          if (card) {
+            const collapsed = Boolean(ep.collapsed[bid]);
+            card.classList.toggle('is-collapsed', collapsed);
+            const btn = card.querySelector('.plan-block-toggle');
+            if (btn) {
+              btn.setAttribute('aria-expanded', String(!collapsed));
+              const sp = btn.querySelector('span');
+              if (sp) sp.textContent = collapsed ? 'Вернуть' : 'Свернуть';
+            }
+            if (!collapsed) {
+              card.querySelectorAll('.plan-textarea').forEach(autoResizeTextarea);
+            }
+          }
+        });
+
+        gsTab.addEventListener('input', e => {
+          const ta = e.target.closest('[data-block-input]');
+          if (!ta) return;
+          const bid = ta.dataset.blockInput;
+          const ep = getCurrentGameStreamData();
+          ep.texts[bid] = ta.value;
+          ep.edited[bid] = true;
+          ep.blockUpdatedAt[bid] = new Date().toISOString();
+          state.dirty = true;
+          const wrap = ta.closest('.plan-editor-wrap');
+          const bd = wrap ? wrap.querySelector('.plan-editor-backdrop') : null;
+          if (bd) bd.innerHTML = renderHighlightedScript(ta.value);
+          autoResizeTextarea(ta);
+        });
+
+        const expBtn = document.getElementById('gsExpandAllBtn');
+        if (expBtn) expBtn.addEventListener('click', () => {
+          const ep = getCurrentGameStreamData();
+          ALL_GAMESTREAM_BLOCKS.forEach(b => { ep.collapsed[b.id] = false; });
+          savePlanState();
+          renderGameStreamBlocks();
+        });
+
+        const colBtn = document.getElementById('gsCollapseEmptyBtn');
+        if (colBtn) colBtn.addEventListener('click', () => {
+          const ep = getCurrentGameStreamData();
+          ALL_GAMESTREAM_BLOCKS.forEach(b => {
+            const txt = String(ep.texts[b.id] || '').trim();
+            ep.collapsed[b.id] = !txt;
+          });
+          savePlanState();
+          renderGameStreamBlocks();
+        });
+
+        const saveBtn = document.getElementById('gsSaveBtn');
+        if (saveBtn) saveBtn.addEventListener('click', () => {
+          savePlanState(true);
+          pushPlanToCloud(false);
+        });
+
+        const clrBtn = document.getElementById('gsClearBtn');
+        if (clrBtn) clrBtn.addEventListener('click', () => {
+          openConfirm('Очистить план игрострима?', 'Сбросить тексты Приветствия и Краткого содержания и вернуть шаблоны анонсов по умолчанию?', () => {
+            const key = getGameStreamEpisodeKey();
+            state.episodes[key] = { texts: {}, collapsed: {}, edited: {}, checked: {}, blockUpdatedAt: {} };
+            state.dirty = true;
+            savePlanState(true);
+            renderGameStreamBlocks();
+            pushPlanToCloud(true);
+            showToast('План игрострима очищен');
+          });
+        });
+      })();
+
       document.getElementById('expandAllBtn').addEventListener('click', () => {
         const ep = getCurrentEpisodeData();
         getAllActiveBlocks(ep).forEach(b => { ep.collapsed[b.id] = false; });
@@ -5516,6 +5984,7 @@ font-display: swap;
       updateUpcomingFromTasks();
       renderEpisodeHeader();
       renderNumberedBlocks();
+      renderGameStreamBlocks();
       const h = (window.location.hash || '').replace('#', '');
       if (h === 'gamestream' || h === 'guest' || h === 'numbered' || h === 'season_preview') switchTab(h);
       syncTasksFromApi(true);
