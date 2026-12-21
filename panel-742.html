@@ -2579,7 +2579,8 @@
         const tributeCanWithdraw = tributeCheckBalanceNet >= 3000;
         const tributeMissing = Math.max(0, Math.round((3000 - tributeCheckBalanceNet) * 100) / 100);
 
-        const totalJapanNetToAlex = Math.round((boostyJapanCalc.net + tributeJapanCalc.net) * 100) / 100;
+        const tributeJapanPayableNet = tributeCanWithdraw ? tributeJapanCalc.net : 0;
+        const totalJapanNetToAlex = Math.round((boostyJapanCalc.net + tributeJapanPayableNet) * 100) / 100;
         const totalJapanGross = boostyJapanCalc.gross + tributeJapanCalc.gross;
         const totalSplittableNow = Math.round((boostySplittableNet + daDpNet + vkCalc.net + (tributeCanWithdraw ? tributeSplittableNet : 0)) * 100) / 100;
 
@@ -2588,8 +2589,13 @@
           ? 'Чистыми: Boosty + DA/DonatePay + VK + Tribute (после комиссий и Японии)'
           : 'Чистыми: Boosty + DA/DonatePay + VK (без Tribute, т.к. баланс < 3 000 ₽)';
         document.getElementById('splitTotalJapanVal').textContent = fmtRubExact(totalJapanNetToAlex);
+        const tributeJapanSubPart = tributeJapanCalc.gross > 0
+          ? (tributeCanWithdraw
+              ? `Tribute: ${fmtRubExact(tributeJapanCalc.net)} (из ${fmtCur(tributeJapanCalc.gross, 'RUB')})`
+              : `Tribute: ${fmtRubExact(tributeJapanCalc.net)} не включено (вывод от 3 000 ₽)`)
+          : 'Tribute: 0 ₽';
         document.getElementById('splitTotalJapanSub').textContent = totalJapanGross > 0
-          ? `Boosty: ${fmtRubExact(boostyJapanCalc.net)} (из ${fmtCur(boostyJapanCalc.gross, 'RUB')}) · Tribute: ${fmtRubExact(tributeJapanCalc.net)} (из ${fmtCur(tributeJapanCalc.gross, 'RUB')})`
+          ? `Boosty: ${fmtRubExact(boostyJapanCalc.net)} (из ${fmtCur(boostyJapanCalc.gross, 'RUB')}) · ${tributeJapanSubPart}`
           : 'Целевых донатов на Японию за месяц нет';
 
         const boostySourceNote = boostySubGross > 0
@@ -2715,7 +2721,7 @@
               <div class="split-metric split-metric--japan">
                 <div class="split-metric-label">Целевые донаты на Японию (чистыми)</div>
                 <div class="split-metric-val">${fmtRubExact(tributeJapanCalc.net)}</div>
-                <div class="split-metric-sub">${tributeJapanCalc.gross > 0 ? ('Грязными: ' + fmtCur(tributeJapanCalc.gross, 'RUB') + ' · комиссия −' + fmtRubExact(tributeJapanCalc.fee)) : 'Целевых донатов за месяц нет'}</div>
+                <div class="split-metric-sub">${tributeJapanCalc.gross > 0 ? ('Грязными: ' + fmtCur(tributeJapanCalc.gross, 'RUB') + ' · комиссия −' + fmtRubExact(tributeJapanCalc.fee) + (tributeCanWithdraw ? '' : ' · ждет вывода от 3 000 ₽')) : 'Целевых донатов за месяц нет'}</div>
               </div>
               <div class="split-metric split-metric--accent">
                 <div class="split-metric-label">К разделу после вычета Японии</div>
