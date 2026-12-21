@@ -535,6 +535,7 @@ font-display: swap;
     html[data-theme="light"] .text-emerald-300,
     html[data-theme="light"] .text-emerald-400 { color: #046c4e !important; }
     html[data-theme="light"] .text-amber-300,
+    html[data-theme="light"] .text-orange-300,
     html[data-theme="light"] .text-amber-400 { color: #92400e !important; }
     html[data-theme="light"] .text-rose-300,
     html[data-theme="light"] .text-rose-400,
@@ -1249,7 +1250,8 @@ font-display: swap;
         poll:         { label: 'Опрос',           short: 'Опрос',    defaultAssignee: 'Оба',    badge: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',     dot: 'bg-cyan-400' },
         daily_news:   { label: 'Новость',         short: 'Новость',  defaultAssignee: 'Валера', badge: 'bg-slate-700/60 text-slate-300 border-slate-600/50',  dot: 'bg-slate-400' },
         custom_event: { label: 'Событие / ивент', short: 'Ивент',    defaultAssignee: 'Оба',    badge: 'bg-pink-500/15 text-pink-300 border-pink-500/30',     dot: 'bg-pink-400' },
-        game_stream:  { label: 'Игрострим',       short: 'Игры',     defaultAssignee: 'Оба',    badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', dot: 'bg-emerald-400' }
+        game_stream:  { label: 'Игрострим',       short: 'Игры',     defaultAssignee: 'Оба',    badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', dot: 'bg-emerald-400' },
+        season_preview: { label: 'Превью сезона', short: 'Сезон',    defaultAssignee: 'Оба',    badge: 'bg-orange-500/15 text-orange-300 border-orange-500/30',    dot: 'bg-orange-400' }
       };
 
       const STATUS_CONFIG = {
@@ -1392,6 +1394,17 @@ font-display: swap;
           'Подготовить 2–3-минутный пересказ «Ранее в сериале»',
           'Проверить категорию игры в Twitch / Restream',
           'После стрима добавить SEO-тайм-коды'
+        ],
+        season_preview: [
+          'Собрать и утвердить таблицу аниме-новинок сезона',
+          'Скачать трейлеры и постеры в папку сезона',
+          'Проверить OBS-карточку превью сезона и мост MPC-BE',
+          'Сделать обложку стрима «Превью сезона»',
+          'Завести болванку стрима на Boosty / YouTube',
+          'Опубликовать анонс превью сезона в TG, VK, VK-канале, X и Максе',
+          'Провести эфир «Превью сезона»',
+          'Сделать тайм-коды по тайтлам и добавить их к записи',
+          'Залить запись в VK / на Patreon и добавить в закреп на Boosty'
         ]
       };
 
@@ -3017,6 +3030,7 @@ font-display: swap;
         if (task.type === 'grindhouse') return 'грайндхаус';
         if (task.type === 'poll') return 'опрос после эфира';
         if (task.type === 'game_stream') return 'игрострим';
+        if (task.type === 'season_preview') return 'превью сезона';
         return normalizeSeriesKey(task.title);
       }
 
