@@ -2361,7 +2361,19 @@
 
       // Events
       document.querySelectorAll('.nav-link[data-section]').forEach(btn => {
-        btn.addEventListener('click', () => switchSection(btn.dataset.section));
+        btn.addEventListener('click', () => {
+          const targetSec = btn.dataset.section;
+          if (targetSec === state.activeSection) {
+            window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+            document.documentElement.scrollTop = 0;
+            document.body.scrollTop = 0;
+            return;
+          }
+          switchSection(targetSec);
+          window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+          document.documentElement.scrollTop = 0;
+          document.body.scrollTop = 0;
+        });
       });
 
       ['qSearchInput', 'qPlatformFilter', 'qSortOrder'].forEach(id => {
