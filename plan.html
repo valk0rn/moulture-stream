@@ -460,8 +460,8 @@
       ];
 
       const GAMESTREAM_BLOCKS = [
-        { id: 'gs_greeting', title: 'Приветствие' },
-        { id: 'gs_summary', title: 'Краткое содержание' }
+        { id: 'gs_greeting', title: 'Приветствие', checkLabel: 'Готово' },
+        { id: 'gs_summary', title: 'Краткое содержание', checkLabel: 'Готово' }
       ];
 
       const GAMESTREAM_ANNOUNCE_BLOCKS = [
@@ -1626,8 +1626,10 @@
         announce_main: [/анонс\s+эфира\s+для\s+соцсетей/i],
         announce_donate_bait: [/сбор\s+вопросов|пост\s+про\s+донаты/i],
         announce_15m: [/анонс.*(?:скором\s+старте|за\s+15\s+мин)/i, /за\s+15\s+минут/i],
-        gs_announce_main: [/анонс\s+(?:игро)?стрима|анонс\s+эфира/i],
-        gs_announce_15m: [/анонс.*(?:скором\s+старте|за\s+15\s+мин)/i, /за\s+15\s+минут/i]
+        gs_greeting: [/короткий\s+абзац\s+об\s+игре/i, /абзац.*приветств/i],
+        gs_summary: [/пересказ.*ранее\s+в\s+(?:игре|сериале)/i, /2[\s–-]+3[\s-]*минутный\s+пересказ/i, /краткое\s+содержание/i],
+        gs_announce_main: [/анонс\s+за\s+день\s+до\s+(?:игро)?стрима/i, /анонс\s+(?:игро)?стрима|анонс\s+эфира/i],
+        gs_announce_15m: [/заранее\s+зарядить\s+на\s+день\s+(?:игро)?стрима/i, /анонс.*(?:скором\s+старте|за\s+15\s+мин)/i, /за\s+15\s+минут/i]
       };
 
       function isNewsChecklistText(text) {
@@ -1782,24 +1784,31 @@
       }
 
       async function syncChecklistToggleToTasks(blockId, isChecked) {
-        const ep = getCurrentEpisodeData();
+        const isGs = String(blockId || '').startsWith('gs_');
+        const ep = isGs ? getCurrentGameStreamData() : getCurrentEpisodeData();
         if (!ep.checked) ep.checked = {};
         ep.checked[blockId] = Boolean(isChecked);
-        savePlanState();
+        if (ep.blockUpdatedAt) ep.blockUpdatedAt[blockId] = new Date().toISOString();
+        savePlanState(isGs);
+        if (isGs) {
+          state.dirty = true;
+          pushPlanToCloud(true);
+        }
 
-        const task = state.upcomingMain;
+        const task = isGs ? state.upcomingGame : state.upcomingMain;
+        const cardName = isGs ? 'Игрострима' : 'Эфира';
         const item = findLinkedChecklistItem(blockId, ep);
         if (!task) {
-          showToast('Отмечено локально (карточка Эфира не найдена)');
+          showToast('Отмечено локально (карточка ' + cardName + ' не найдена)');
           return;
         }
         if (!item) {
-          if (isNewsBlockId(blockId)) {
+          if (!isGs && isNewsBlockId(blockId)) {
             const ok = await syncNewsChecklistToTasks(ep, { ensureCount: true });
             showToast(ok ? 'Чек-лист новостей синхронизирован с Задачами' : 'Отмечено локально (нет связи со Штабом)');
             return;
           }
-          showToast('Отмечено локально (пункт не найден в чек-листе карточки Эфира)');
+          showToast('Отмечено локально (пункт не найден в чек-листе карточки ' + cardName + ')');
           return;
         }
 
@@ -1810,10 +1819,11 @@
         task.updatedAt = item.updatedAt;
         task.updatedBy = actor;
         persistTasksCacheLocally();
-        document.querySelectorAll('#tab-numbered [data-block-check]').forEach(otherCb => {
+        const tabSelector = isGs ? '#tab-gamestream [data-block-check]' : '#tab-numbered [data-block-check]';
+        document.querySelectorAll(tabSelector).forEach(otherCb => {
           const otherId = otherCb.dataset.blockCheck;
           if (!otherId || otherId === blockId) return;
-          const otherItem = findLinkedChecklistItem(otherId);
+          const otherItem = findLinkedChecklistItem(otherId, ep);
           if (otherItem && otherItem.id === item.id) {
             otherCb.checked = Boolean(item.done);
             ep.checked[otherId] = Boolean(item.done);
@@ -2720,7 +2730,7 @@
                       }
                       const tip = linked
                         ? ('Связано с пунктом в Задачах: «' + linked.text + '»')
-                        : 'Отметка готовности блока (свяжется с карточкой Эфира в Задачах)';
+                        : ('Отметка готовности блока (свяжется с карточкой ' + (String(b.id || '').startsWith('gs_') ? 'Игрострима' : 'Эфира') + ' в Задачах)');
                       return '<label class="plan-block-check" data-block-check-wrap="1" title="' + esc(tip) + '">' +
                         '<span>' + esc(checkLabel) + '</span>' +
                         '<input type="checkbox" data-block-check="' + esc(b.id) + '"' + (isChecked ? ' checked' : '') + ' />' +
@@ -3285,14 +3295,7 @@
         gsTab.addEventListener('change', e => {
           const cb = e.target.closest('[data-block-check]');
           if (!cb) return;
-          const bid = cb.getAttribute('data-block-check');
-          const ep = getCurrentGameStreamData();
-          if (!ep.checked) ep.checked = {};
-          ep.checked[bid] = Boolean(cb.checked);
-          ep.blockUpdatedAt[bid] = new Date().toISOString();
-          state.dirty = true;
-          savePlanState(true);
-          pushPlanToCloud(true);
+          syncChecklistToggleToTasks(cb.getAttribute('data-block-check'), cb.checked);
         });
 
         gsTab.addEventListener('click', e => {
