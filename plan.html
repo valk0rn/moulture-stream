@@ -117,7 +117,6 @@
           <button type="button" id="gsExpandAllBtn" class="btn">Развернуть все</button>
           <button type="button" id="gsCollapseEmptyBtn" class="btn">Свернуть пустые</button>
           <button type="button" id="gsSaveBtn" class="btn btn-primary">Сохранить</button>
-          <button type="button" id="gsCopyScriptBtn" class="btn">txt для промптера и бэкапа</button>
           <button type="button" id="gsClearBtn" class="btn btn-danger-soft">Очистить выпуск</button>
         </div>
       </div>
@@ -3502,43 +3501,6 @@
         if (saveBtn) saveBtn.addEventListener('click', () => {
           savePlanState(true);
           pushPlanToCloud(false);
-        });
-
-        const copyBtn = document.getElementById('gsCopyScriptBtn');
-        if (copyBtn) copyBtn.addEventListener('click', () => {
-          const ep = getCurrentGameStreamData();
-          gsTab.querySelectorAll('.plan-textarea[data-block-id]').forEach(ta => {
-            const bid = ta.getAttribute('data-block-id');
-            if (bid) ep.texts[bid] = ta.value;
-          });
-          const headingEl = document.getElementById('gamestreamHeading');
-          const heading = (headingEl && headingEl.textContent || '').trim();
-          const parts = heading ? [heading] : [];
-          GAMESTREAM_BLOCKS.forEach(b => {
-            if (ep.collapsed && ep.collapsed[b.id]) return;
-            const txt = String(ep.texts[b.id] || '').trim();
-            if (!txt) return;
-            parts.push('=== ' + b.title + ' ===\n' + txt);
-          });
-          const full = parts.join('\n\n') + '\n';
-          const dateTag = (state.upcomingGame && state.upcomingGame.date)
-            ? String(state.upcomingGame.date).replace(/[^0-9-]/g, '')
-            : new Date().toISOString().slice(0, 10);
-          const filename = 'moulture-igrostrim-' + dateTag + '.txt';
-          try {
-            const blob = new Blob([full], { type: 'text/plain;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
-            showToast('Скачан файл ' + filename);
-          } catch (_) {
-            showToast('Не удалось сформировать txt-файл');
-          }
         });
 
         const clrBtn = document.getElementById('gsClearBtn');
