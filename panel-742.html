@@ -638,19 +638,20 @@
               <div class="split-metric-label">Итого к выводу каждому (пополам)</div>
               <div id="splitTotalEachVal" class="split-metric-val split-val-violet">0 ₽</div>
               <div id="splitTotalEachNet" class="split-metric-net-line">На руки чистыми: 0 ₽</div>
-              <div id="splitTotalEachSub" class="split-metric-sub">Вручную: DonatePay · DA · VK · автовывод Boosty</div>
+              <div id="splitTotalEachSub" class="split-metric-sub">Вручную: DonatePay · VK · автовывод Boosty + DA</div>
             </div>
             <div class="split-metric split-metric--japan">
-              <div class="split-metric-label">Алексу в отдельный кошелек «Япония» (чистыми)</div>
-              <div id="splitTotalJapanVal" class="split-metric-val">0 ₽</div>
-              <div id="splitTotalJapanSub" class="split-metric-sub">Целевые донаты с Boosty и Tribute после комиссий</div>
+              <div class="split-metric-label">Алексу в отдельный кошелек «Япония»</div>
+              <div id="splitTotalJapanVal" class="split-metric-val split-val-violet">0 ₽</div>
+              <div id="splitTotalJapanNet" class="split-metric-net-line">На руки чистыми: 0 ₽</div>
+              <div id="splitTotalJapanSub" class="split-metric-sub">Автовывод Boosty + DA · Tribute (от 3 000 ₽)</div>
             </div>
           </div>
 
           <div class="split-bank-grid" id="splitBankGrid">
             <div class="split-bank-card">
               <div class="split-bank-head">
-                <span class="split-bank-title">Карта Валерия (синхронизируется через Apps Script)</span>
+                <span class="split-bank-title">Карта Валерия</span>
                 <div class="split-bank-btns">
                   <button id="bankValCopyBtn" type="button" class="btn btn-sm hidden">Скопировать</button>
                   <button id="bankValRevealBtn" type="button" class="btn btn-ghost btn-sm hidden" title="Показать или скрыть номер">Показать</button>
@@ -669,7 +670,7 @@
 
             <div class="split-bank-card">
               <div class="split-bank-head">
-                <span class="split-bank-title">Карта Алекса (синхронизируется через Apps Script)</span>
+                <span class="split-bank-title">Карта Алекса</span>
                 <div class="split-bank-btns">
                   <button id="bankAlexCopyBtn" type="button" class="btn btn-sm hidden">Скопировать</button>
                   <button id="bankAlexRevealBtn" type="button" class="btn btn-ghost btn-sm hidden" title="Показать или скрыть номер">Показать</button>
@@ -2568,7 +2569,13 @@
           ? boostyFactAfterService
           : Math.round((boostyTotalCalc.net / Math.max(0.5, 1 - fees.boostyWithdraw / 100)) * 100) / 100;
         const boostyDaBalanceBeforeWithdraw = Math.round((boostyBalanceBeforeWithdraw + daToWithdraw) * 100) / 100;
-        const boostyDaJapanBeforeWithdraw = Math.round((boostyDaJapanNet / Math.max(0.5, 1 - fees.boostyWithdraw / 100)) * 100) / 100;
+        const boostyJapanBeforeWithdraw = boostyJapanCalc.gross > 0
+          ? Math.round((boostyJapanCalc.net / Math.max(0.5, 1 - fees.boostyWithdraw / 100)) * 100) / 100
+          : 0;
+        const daJapanBeforeWithdraw = daJapanCalc.gross > 0
+          ? Math.min(daJapanCalc.gross, Math.round((daJapanCalc.net / 0.981) * 100) / 100)
+          : 0;
+        const boostyDaJapanBeforeWithdraw = Math.round((boostyJapanBeforeWithdraw + daJapanBeforeWithdraw) * 100) / 100;
         const boostyDaSplittableBeforeWithdraw = Math.max(0, Math.round((boostyDaBalanceBeforeWithdraw - boostyDaJapanBeforeWithdraw) * 100) / 100);
 
         // 2. DonatePay (standalone manual withdrawal)
@@ -2599,6 +2606,7 @@
         const vkToWithdraw = vkCalc.gross; // VK Donut deducts 10% on payout/settlement
 
         const tributeJapanPayableNet = tributeCanWithdraw ? tributeJapanCalc.net : 0;
+        const totalJapanToWithdraw = Math.round((boostyDaJapanBeforeWithdraw + tributeJapanPayableNet) * 100) / 100;
         const totalJapanNetToAlex = Math.round((boostyDaJapanNet + tributeJapanPayableNet) * 100) / 100;
         const totalJapanGross = boostyDaJapanGross + tributeJapanCalc.gross;
 
@@ -2619,14 +2627,27 @@
         const autoNote = `Автовывод СБП (Boosty + DA): ${fmtHalfRub(boostyDaSplittableNet)}`;
         document.getElementById('splitTotalEachSub').textContent =
           `${manualSummary} · ${autoNote}` + (tributeCanWithdraw ? '' : ' · Tribute < 3 000 ₽');
-        document.getElementById('splitTotalJapanVal').textContent = fmtRubExact(totalJapanNetToAlex);
-        const tributeJapanSubPart = tributeJapanCalc.gross > 0
-          ? (tributeCanWithdraw
-              ? `Tribute: ${fmtRubExact(tributeJapanCalc.net)} (из ${fmtCur(tributeJapanCalc.gross, 'RUB')})`
-              : `Tribute: ${fmtRubExact(tributeJapanCalc.net)} не включено (вывод от 3 000 ₽)`)
-          : 'Tribute: 0 ₽';
-        document.getElementById('splitTotalJapanSub').textContent = totalJapanGross > 0
-          ? `Boosty/DA: ${fmtRubExact(boostyDaJapanNet)} (из ${fmtCur(boostyDaJapanGross, 'RUB')}) · ${tributeJapanSubPart}`
+        document.getElementById('splitTotalJapanVal').textContent = fmtRubExact(totalJapanToWithdraw);
+        const japanNetLineEl = document.getElementById('splitTotalJapanNet');
+        if (japanNetLineEl) {
+          japanNetLineEl.textContent = `На руки чистыми: ${fmtRubExact(totalJapanNetToAlex)}`;
+        }
+        const japanParts = [];
+        if (boostyDaJapanGross > 0) {
+          const srcLabel = (boostyJapanCalc.gross > 0 && daJapanCalc.gross > 0)
+            ? 'Boosty + DA'
+            : (boostyJapanCalc.gross > 0 ? 'Boosty' : 'DonationAlerts');
+          japanParts.push(`Автовывод ${srcLabel} (СБП): ${fmtRubExact(boostyDaJapanBeforeWithdraw)} → перевести с карты ${fmtRubExact(boostyDaJapanNet)}`);
+        }
+        if (tributeJapanCalc.gross > 0) {
+          if (tributeCanWithdraw) {
+            japanParts.push(`Вручную из Tribute: вывести ${fmtRubExact(tributeJapanCalc.net)} (чистыми ${fmtRubExact(tributeJapanCalc.net)})`);
+          } else {
+            japanParts.push(`Tribute: ${fmtRubExact(tributeJapanCalc.net)} не включено (ручной вывод от 3 000 ₽)`);
+          }
+        }
+        document.getElementById('splitTotalJapanSub').textContent = japanParts.length
+          ? japanParts.join(' · ')
           : 'Целевых донатов на Японию за месяц нет';
 
         const boostySourceNote = boostySubGross > 0
@@ -2648,9 +2669,10 @@
                 <div class="split-gross-note">${useBoostyFact ? ('По статистике Boosty: ' + fmtRubExact(boostyFactAfterService) + ' · MRR для справки: ' + fmtCur(boostySubGross, 'RUB')) : ('Boosty грязными: ' + fmtCur(boostyTotalCalc.gross, 'RUB') + ' (MRR ' + fmtCur(boostySubGross, 'RUB') + ' + донаты ' + fmtCur(boostyDonMonth, 'RUB') + ')')}</div>
               </div>
               <div class="split-metric split-metric--japan">
-                <div class="split-metric-label">На Японию (чистыми, Алексу)</div>
-                <div class="split-metric-val">${fmtRubExact(boostyDaJapanNet)}</div>
-                <div class="split-metric-sub">${boostyDaJapanGross > 0 ? ('Грязными: ' + fmtCur(boostyDaJapanGross, 'RUB') + ' · после комиссий') : 'Целевых донатов за месяц нет'}</div>
+                <div class="split-metric-label">На Японию (Алексу)</div>
+                <div class="split-metric-val split-val-violet">${fmtRubExact(boostyDaJapanBeforeWithdraw)}</div>
+                <div class="split-metric-net-line">На руки: ${fmtRubExact(boostyDaJapanNet)}</div>
+                <div class="split-metric-sub">${boostyDaJapanGross > 0 ? ('Автовывод СБП · грязными: ' + fmtCur(boostyDaJapanGross, 'RUB')) : 'Целевых донатов за месяц нет'}</div>
               </div>
               <div class="split-metric split-metric--accent">
                 <div class="split-metric-label">Остаток Boosty + DA к разделу</div>
@@ -2782,9 +2804,10 @@
                 <div class="split-gross-note">Текущий остаток на счете (чистыми): ${fmtRubExact(tributeCurrentBalanceNet)}</div>
               </div>
               <div class="split-metric split-metric--japan">
-                <div class="split-metric-label">Целевые донаты на Японию (чистыми)</div>
-                <div class="split-metric-val">${fmtRubExact(tributeJapanCalc.net)}</div>
-                <div class="split-metric-sub">${tributeJapanCalc.gross > 0 ? ('Грязными: ' + fmtCur(tributeJapanCalc.gross, 'RUB') + ' · комиссия −' + fmtRubExact(tributeJapanCalc.fee) + (tributeCanWithdraw ? '' : ' · ждет вывода от 3 000 ₽')) : 'Целевых донатов за месяц нет'}</div>
+                <div class="split-metric-label">Целевые донаты на Японию</div>
+                <div class="split-metric-val split-val-violet">${fmtRubExact(tributeJapanCalc.net)}</div>
+                <div class="split-metric-net-line">На руки: ${fmtRubExact(tributeJapanCalc.net)}</div>
+                <div class="split-metric-sub">${tributeJapanCalc.gross > 0 ? ('Вручную из Tribute · грязными: ' + fmtCur(tributeJapanCalc.gross, 'RUB') + ' · комиссия −' + fmtRubExact(tributeJapanCalc.fee) + (tributeCanWithdraw ? '' : ' · ждет порога 3 000 ₽')) : 'Целевых донатов за месяц нет'}</div>
               </div>
               <div class="split-metric split-metric--accent">
                 <div class="split-metric-label">К разделу после вычета Японии</div>
