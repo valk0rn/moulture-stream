@@ -867,6 +867,57 @@ font-display: swap;
     .plan-block.is-collapsed .plan-block-toggle svg {
       transform: rotate(-90deg);
     }
+    .plan-bait-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fbbf24;
+      white-space: nowrap;
+    }
+    html[data-theme="light"] .plan-bait-badge {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(217, 119, 6, 0.35);
+      color: #b45309;
+    }
+    .plan-bait-cycle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      background: rgba(245, 158, 11, 0.12);
+      color: #fbbf24;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease);
+    }
+    .plan-bait-cycle-btn:hover {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: rgba(245, 158, 11, 0.60);
+    }
+    html[data-theme="light"] .plan-bait-cycle-btn {
+      background: rgba(245, 158, 11, 0.10);
+      border-color: rgba(217, 119, 6, 0.38);
+      color: #b45309;
+    }
+    html[data-theme="light"] .plan-bait-cycle-btn:hover {
+      background: rgba(245, 158, 11, 0.20);
+      border-color: rgba(180, 83, 9, 0.55);
+    }
+    .plan-block--donate-bait {
+      border-color: rgba(245, 158, 11, 0.28);
+    }
+    .plan-block--donate-bait .plan-block-head {
+      background: rgba(245, 158, 11, 0.06);
+    }
     .plan-block:focus-within {
       border-color: rgba(16, 185, 129, 0.55);
     }
@@ -2702,6 +2753,7 @@ font-display: swap;
 
       const ANNOUNCE_BLOCKS = [
         { id: 'announce_main', title: 'Анонс основной', checkLabel: 'Опубликовано' },
+        { id: 'announce_donate_bait', title: 'Сбор вопросов и донатов (ротация)', checkLabel: 'Опубликовано' },
         { id: 'announce_15m', title: 'Анонс за 15 минут до старта', checkLabel: 'Опубликовано' }
       ];
 
@@ -3136,23 +3188,271 @@ font-display: swap;
         );
       }
 
-      function buildAnnounceMainTemplate() {
+      function getAnnounceContext() {
         const main = state.upcomingMain;
+        const epNum = main ? extractEpisodeNumber(main.title) : (state.episodeKey && state.episodeKey.startsWith('ep_') ? state.episodeKey.slice(3) : '');
+        const epLabel = epNum ? ('№' + epNum) : '№[номер]';
         const d = (main && main.date) ? parseIsoLocal(main.date) : null;
         const prep = (d && d.getDay() === 2) ? 'во ' : 'в ';
         const dateStr = (main && main.date) ? formatRussianAccDateNoYear(main.date) : '[день недели], [ДД МЕСЯЦ]';
         const rawTime = (main && main.time) ? String(main.time).trim() : '';
         const cleanTime = rawTime.replace(/\s*мск\.?$/i, '').trim();
         const timeStr = cleanTime || '[ВРЕМЯ]';
-        return (
-          'Большая программа на этой неделе выйдет ' + prep + dateStr + ', в ' + timeStr + ' мск (UTC+3). Традиционные 2,5–3 часа онлайна и после них сеанс в грайндхаусе.\n\n' +
-          'Передача будет транслироваться на четырех площадках: YouTube, VK Видео, Twitch и в телеграме.\n\n' +
-          '❇️ Алекс и Валерий ждут ваши вопросы о Японии и ее массовой культуре, советы, предложения, пожелания, задания для гаданий по книжкам и просто донаты (от 200 ₽). Заранее с благодарностью принимаем вопросы:\n\n' +
-          '▸ Tribute (Telegram, зарубежные карты) https://web.tribute.tg/l/Gt\n\n' +
-          '▸ DonatePay (РФ, СБП) https://new.donatepay.ru/@moulture\n\n' +
-          '▸ DonationAlerts (РФ, СБП) https://www.donationalerts.com/r/moulture\n\n' +
-          '📸 Фото «как я смотрю Мультур» можно закидывать прямо в ответы к этому посту.'
-        );
+        const links =
+          'Поддержать эфир и задать вопрос (от 200 ₽):\n' +
+          '▸ DonatePay (РФ, СБП) https://new.donatepay.ru/@moulture\n' +
+          '▸ DonationAlerts (РФ, СБП) https://www.donationalerts.com/r/moulture\n' +
+          '▸ Tribute (Telegram, зарубежные карты) https://web.tribute.tg/l/Gt';
+        const streamLinks =
+          '- YouTube • VK Видео • Twitch • Телеграм\n\n' +
+          'https://www.youtube.com/moulture ЖЖЖ\n\n' +
+          'https://twitch.tv/moulture\n\n' +
+          'https://live.vkvideo.ru/moulture\n\n' +
+          'https://t.me/moulture';
+        return { epNum, epLabel, prep, dateStr, timeStr, links, streamLinks };
+      }
+
+      const ANNOUNCE_MAIN_VARIANTS = [
+        {
+          id: 'classic',
+          label: 'Классический',
+          build: function (ctx) {
+            return (
+              'Большая программа ' + ctx.epLabel + ' на этой неделе выйдет ' + ctx.prep + ctx.dateStr + ', в ' + ctx.timeStr + ' мск (UTC+3). Традиционные 2,5–3 часа живого онлайна, а сразу после — сеанс в «Грайндхаусе».\n\n' +
+              'Смотрим одновременно на четырех площадках: YouTube, VK Видео, Twitch и прямо здесь, в телеграме.\n\n' +
+              '📸 Фото для рубрики «Как я смотрю Мультур» можно закидывать прямо в ответы к этому посту.'
+            );
+          }
+        },
+        {
+          id: 'rubrics',
+          label: 'Через рубрики',
+          build: function (ctx) {
+            return (
+              (ctx.prep === 'во ' ? 'Во ' : 'В ') + ctx.dateStr + ', в ' + ctx.timeStr + ' мск (UTC+3) выходим в эфир ' + ctx.epLabel + ': новости японской поп-культуры, «Что я видел», «Артефакт», викторина и ваши вопросы, а под занавес — ночной «Грайндхаус».\n\n' +
+              'Трансляция пойдет на YouTube, VK Видео, Twitch и в телеграме.\n\n' +
+              '📸 Ждем ваши снимки для рубрики «Как я смотрю Мультур» прямо в комментариях ниже.'
+            );
+          }
+        },
+        {
+          id: 'chat_invite',
+          label: 'Приглашение в чат',
+          build: function (ctx) {
+            return (
+              'Освобождайте вечер: ' + ctx.prep + ctx.dateStr + ', в ' + ctx.timeStr + ' мск (UTC+3) встречаемся в эфире ' + ctx.epLabel + ' программы «Корнеев и Лапшин». Как всегда, 2,5–3 часа разговоров в прямом эфире и продолжение в «Грайндхаусе» для спонсоров.\n\n' +
+              'Подключайтесь там, где удобнее: YouTube, VK Видео, Twitch или телеграм.\n\n' +
+              '📸 А фото «Как я смотрю Мультур» смело прикрепляйте в комментариях к этому посту.'
+            );
+          }
+        },
+        {
+          id: 'short_poster',
+          label: 'Короткая афиша',
+          build: function (ctx) {
+            return (
+              'Афиша недели: большой номерной эфир ' + ctx.epLabel + ' — ' + ctx.prep + ctx.dateStr + ', старт в ' + ctx.timeStr + ' мск (UTC+3). В программе 2,5–3 часа онлайна, а следом — показ в «Грайндхаусе».\n\n' +
+              'Площадки прежние: YouTube, VK Видео, Twitch и телеграм.\n\n' +
+              '📸 Делитесь кадрами «Как я смотрю Мультур» в ответах к анонсу — самые атмосферные покажем в начале выпуска.'
+            );
+          }
+        },
+        {
+          id: 'hosts_duo',
+          label: 'Дуэт ведущих',
+          build: function (ctx) {
+            return (
+              'Валерий и Алекс снова в сборе: эфир ' + ctx.epLabel + ' стартует ' + ctx.prep + ctx.dateStr + ', в ' + ctx.timeStr + ' мск (UTC+3). Пообщаемся 2,5–3 часа в прямом эфире, а потом отправимся смотреть кино в «Грайндхаус».\n\n' +
+              'Эфир пройдет на четырех площадках: YouTube, VK Видео, Twitch и в телеграме.\n\n' +
+              '📸 Снимки для рубрики «Как я смотрю Мультур» кидайте прямо под этим постом.'
+            );
+          }
+        },
+        {
+          id: 'weekend_plans',
+          label: 'Планы на выходные',
+          build: function (ctx) {
+            return (
+              'Намечаем планы на выходные: ' + ctx.prep + ctx.dateStr + ', в ' + ctx.timeStr + ' мск (UTC+3) запускаем выпуск ' + ctx.epLabel + '. Впереди 2,5–3 часа новостей, впечатлений и общения в чате, а после основного эфира — традиционный «Грайндхаус».\n\n' +
+              'Смотреть можно на YouTube, VK Видео, Twitch и в телеграме.\n\n' +
+              '📸 Если хотите попасть в рубрику «Как я смотрю Мультур», присылайте фото в ответы к этому посту.'
+            );
+          }
+        }
+      ];
+
+      const DONATE_BAIT_VARIANTS = [
+        {
+          id: 'friday_plan',
+          label: 'План в пятницу',
+          build: function (ctx) {
+            return (
+              'План эфира ' + ctx.epLabel + ' мы собираем в пятницу — и ваши вопросы могут попасть в него первыми.\n\n' +
+              '[По желанию — живая зацепка недели в 1 строку, например: На этой неделе особенно хочется обсудить ... / или удалите эту строку]\n\n' +
+              'Если прислать вопрос заранее, до вечера пятницы, мы с Алексом успеем поднять детали, подобрать картинки и разобрать его подробно, а не экспромтом в прямом эфире. Ждем ' + ctx.prep + ctx.dateStr + ', в ' + ctx.timeStr + ' мск.\n\n' +
+              ctx.links
+            );
+          }
+        },
+        {
+          id: 'book_fortune',
+          label: 'Гадание по книгам',
+          build: function (ctx) {
+            return (
+              'Давно не доставали с полки [выберите одну из 4 книг: «Манга и философия» / «Тайны аниме» / «Евангелион: Ранобэ» / «Безумное малабарское чаепитие»] — давайте погадать в эфире ' + ctx.epLabel + '!\n\n' +
+              'Если хотите личное предсказание или ответ на житейский вопрос ' + ctx.prep + ctx.dateStr + ', можно закинуть заказ заранее: просто напишите в донате книгу, страницу и строку сверху или снизу.\n\n' +
+              'А заодно принимаем любые вопросы про Японию, аниме и мангу — всё, что придет до вечера пятницы, успеем подготовить с картинками.\n\n' +
+              ctx.links
+            );
+          }
+        },
+        {
+          id: 'vod_viewers',
+          label: 'Для зрителей в записи',
+          build: function (ctx) {
+            return (
+              'Смотрите «Мультур» обычно в записи — в воскресенье или в дороге на неделе? Вы всё равно можете задать вопрос в эфир ' + ctx.epLabel + ' заранее.\n\n' +
+              'Донаты у нас работают 24/7, а не только во время стрима. Присылайте вопрос или заказ на гадание по книгам до вечера пятницы — мы разберем его ' + ctx.prep + ctx.dateStr + ' с подготовленными слайдами, а в описании к записи сразу поставим тайм-код, чтобы вы легко нашли ответ.\n\n' +
+              ctx.links
+            );
+          }
+        },
+        {
+          id: 'showcase_incoming',
+          label: 'Витрина: уже есть вопрос',
+          build: function (ctx) {
+            return (
+              'К эфиру ' + ctx.epLabel + ' уже пришел любопытный вопрос про [тема уже пришедшего вопроса в 3–5 словах] — прямо сейчас подбираем под него картинки и факты.\n\n' +
+              'Если хотите, чтобы ваш вопрос тоже попал в подготовленный блок (а не в быстрый экспромт под занавес стрима), успевайте закинуть его до вечера пятницы. Встречаемся ' + ctx.prep + ctx.dateStr + ', в ' + ctx.timeStr + ' мск.\n\n' +
+              ctx.links
+            );
+          }
+        },
+        {
+          id: 'prev_episode_proof',
+          label: 'Пример из прошлого эфира',
+          build: function (ctx) {
+            return (
+              'В прошлом выпуске нас заранее спросили про [тема удачного вопроса прошлого эфира] — и благодаря тому, что вопрос пришел на неделе, получился целый мини-разбор со слайдами: [ссылка на тайм-код прошлого эфира].\n\n' +
+              'К эфиру ' + ctx.epLabel + ' (' + ctx.dateStr + ', ' + ctx.timeStr + ' мск) тоже открыта приемная: присылайте сложные вопросы, наводки или задания на гадание по 4 книгам до вечера пятницы, чтобы мы успели как следует подготовиться.\n\n' +
+              ctx.links
+            );
+          }
+        },
+        {
+          id: 'friday_backstage',
+          label: 'Пятничный бэкстейдж / кружок',
+          build: function (ctx) {
+            return (
+              '[К этому посту хорошо прикрепить фото стола/книг подготовки или записать 15-секундный кружок в телеграме]\n\n' +
+              'Садимся с Алексом собирать план и слайды к эфиру ' + ctx.epLabel + ' (' + ctx.dateStr + ', ' + ctx.timeStr + ' мск). Если хотите успеть закинуть вопрос с подготовкой или погадать по книгам — еще есть время до [18:00 / вечера сегодня].\n\n' +
+              ctx.links
+            );
+          }
+        }
+      ];
+
+      const ANNOUNCE_15M_VARIANTS = [
+        {
+          id: 'classic_tea',
+          label: 'Чай и чат',
+          build: function (ctx) {
+            return 'Через 15 минут запускаем большой эфир ' + ctx.epLabel + ' — заваривайте чай, устраивайтесь поудобнее и заходите в чат!\n\n' + ctx.streamLinks;
+          }
+        },
+        {
+          id: 'mics_slides',
+          label: 'Слайды и микрофоны',
+          build: function (ctx) {
+            return 'Микрофоны проверены, слайды на месте — ровно через 15 минут выходим в эфир ' + ctx.epLabel + '. Добро пожаловать!\n\n' + ctx.streamLinks;
+          }
+        },
+        {
+          id: 'program_preview',
+          label: 'Про программу',
+          build: function (ctx) {
+            return 'До старта эфира ' + ctx.epLabel + ' осталось 15 минут: впереди 2,5–3 часа новостей, обзоров, артефактов и ваших вопросов, а после — «Грайндхаус».\n\n' + ctx.streamLinks;
+          }
+        },
+        {
+          id: 'short_punchy',
+          label: 'Короткий старт',
+          build: function (ctx) {
+            return '15 минут до начала! Включаем камеры, открываем чат и стартуем выпуск ' + ctx.epLabel + ' программы «Корнеев и Лапшин».\n\n' + ctx.streamLinks;
+          }
+        },
+        {
+          id: 'cozy_quarter',
+          label: 'Четверть часа',
+          build: function (ctx) {
+            return 'Через четверть часа начинаем большой эфир ' + ctx.epLabel + '. Подключайтесь на любой удобной площадке — скоро увидимся!\n\n' + ctx.streamLinks;
+          }
+        },
+        {
+          id: 'countdown',
+          label: 'Обратный отсчет',
+          build: function (ctx) {
+            return 'Обратный отсчет пошел: через 15 минут выходим на связь в эфире ' + ctx.epLabel + '. Несите чай, закуски и хорошее настроение!\n\n' + ctx.streamLinks;
+          }
+        }
+      ];
+
+      const ANNOUNCE_VARIANT_MAP = {
+        announce_main: ANNOUNCE_MAIN_VARIANTS,
+        announce_donate_bait: DONATE_BAIT_VARIANTS,
+        announce_15m: ANNOUNCE_15M_VARIANTS
+      };
+
+      function getAnnounceDefaultIndex(blockId) {
+        const list = ANNOUNCE_VARIANT_MAP[blockId];
+        if (!list || !list.length) return 0;
+        const main = state.upcomingMain;
+        let num = main ? Number(extractEpisodeNumber(main.title)) : NaN;
+        if (isNaN(num) && state.episodeKey && state.episodeKey.startsWith('ep_')) {
+          num = Number(state.episodeKey.slice(3));
+        }
+        const total = list.length;
+        if (!isNaN(num) && isFinite(num)) {
+          return ((num % total) + total) % total;
+        }
+        return 0;
+      }
+
+      function getAnnounceActiveIndex(blockId, ep) {
+        const list = ANNOUNCE_VARIANT_MAP[blockId];
+        if (!list || !list.length) return 0;
+        const total = list.length;
+        if (ep && ep.announceVariantIdx && typeof ep.announceVariantIdx[blockId] === 'number' && !isNaN(ep.announceVariantIdx[blockId])) {
+          return ((ep.announceVariantIdx[blockId] % total) + total) % total;
+        }
+        if (blockId === 'announce_donate_bait' && ep && typeof ep.donateBaitIdx === 'number' && !isNaN(ep.donateBaitIdx)) {
+          return ((ep.donateBaitIdx % total) + total) % total;
+        }
+        return getAnnounceDefaultIndex(blockId);
+      }
+
+      function buildRotatingAnnounceTemplate(blockId, forcedIdx) {
+        const list = ANNOUNCE_VARIANT_MAP[blockId];
+        if (!list || !list.length) return '';
+        const total = list.length;
+        const ep = state.episodes && state.episodeKey ? state.episodes[state.episodeKey] : null;
+        const idx = (typeof forcedIdx === 'number' && !isNaN(forcedIdx))
+          ? (((forcedIdx % total) + total) % total)
+          : getAnnounceActiveIndex(blockId, ep);
+        const variant = list[idx] || list[0];
+        return variant.build(getAnnounceContext());
+      }
+
+      function buildAnnounceMainTemplate(forcedIdx) {
+        return buildRotatingAnnounceTemplate('announce_main', forcedIdx);
+      }
+
+      function buildAnnounceDonateBaitTemplate(forcedIdx) {
+        return buildRotatingAnnounceTemplate('announce_donate_bait', forcedIdx);
+      }
+
+      function buildAnnounce15mTemplate(forcedIdx) {
+        return buildRotatingAnnounceTemplate('announce_15m', forcedIdx);
       }
 
       const BLOCK_CHECKLIST_MATCHERS = {
@@ -3173,6 +3473,7 @@ font-display: swap;
         artifact: [/артефакт/i],
         qa_intro: [/ответы\s+на\s+вопросы/i],
         announce_main: [/анонс\s+эфира\s+для\s+соцсетей/i],
+        announce_donate_bait: [/сбор\s+вопросов|пост\s+про\s+донаты/i],
         announce_15m: [/анонс.*(?:скором\s+старте|за\s+15\s+мин)/i, /за\s+15\s+минут/i]
       };
 
@@ -3443,13 +3744,8 @@ font-display: swap;
         quiz_5: 'ВК: Пятый заключительный раунд!',
         farewell: buildFarewellTemplate,
         announce_main: buildAnnounceMainTemplate,
-        announce_15m:
-          'Через 15 минут запускаем большой эфир недели, добро пожаловать!\n\n' +
-          '- YouTube • VK Видео • Twitch • Телеграм\n\n' +
-          'https://www.youtube.com/moulture ЖЖЖ\n\n' +
-          'https://twitch.tv/moulture\n\n' +
-          'https://live.vkvideo.ru/moulture\n\n' +
-          'https://t.me/moulture'
+        announce_donate_bait: buildAnnounceDonateBaitTemplate,
+        announce_15m: buildAnnounce15mTemplate
       };
 
       const state = {
@@ -4165,6 +4461,7 @@ font-display: swap;
         if (blockId === 'review') return ' plan-block--review';
         if (blockId === 'artifact') return ' plan-block--artifact';
         if (blockId === 'qa_intro') return ' plan-block--qa';
+        if (blockId === 'announce_donate_bait') return ' plan-block--donate-bait';
         return '';
       }
 
@@ -4188,8 +4485,19 @@ font-display: swap;
                     '</span>'
                   : '') +
                 '<span class="plan-block-title">' + esc(title) + '</span>' +
+                (ANNOUNCE_VARIANT_MAP[b.id]
+                  ? (function () {
+                      const list = ANNOUNCE_VARIANT_MAP[b.id];
+                      const idx = getAnnounceActiveIndex(b.id, ep);
+                      const v = list[idx] || list[0];
+                      return '<span class="plan-bait-badge" title="Вариант подбирается автоматически по номеру эфира">Вариант ' + (idx + 1) + '/' + list.length + ': ' + esc(v.label) + '</span>';
+                    })()
+                  : '') +
               '</div>' +
               '<div class="plan-block-right">' +
+                (ANNOUNCE_VARIANT_MAP[b.id]
+                  ? '<button type="button" class="plan-bait-cycle-btn" data-cycle-announce-variant="' + esc(b.id) + '" title="Переключить на следующий вариант подачи">↻ Другой вариант</button>'
+                  : '') +
                 (BLOCK_CHECKLIST_MATCHERS[b.id]
                   ? (function () {
                       const linked = findLinkedChecklistItem(b.id, ep);
@@ -4668,7 +4976,31 @@ font-display: swap;
           }
           return;
         }
-        if (e.target.closest('[data-drag-handle], [data-block-check-wrap]')) return;
+        const cycleAnnBtn = e.target.closest('[data-cycle-announce-variant]');
+        if (cycleAnnBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          const bid = cycleAnnBtn.getAttribute('data-cycle-announce-variant');
+          const list = ANNOUNCE_VARIANT_MAP[bid];
+          if (!list || !list.length) return;
+          const ep = getCurrentEpisodeData();
+          if (!ep.announceVariantIdx || typeof ep.announceVariantIdx !== 'object') ep.announceVariantIdx = {};
+          const total = list.length;
+          const nextIdx = (getAnnounceActiveIndex(bid, ep) + 1) % total;
+          ep.announceVariantIdx[bid] = nextIdx;
+          if (bid === 'announce_donate_bait') ep.donateBaitIdx = nextIdx;
+          ep.texts[bid] = buildRotatingAnnounceTemplate(bid, nextIdx);
+          ep.edited[bid] = false;
+          ep.blockUpdatedAt[bid] = new Date().toISOString();
+          state.dirty = true;
+          pinCurrentEpisode();
+          savePlanState(true);
+          renderNumberedBlocks();
+          const v = list[nextIdx] || list[0];
+          showToast('Вариант ' + (nextIdx + 1) + '/' + total + ': ' + v.label);
+          return;
+        }
+        if (e.target.closest('[data-drag-handle], [data-block-check-wrap], [data-cycle-announce-variant]')) return;
         const toggleEl = e.target.closest('[data-toggle-block]');
         if (!toggleEl) return;
         const bid = toggleEl.dataset.toggleBlock;
