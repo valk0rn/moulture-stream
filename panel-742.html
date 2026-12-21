@@ -124,11 +124,12 @@
           <div class="kpi-cell">
             <div class="kpi-label">Всего собрано</div>
             <div id="kpiTotalRub" class="kpi-val green">0 ₽</div>
+            <div class="kpi-sub">Грязными за все время</div>
           </div>
           <div class="kpi-cell">
-            <div class="kpi-label">За текущий месяц</div>
+            <div class="kpi-label">За текущий месяц (чистыми)</div>
             <div id="kpiMonthRub" class="kpi-val sky">0 ₽</div>
-            <div id="kpiMonthSub" class="kpi-sub">Донаты + подписки Boosty</div>
+            <div id="kpiMonthSub" class="kpi-sub">После комиссий · донаты + подписки</div>
           </div>
           <div class="kpi-cell">
             <div class="kpi-label">Списано выводов</div>
@@ -138,11 +139,12 @@
           <div class="kpi-cell">
             <div class="kpi-label">Поступило на руки</div>
             <div id="kpiReceivedRub" class="kpi-val green">0 ₽</div>
+            <div class="kpi-sub">Фактически на карту</div>
           </div>
           <div class="kpi-cell">
-            <div class="kpi-label">Остаток на площадках</div>
+            <div class="kpi-label">Остаток на площадках (чистыми ≈)</div>
             <div id="kpiBalanceRub" class="kpi-val">0 ₽</div>
-            <div id="kpiCountSub" class="kpi-sub">Всего донатов: 0</div>
+            <div id="kpiCountSub" class="kpi-sub">В базе (грязными): 0 ₽ · Донатов: 0</div>
           </div>
         </div>
 
@@ -612,8 +614,8 @@
 
           <div class="split-fact-bar" id="splitBoostyFactBar">
             <div class="split-fact-label">
-              <strong>Факт из статистики Boosty (после комиссии сервиса, ₽)</strong>
-              <span id="splitBoostyFactHint">Если пусто — считается прогноз по MRR за весь месяц. Впиши сумму со страницы статистики Boosty, чтобы делить по факту.</span>
+              <strong>Фактическая сумма из статистики Boosty (после комиссии сервиса, ₽)</strong>
+              <span id="splitBoostyFactHint">Если пусто — считается прогноз по MRR за весь месяц. Впиши фактическую сумму со страницы статистики Boosty.</span>
             </div>
             <div class="split-fact-controls">
               <input id="splitBoostyFactInput" type="number" step="0.01" min="0" placeholder="Например: 30000" aria-label="Фактическая сумма из статистики Boosty" />
@@ -635,7 +637,7 @@
               <div class="split-fee-field">
                 <label for="feeBoostyWithdraw">Boosty только вывод (%)</label>
                 <input id="feeBoostyWithdraw" type="number" step="0.1" min="0" max="50" />
-                <div class="split-fee-hint">Для «Факта из статистики»: СБП 1.9% + 20 ₽/день (~2.7%)</div>
+                <div class="split-fee-hint">Для «Фактической суммы»: СБП 1.9% + 20 ₽/день (~2.7%)</div>
               </div>
               <div class="split-fee-field">
                 <label for="feeDA">DonationAlerts (%)</label>
@@ -2125,6 +2127,7 @@
             const cur = loadSplitFees();
             cur[key] = Math.round(v * 10) / 10;
             saveSplitFees(cur);
+            renderSummary();
             renderSplitTab();
           });
         }
@@ -2133,6 +2136,7 @@
           resetBtn.addEventListener('click', () => {
             saveSplitFees({ ...DEFAULT_SPLIT_FEES });
             syncSplitFeeInputs({ ...DEFAULT_SPLIT_FEES });
+            renderSummary();
             renderSplitTab();
           });
         }
@@ -2148,6 +2152,7 @@
               if (!Number.isFinite(v) || v < 0) return;
               setBoostyFactForMonth(sel.ym, v);
             }
+            renderSummary();
             renderSplitTab();
           });
         }
@@ -2157,6 +2162,7 @@
             const sel = getSplitMonthSelection();
             setBoostyFactForMonth(sel.ym, 0);
             if (factInput) factInput.value = '';
+            renderSummary();
             renderSplitTab();
           });
         }
@@ -2237,8 +2243,8 @@
         if (factClearEl) factClearEl.classList.toggle('hidden', !useBoostyFact);
         if (factHintEl) {
           factHintEl.textContent = useBoostyFact
-            ? `Активен расчет по факту (${fmtRubExact(boostyFactAfterService)}): вычитается только вывод СБП (${fees.boostyWithdraw}%) и «Япония».`
-            : 'Если пусто — считается прогноз по MRR за весь месяц. Впиши сумму со страницы статистики Boosty, чтобы делить по факту.';
+            ? `Учтена фактическая сумма (${fmtRubExact(boostyFactAfterService)}): вычитается только вывод СБП (${fees.boostyWithdraw}%) и «Япония».`
+            : 'Если пусто — считается прогноз по MRR за весь месяц. Впиши фактическую сумму со страницы статистики Boosty.';
         }
 
         const boostySub = getBoostyPaidSubInfo();
@@ -2299,11 +2305,11 @@
           <div class="split-card">
             <div class="split-card-head">
               <h3 class="split-card-title">1. Boosty</h3>
-              <span class="split-card-meta">${useBoostyFact ? ('Факт из статистики Boosty · вывод СБП ' + fees.boostyWithdraw + '%') : (esc(boostySourceNote) + ' · прогноз, комиссия ' + fees.boosty + '%')}</span>
+              <span class="split-card-meta">${useBoostyFact ? ('Фактическая сумма из статистики Boosty · вывод СБП ' + fees.boostyWithdraw + '%') : (esc(boostySourceNote) + ' · прогноз, комиссия ' + fees.boosty + '%')}</span>
             </div>
             <div class="split-metrics-row">
               <div class="split-metric">
-                <div class="split-metric-label">${useBoostyFact ? 'Поступило на карту с Boosty (факт)' : 'Поступило на Boosty (прогноз чистыми)'}</div>
+                <div class="split-metric-label">${useBoostyFact ? 'Поступило на карту с Boosty (фактическая сумма)' : 'Поступило на Boosty (прогноз чистыми)'}</div>
                 <div class="split-metric-val">${fmtRubExact(boostyTotalCalc.net)}</div>
                 <div class="split-metric-sub">${useBoostyFact ? ('По статистике Boosty: ' + fmtRubExact(boostyFactAfterService) + ' · вывод −' + fmtRubExact(boostyTotalCalc.fee)) : ('Грязными: ' + fmtCur(boostyTotalCalc.gross, 'RUB') + ' · комиссия −' + fmtRubExact(boostyTotalCalc.fee))}</div>
                 <div class="split-gross-note">${useBoostyFact ? ('Для справки MRR за весь месяц: ' + fmtCur(boostySubGross, 'RUB') + ' · Донаты: ' + fmtCur(boostyDonMonth, 'RUB')) : ('Подписки MRR: ' + fmtCur(boostySubGross, 'RUB') + ' · Донаты: ' + fmtCur(boostyDonMonth, 'RUB'))}</div>
@@ -2438,9 +2444,12 @@
         const now = new Date();
         const curMonth = now.getMonth();
         const curYear = now.getFullYear();
+        const curYm = curYear + '-' + String(curMonth + 1).padStart(2, '0');
+        const fees = loadSplitFees();
 
         let totalRub = 0;
-        let monthRub = 0;
+        let monthDonGross = 0;
+        const monthByPlat = { Boosty: 0, DonationAlerts: 0, DonatePay: 0, VK: 0, Tribute: 0, Other: 0 };
         const byPlat = {};
         PLATFORMS.forEach(p => byPlat[p.name] = { sum: 0, count: 0 });
         const byAuthor = {};
@@ -2449,17 +2458,23 @@
         for (const d of state.donations) {
           const isRub = (d.currency || 'RUB').toUpperCase() === 'RUB';
           const val = isRub ? (Number(d.amount) || 0) : 0;
+          const plat = String(d.platform || '').trim();
           const isReconcile = String(d.source || '').toLowerCase() === 'reconciliation';
           totalRub += val;
-          if (!byPlat[d.platform]) byPlat[d.platform] = { sum: 0, count: 0 };
-          byPlat[d.platform].sum += val;
+          if (!byPlat[plat]) byPlat[plat] = { sum: 0, count: 0 };
+          byPlat[plat].sum += val;
 
           if (!isReconcile) {
             realDonationCount += 1;
-            byPlat[d.platform].count += 1;
+            byPlat[plat].count += 1;
             const dt = new Date(d.date);
             if (!isNaN(dt) && dt.getMonth() === curMonth && dt.getFullYear() === curYear) {
-              monthRub += val;
+              monthDonGross += val;
+              if (Object.prototype.hasOwnProperty.call(monthByPlat, plat)) {
+                monthByPlat[plat] += val;
+              } else {
+                monthByPlat.Other += val;
+              }
             }
             const key = (d.author || 'Аноним').trim();
             if (!byAuthor[key]) byAuthor[key] = { name: key, sum: 0, count: 0 };
@@ -2473,25 +2488,70 @@
         const receivedRub = rubWithdrawals.reduce((acc, w) => acc + (w.receivedAmount !== undefined ? Number(w.receivedAmount) : Number(w.amount) || 0), 0);
         const feesRub = Math.max(0, withdrawnRub - receivedRub);
 
+        const withdrawnByPlat = {};
+        for (const w of rubWithdrawals) {
+          const p = String(w.platform || '').trim();
+          withdrawnByPlat[p] = (withdrawnByPlat[p] || 0) + (Number(w.amount) || 0);
+        }
+
+        // Net current month (synchronized with "Делим выручку" commissions & optional Boosty actual figure)
         const boostySub = getBoostyPaidSubInfo();
         const vkDonutSub = getVkDonutSubInfo();
-        const monthTotalWithSubs = monthRub + boostySub.rub + vkDonutSub.rub;
+        const boostyFactCur = getBoostyFactForMonth(curYm);
+        const useBoostyFactCur = boostyFactCur > 0;
+
+        const boostyMonthNet = useBoostyFactCur
+          ? applyFee(boostyFactCur, fees.boostyWithdraw).net
+          : applyFee(boostySub.rub + monthByPlat.Boosty, fees.boosty).net;
+        const daMonthNet = applyFee(monthByPlat.DonationAlerts, fees.da).net;
+        const dpMonthNet = applyFee(monthByPlat.DonatePay, fees.dp).net;
+        const vkMonthNet = applyFee(monthByPlat.VK + vkDonutSub.rub, fees.vk).net;
+        const tributeMonthNet = applyFee(monthByPlat.Tribute, fees.tribute).net;
+
+        const monthNetTotal = Math.round((boostyMonthNet + daMonthNet + dpMonthNet + vkMonthNet + tributeMonthNet + monthByPlat.Other) * 100) / 100;
+        const monthGrossTotal = monthDonGross + boostySub.rub + vkDonutSub.rub;
+
+        // Net balance on platforms (estimated after commissions per platform)
+        const balanceGrossTotal = Math.max(0, totalRub - withdrawnRub);
+        const platFeeMap = {
+          Boosty: fees.boosty,
+          DonationAlerts: fees.da,
+          DonatePay: fees.dp,
+          VK: fees.vk
+        };
+        let balanceNetTotal = 0;
+        const allPlatNames = new Set([...Object.keys(byPlat), ...Object.keys(withdrawnByPlat)]);
+        for (const p of allPlatNames) {
+          const rawBal = Math.max(0, ((byPlat[p] && byPlat[p].sum) || 0) - (withdrawnByPlat[p] || 0));
+          if (rawBal <= 0) continue;
+          if (p === 'Tribute') {
+            const trMonthFee = applyFee(monthByPlat.Tribute, fees.tribute).fee;
+            balanceNetTotal += Math.max(0, rawBal - trMonthFee);
+          } else if (Object.prototype.hasOwnProperty.call(platFeeMap, p)) {
+            balanceNetTotal += applyFee(rawBal, platFeeMap[p]).net;
+          } else {
+            balanceNetTotal += rawBal;
+          }
+        }
+        balanceNetTotal = Math.round(balanceNetTotal * 100) / 100;
+
         document.getElementById('kpiTotalRub').textContent = fmtCur(totalRub, 'RUB');
-        document.getElementById('kpiMonthRub').textContent = fmtCur(monthTotalWithSubs, 'RUB');
+        document.getElementById('kpiMonthRub').textContent = fmtRubExact(monthNetTotal);
         const monthSubEl = document.getElementById('kpiMonthSub');
         if (monthSubEl) {
-          const subParts = [`Донаты: ${fmtCur(monthRub, 'RUB')}`];
-          if (boostySub.rub > 0) subParts.push(`Boosty: ${fmtCur(boostySub.rub, 'RUB')}`);
-          if (vkDonutSub.rub > 0) subParts.push(`VK Donut: ${fmtCur(vkDonutSub.rub, 'RUB')}`);
-          monthSubEl.textContent = (boostySub.rub > 0 || vkDonutSub.rub > 0)
-            ? subParts.join(' + ')
-            : (`Донаты: ${fmtCur(monthRub, 'RUB')} · подписки Boosty/VK не загружены`);
+          if (useBoostyFactCur) {
+            monthSubEl.textContent = `Boosty по фактической сумме · донаты${vkDonutSub.rub > 0 ? ' + VK Donut' : ''}`;
+          } else {
+            monthSubEl.textContent = (boostySub.rub > 0 || vkDonutSub.rub > 0)
+              ? `Грязными: ${fmtCur(monthGrossTotal, 'RUB')} (донаты + подписки)`
+              : `Грязными: ${fmtCur(monthDonGross, 'RUB')} · подписки Boosty/VK не загружены`;
+          }
         }
         document.getElementById('kpiWithdrawnRub').textContent = fmtCur(withdrawnRub, 'RUB');
         document.getElementById('kpiFeesSub').textContent = `Комиссии: ${fmtCur(feesRub, 'RUB')}`;
         document.getElementById('kpiReceivedRub').textContent = fmtCur(receivedRub, 'RUB');
-        document.getElementById('kpiBalanceRub').textContent = fmtCur(Math.max(0, totalRub - withdrawnRub), 'RUB');
-        document.getElementById('kpiCountSub').textContent = `Всего донатов: ${realDonationCount}`;
+        document.getElementById('kpiBalanceRub').textContent = fmtRubExact(balanceNetTotal);
+        document.getElementById('kpiCountSub').textContent = `В базе (грязными): ${fmtCur(balanceGrossTotal, 'RUB')} · Донатов: ${realDonationCount}`;
 
         const maxPlat = Math.max(1, ...PLATFORMS.map(p => byPlat[p.name].sum));
         document.getElementById('platformBars').innerHTML = PLATFORMS.map(p => {
