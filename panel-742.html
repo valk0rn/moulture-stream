@@ -557,6 +557,37 @@ tbody tr { transition: background-color 140ms var(--ease); }
 tbody tr:hover td { background: rgba(255, 255, 255, 0.025); }
 .num { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
 .msg-cell { max-width: 300px; color: #e0e7ff; word-break: break-word; }
+.restore-qa-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  padding: 3px 9px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  background: rgba(0, 126, 95, 0.16);
+  border: 1px solid rgba(0, 139, 104, 0.45);
+  color: #6ee7b7;
+  transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
+}
+.restore-qa-btn:hover {
+  background: rgba(0, 126, 95, 0.28);
+  border-color: rgba(0, 139, 104, 0.72);
+}
+.restore-qa-btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+html[data-theme="light"] .restore-qa-btn {
+  background: rgba(0, 117, 88, 0.11);
+  border-color: rgba(0, 117, 88, 0.38);
+  color: #065f46;
+}
+html[data-theme="light"] .restore-qa-btn:hover {
+  background: rgba(0, 117, 88, 0.20);
+}
 .form-grid {
 display: grid;
 grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
@@ -2483,37 +2514,6 @@ html[data-theme="light"] .goal-track {
   background: rgba(17, 10, 56, 0.13);
 }
 html[data-theme="light"] .goal-inline-select.has-goal,
-.restore-qa-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin-top: 6px;
-  padding: 3px 9px;
-  border-radius: 7px;
-  font-size: 11.5px;
-  font-weight: 700;
-  cursor: pointer;
-  background: rgba(0, 126, 95, 0.16);
-  border: 1px solid rgba(0, 139, 104, 0.45);
-  color: #6ee7b7;
-  transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
-}
-.restore-qa-btn:hover {
-  background: rgba(0, 126, 95, 0.28);
-  border-color: rgba(0, 139, 104, 0.72);
-}
-.restore-qa-btn:disabled {
-  opacity: 0.55;
-  cursor: wait;
-}
-html[data-theme="light"] .restore-qa-btn {
-  background: rgba(0, 117, 88, 0.11);
-  border-color: rgba(0, 117, 88, 0.38);
-  color: #065f46;
-}
-html[data-theme="light"] .restore-qa-btn:hover {
-  background: rgba(0, 117, 88, 0.20);
-}
 html[data-theme="light"] .ans-label.checked {
   color: #046c4e;
   border-color: rgba(4, 108, 78, 0.45);
@@ -4899,10 +4899,7 @@ html[data-theme="light"] #analyticsSection .an-cl-verdict.neg { color: #be123c; 
                 <td><span class="plat-tag ${bClass}"><span class="plat-dot"></span>${esc(d.platform)}</span></td>
                 <td><strong>${esc(d.author)}</strong></td>
                 <td class="num" style="color:var(--emerald);">${fmtCur(d.amount, d.currency)}</td>
-                <td class="msg-cell">
-                <div>${esc(d.message) || '<span style="opacity:.45;">—</span>'}</div>
-                ${String(d.message || '').trim() && d.answered ? `<button type="button" class="restore-qa-btn" data-id="${esc(d.id)}" title="Снять отметку «Отвечен» и вернуть вопрос в Q&A плана эфира">↩ Вернуть в план эфира</button>` : ''}
-              </td>
+                <td class="msg-cell">${esc(d.message) || '<span style="opacity:.45;">—</span>'}</td>
                 <td><button type="button" class="btn btn-sm goal-unmark-btn" data-id="${esc(d.id)}" title="Снять метку сбора">Снять метку</button></td>
               </tr>
             `;
@@ -4953,7 +4950,10 @@ html[data-theme="light"] #analyticsSection .an-cl-verdict.neg { color: #be123c; 
               <td><span class="plat-tag ${bClass}"><span class="plat-dot"></span>${esc(d.platform)}</span></td>
               <td><strong>${esc(d.author)}</strong></td>
               <td class="num" style="color:var(--emerald);">${fmtCur(d.amount, d.currency)}</td>
-              <td class="msg-cell">${esc(d.message) || '<span style="opacity:.45;">—</span>'}</td>
+              <td class="msg-cell">
+                <div>${esc(d.message) || '<span style="opacity:.45;">—</span>'}</div>
+                ${String(d.message || '').trim() && d.answered ? `<button type="button" class="restore-qa-btn" data-id="${esc(d.id)}" title="Снять отметку «Отвечен» и вернуть вопрос в Q&A плана эфира">↩ Вернуть в план эфира</button>` : ''}
+              </td>
               <td>
                 <select class="goal-inline-select goal-select ${currentGoal ? 'has-goal' : ''}" data-id="${esc(d.id)}" title="Выбрать целевой сбор">
                   ${optionsHtml}
