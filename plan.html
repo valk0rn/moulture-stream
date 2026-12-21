@@ -36,18 +36,21 @@
 .plan-bait-badge,
 .sp-badge{border:none}
 
-/* Inside .plan-block (Level-1 card): use surface tint + semantic left bar instead of nested box borders */
-.plan-qa-card{border:none;border-left:3px solid rgba(16,185,129,0.52);border-radius:10px;background:var(--surface-subtle)}
-html[data-theme="light"] .plan-qa-card{border:none;border-left:3px solid rgba(0,117,88,0.55);background:var(--surface-subtle)}
+/* Inside .plan-block: clean surface separation without borders or left bars */
+.plan-qa-card,
+html[data-theme="light"] .plan-qa-card{border:none;border-left:none;border-radius:10px;background:var(--surface-subtle)}
+.plan-qa-card-question,
+html[data-theme="light"] .plan-qa-card-question{border-left:none}
 
-/* Inside .sp-pane (Level-1 card): flatten nested item borders */
-.sp-q-item{border:none;border-left:3px solid transparent;border-radius:9px;background:var(--surface-subtle)}
+/* Inside .sp-pane: clean surface separation without borders or left bars */
+.sp-q-item{border:none;border-left:none;border-radius:9px;background:var(--surface-subtle)}
 .sp-q-item:hover{background:var(--surface-hover)}
 .sp-q-item.is-active,
-.sp-q-item.active{border:none;border-left:3px solid var(--accent);background:rgba(0,126,95,0.14)}
+.sp-q-item.active{border:none;border-left:none;background:rgba(0,126,95,0.18)}
+html[data-theme="light"] .sp-q-item.is-active,
+html[data-theme="light"] .sp-q-item.active{border:none;border-left:none;background:rgba(4,108,78,0.13)}
 .sp-color-slot{border:none;border-radius:8px;background:var(--surface-subtle)}
 .sp-color-slot:hover{background:var(--surface-hover)}
-
 </style>
 </head>
 <body>
