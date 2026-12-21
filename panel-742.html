@@ -3393,14 +3393,6 @@ html[data-theme="light"] #analyticsSection .an-cl-verdict.neg { color: #be123c; 
                 <option value="ALL">Все донаты</option>
               </select>
             </div>
-            <div>
-              <label for="filterCredits">Титры</label>
-              <select id="filterCredits">
-                <option value="ALL">Все записи</option>
-                <option value="NO">Ещё не в титрах</option>
-                <option value="YES">Уже в титрах</option>
-              </select>
-            </div>
             <div style="font-size:var(--text-sm); color:var(--muted); padding-bottom:10px; font-variant-numeric:tabular-nums;" id="filteredCount">0 записей</div>
           </div>
 
@@ -3414,7 +3406,6 @@ html[data-theme="light"] #analyticsSection .an-cl-verdict.neg { color: #be123c; 
                   <th>Сумма</th>
                   <th>Сообщение</th>
                   <th>Цель</th>
-                  <th>В титрах</th>
                   <th></th>
                 </tr>
               </thead>
@@ -4889,7 +4880,6 @@ html[data-theme="light"] #analyticsSection .an-cl-verdict.neg { color: #be123c; 
         const q = document.getElementById('searchInput').value.trim().toLowerCase();
         const plat = document.getElementById('filterPlatform').value;
         const goalF = document.getElementById('filterGoal').value;
-        const cred = document.getElementById('filterCredits').value;
         const goals = state.goals || [];
         const selectedFilterGoal = goalF.startsWith('GOAL:')
           ? goals.find(g => g.id === goalF.slice(5))
@@ -4900,8 +4890,6 @@ html[data-theme="light"] #analyticsSection .an-cl-verdict.neg { color: #be123c; 
           if (goalF === 'ANY_GOAL' && !String(d.goal || '').trim()) return false;
           if (goalF === 'NONE' && String(d.goal || '').trim()) return false;
           if (selectedFilterGoal && !donationMatchesGoal(d, selectedFilterGoal)) return false;
-          if (cred === 'YES' && !d.inCredits) return false;
-          if (cred === 'NO' && d.inCredits) return false;
           if (q) {
             const hay = `${d.author} ${d.message} ${d.platform} ${d.goal || ''}`.toLowerCase();
             if (!hay.includes(q)) return false;
@@ -4914,7 +4902,7 @@ html[data-theme="light"] #analyticsSection .an-cl-verdict.neg { color: #be123c; 
         document.getElementById('filteredCount').textContent = `Показано ${visible.length} из ${filtered.length}`;
         const tbody = document.getElementById('donationsTableBody');
         if (!filtered.length) {
-          tbody.innerHTML = '<tr><td colspan="8" style="color:var(--muted);">Записей не найдено</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="7" style="color:var(--muted);">Записей не найдено</td></tr>';
           return;
         }
         tbody.innerHTML = visible.map(d => {
@@ -4938,15 +4926,12 @@ html[data-theme="light"] #analyticsSection .an-cl-verdict.neg { color: #be123c; 
                 </select>
               </td>
               <td>
-                <input type="checkbox" class="cred-toggle" data-id="${esc(d.id)}" ${d.inCredits ? 'checked' : ''} style="width:17px; height:17px; accent-color:var(--accent); cursor:pointer;" />
-              </td>
-              <td>
                 <button type="button" class="btn btn-danger btn-sm del-don" data-id="${esc(d.id)}" title="Удалить">✕</button>
               </td>
             </tr>
           `;
         }).join('') + (filtered.length > limit
-          ? `<tr><td colspan="8" style="text-align:center; padding:16px;"><button type="button" id="loadMoreDonBtn" class="btn">Показать ещё (+100 из ${filtered.length - limit})</button></td></tr>`
+          ? `<tr><td colspan="7" style="text-align:center; padding:16px;"><button type="button" id="loadMoreDonBtn" class="btn">Показать ещё (+100 из ${filtered.length - limit})</button></td></tr>`
           : '');
         const moreBtn = document.getElementById('loadMoreDonBtn');
         if (moreBtn) moreBtn.addEventListener('click', () => { state.donLimit = limit + 100; renderDonationsTable(); });
@@ -5515,7 +5500,7 @@ html[data-theme="light"] #analyticsSection .an-cl-verdict.neg { color: #be123c; 
         document.getElementById('loginView').classList.remove('hidden');
       });
 
-      ['searchInput', 'filterPlatform', 'filterGoal', 'filterCredits'].forEach(id => {
+      ['searchInput', 'filterPlatform', 'filterGoal'].forEach(id => {
         document.getElementById(id).addEventListener('input', renderDonationsTable);
         document.getElementById(id).addEventListener('change', renderDonationsTable);
       });
@@ -5590,15 +5575,6 @@ html[data-theme="light"] #analyticsSection .an-cl-verdict.neg { color: #be123c; 
       });
 
       document.getElementById('donationsTableBody').addEventListener('change', async (e) => {
-        if (e.target.classList.contains('cred-toggle')) {
-          try {
-            await apiPost({ action: 'toggleCredits', id: e.target.dataset.id, inCredits: e.target.checked });
-            toast(e.target.checked ? 'Отмечено для титров' : 'Отметка снята');
-          } catch (ex) {
-            toast('Ошибка: ' + ex.message, true);
-          }
-          return;
-        }
         if (e.target.classList.contains('goal-select')) {
           const nextGoal = e.target.value;
           try {
@@ -5689,9 +5665,9 @@ html[data-theme="light"] #analyticsSection .an-cl-verdict.neg { color: #be123c; 
       });
 
       document.getElementById('exportCsvBtn').addEventListener('click', () => {
-        const rows = [['Дата', 'Площадка', 'Автор', 'Сумма', 'Валюта', 'Сообщение', 'Цель', 'В титрах']];
+        const rows = [['Дата', 'Площадка', 'Автор', 'Сумма', 'Валюта', 'Сообщение', 'Цель']];
         for (const d of state.donations) {
-          rows.push([fmtDate(d.date), d.platform, d.author, d.amount, d.currency, d.message, d.goal || '', d.inCredits ? 'Да' : 'Нет']);
+          rows.push([fmtDate(d.date), d.platform, d.author, d.amount, d.currency, d.message, d.goal || '']);
         }
         const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\n');
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
