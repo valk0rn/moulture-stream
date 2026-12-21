@@ -2132,11 +2132,24 @@
         return '••••';
       }
 
+      function loadVkDonutLocalRaw() {
+        try {
+          const raw = localStorage.getItem('moulture_vk_donut_local_v1');
+          const p = raw ? JSON.parse(raw) : null;
+          return (p && Number(p.rub) > 0) ? p : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
       function collectAllSplitPrefs() {
+        const bf = loadBoostyFactMap();
+        const vkLoc = loadVkDonutLocalRaw();
+        if (vkLoc) bf._vkDonut = vkLoc;
         return {
           cards: loadBankCards(),
           fees: loadSplitFees(),
-          boostyFacts: loadBoostyFactMap(),
+          boostyFacts: bf,
           japanActualRub: getJapanActualRub(),
           japanActualCutoff: getJapanActualCutoff()
         };
@@ -2157,7 +2170,14 @@
             saveSplitFees(merged);
           }
           if (prefs.boostyFacts && typeof prefs.boostyFacts === 'object') {
-            localStorage.setItem(SPLIT_BOOSTY_FACT_KEY, JSON.stringify(prefs.boostyFacts));
+            if (prefs.boostyFacts._vkDonut && Number(prefs.boostyFacts._vkDonut.rub) > 0) {
+              localStorage.setItem('moulture_vk_donut_local_v1', JSON.stringify(prefs.boostyFacts._vkDonut));
+            }
+            const cleanBf = {};
+            for (const k of Object.keys(prefs.boostyFacts)) {
+              if (k !== '_vkDonut') cleanBf[k] = prefs.boostyFacts[k];
+            }
+            localStorage.setItem(SPLIT_BOOSTY_FACT_KEY, JSON.stringify(cleanBf));
           }
           if (Number.isFinite(Number(prefs.japanActualRub)) && Number(prefs.japanActualRub) >= 0) {
             setJapanActualRub(Number(prefs.japanActualRub));
@@ -2651,7 +2671,13 @@
           <div class="split-card">
             <div class="split-card-head">
               <h3 class="split-card-title">3. VK (донаты + VK Donut)</h3>
-              <span class="split-card-meta">${esc(vkDonutGross > 0 ? ('Подписки из «' + vkDonutSub.source + '»' + (vkDonutSub.paidCount ? ' (' + vkDonutSub.paidCount + ' донов)' : '')) : 'Подписки VK Donut еще не загружены — открой «Аналитику» или загрузи файл VK в «Титрах»')} · комиссия ${fees.vk}%</span>
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <span class="split-card-meta">${esc(vkDonutGross > 0 ? ('Подписки из «' + vkDonutSub.source + '»' + (vkDonutSub.paidCount ? ' (' + vkDonutSub.paidCount + ' донов)' : '')) : 'Загрузи свежий .xls VK Донат здесь или в «Титрах»')} · комиссия ${fees.vk}%</span>
+                <label class="btn btn-sm" style="cursor:pointer; margin:0;">
+                  Загрузить .xls VK Донат
+                  <input id="splitVkFileInput" type="file" accept=".xls,.xlsx,.csv" style="display:none;" />
+                </label>
+              </div>
             </div>
             <div class="split-metrics-row">
               <div class="split-metric split-metric--accent">
@@ -3562,6 +3588,62 @@
         });
       });
 
+            const splitCardsContainerEl = document.getElementById('splitCardsContainer');
+      if (splitCardsContainerEl) {
+        splitCardsContainerEl.addEventListener('change', async (e) => {
+          const input = e.target;
+          if (!input || input.id !== 'splitVkFileInput' || !input.files || !input.files.length) return;
+          if (typeof XLSX === 'undefined') {
+            toast('Библиотека Excel (SheetJS) не загрузилась', true);
+            return;
+          }
+          try {
+            const buf = await input.files[0].arrayBuffer();
+            const wb = XLSX.read(buf, { type: 'array' });
+            const firstSheet = wb.Sheets[wb.SheetNames[0]];
+            const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
+            if (rows.length < 2) { toast('Файл VK Донат пуст', true); return; }
+            const header = rows[0].map(h => String(h || '').toLowerCase().trim());
+            const nameIdx = header.findIndex(h => h === 'имя' || h.includes('имя') || h.includes('name'));
+            const supIdx = header.findIndex(h => h.includes('действующая поддержка') || h.includes('поддержка') || h.includes('сумма'));
+            if (nameIdx === -1 || supIdx === -1) {
+              toast('Не найдены колонки «Имя» и «Действующая поддержка» в файле VK Донат', true);
+              return;
+            }
+            let totalRub = 0;
+            let paidCount = 0;
+            for (let i = 1; i < rows.length; i++) {
+              const r = rows[i];
+              const name = String(r[nameIdx] || '').trim();
+              const supRaw = String(r[supIdx] || '').trim().toLowerCase();
+              if (!name || !supRaw || supRaw === '0') continue;
+              const numMatch = supRaw.replace(/[\s\u00a0]/g, '').match(/(\d+(?:[.,]\d+)?)/);
+              if (!numMatch) continue;
+              let amount = parseFloat(numMatch[1].replace(',', '.'));
+              if (supRaw.includes('год') || supRaw.includes('year')) amount = amount / 12;
+              if (amount > 0) { totalRub += amount; paidCount += 1; }
+            }
+            if (totalRub <= 0) {
+              toast('Активных подписок с суммой в файле VK Донат не найдено', true);
+              return;
+            }
+            localStorage.setItem('moulture_vk_donut_local_v1', JSON.stringify({
+              rub: Math.round(totalRub),
+              paidCount,
+              updatedAt: new Date().toISOString()
+            }));
+            renderSummary();
+            renderSplitTab();
+            await pushSplitPrefsToServer(false);
+            toast(`VK Донат загружен: ${Math.round(totalRub).toLocaleString('ru-RU')} ₽ (${paidCount} донов)`);
+          } catch (err) {
+            toast('Ошибка чтения файла VK Донат: ' + err.message, true);
+          } finally {
+            input.value = '';
+          }
+        });
+      }
+
       const splitMonthEl = document.getElementById('splitMonthPicker');
       if (splitMonthEl) {
         splitMonthEl.addEventListener('change', () => renderSplitTab());
@@ -3597,6 +3679,11 @@
       window.addEventListener('moulture:analytics-updated', () => {
         renderSummary();
         renderSplitTab();
+      });
+      window.addEventListener('moulture:vk-donut-updated', () => {
+        renderSummary();
+        renderSplitTab();
+        scheduleSyncSplitPrefs();
       });
 
       document.getElementById('goalsChips').addEventListener('click', (e) => {
@@ -4837,6 +4924,7 @@
                 updatedAt: new Date().toISOString()
               }));
               window.dispatchEvent(new CustomEvent('moulture:analytics-updated'));
+              window.dispatchEvent(new CustomEvent('moulture:vk-donut-updated'));
             }
           } catch (_) {}
 
