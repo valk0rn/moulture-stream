@@ -517,65 +517,75 @@ font-display: swap;
       background: linear-gradient(180deg, rgba(34, 197, 94, 0.115), rgba(34, 197, 94, 0.075)), var(--surface);
       border-color: rgba(34, 197, 94, 0.30);
     }
-    .plan-qa-status-wrap {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid rgba(34, 197, 94, 0.22);
+    .plan-qa-cards {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
-    .plan-qa-status-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
+    .plan-qa-empty {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(16, 15, 40, 0.42);
+      border: 1px dashed rgba(34, 197, 94, 0.28);
+      font-size: 13px;
       color: var(--muted);
     }
-    .plan-qa-list {
+    .plan-qa-card {
+      border-radius: 12px;
+      background: rgba(16, 15, 40, 0.58);
+      border: 1px solid rgba(34, 197, 94, 0.24);
+      padding: 11px 13px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
+      transition: border-color 160ms var(--ease), background-color 160ms var(--ease);
     }
-    .plan-qa-row {
+    .plan-qa-card:hover {
+      border-color: rgba(34, 197, 94, 0.40);
+    }
+    .plan-qa-card-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: rgba(16, 15, 40, 0.55);
-      border: 1px solid rgba(199, 210, 254, 0.14);
-      transition: opacity 160ms var(--ease), border-color 160ms var(--ease), background-color 160ms var(--ease);
+      flex-wrap: wrap;
     }
-    .plan-qa-row.is-answered {
-      opacity: 0.65;
-      border-color: rgba(0, 139, 104, 0.32);
-    }
-    .plan-qa-row-info {
-      min-width: 0;
-      flex: 1 1 auto;
+    .plan-qa-card-meta {
       display: flex;
-      flex-direction: column;
-      gap: 2px;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
     }
-    .plan-qa-row-title {
+    .plan-qa-card-num {
       font-size: 13px;
+      font-weight: 800;
+      color: #6ee7b7;
+      font-variant-numeric: tabular-nums;
+    }
+    .plan-qa-card-author {
+      font-size: 14px;
       font-weight: 700;
       color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
-    .plan-qa-row-msg {
+    .plan-qa-card-badge {
       font-size: 12px;
+      font-weight: 600;
       color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    }
+    .plan-qa-card-question {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.035);
+      border-left: 3px solid rgba(34, 197, 94, 0.55);
+    }
+    .plan-qa-card-notes .plan-editor-wrap {
+      margin-top: 2px;
     }
     .plan-qa-ans-label {
       flex: 0 0 auto;
@@ -583,7 +593,7 @@ font-display: swap;
       align-items: center;
       gap: 7px;
       margin: 0;
-      padding: 6px 12px;
+      padding: 5px 11px;
       border-radius: 8px;
       cursor: pointer;
       user-select: none;
@@ -596,11 +606,7 @@ font-display: swap;
     }
     .plan-qa-ans-label:hover {
       background: var(--surface-hover);
-    }
-    .plan-qa-ans-label.checked {
-      background: rgba(0, 126, 95, 0.22);
       border-color: rgba(0, 139, 104, 0.55);
-      color: #6ee7b7;
     }
     .plan-qa-ans-label input {
       width: 16px;
@@ -1052,14 +1058,20 @@ font-display: swap;
       background: #e9f9ee;
       border-color: rgba(22, 138, 66, 0.28);
     }
-    html[data-theme="light"] .plan-qa-row {
-      background: rgba(255, 255, 255, 0.78);
-      border-color: rgba(17, 10, 56, 0.14);
+    html[data-theme="light"] .plan-qa-empty {
+      background: rgba(255, 255, 255, 0.65);
+      border-color: rgba(22, 138, 66, 0.28);
     }
-    html[data-theme="light"] .plan-qa-ans-label.checked {
-      background: rgba(0, 117, 88, 0.14);
-      border-color: rgba(0, 117, 88, 0.45);
+    html[data-theme="light"] .plan-qa-card {
+      background: rgba(255, 255, 255, 0.86);
+      border-color: rgba(22, 138, 66, 0.24);
+    }
+    html[data-theme="light"] .plan-qa-card-num {
       color: #065f46;
+    }
+    html[data-theme="light"] .plan-qa-card-question {
+      background: rgba(22, 138, 66, 0.06);
+      border-left-color: rgba(22, 138, 66, 0.55);
     }
     html[data-theme="light"] .plan-editor-wrap {
       background: transparent;
@@ -2792,62 +2804,103 @@ font-display: swap;
         return true;
       }
 
-      function getQaChecklistDonations(ep) {
-        const currentEp = ep || getCurrentEpisodeData();
-        const trackedIds = new Set(Array.isArray(currentEp.qaDonationIds) ? currentEp.qaDonationIds : []);
-        return (Array.isArray(state.donations) ? state.donations : [])
-          .filter(d => {
-            if (!d || String(d.message || '').trim().length === 0) return false;
-            if (!d.answered) return true;
-            const key = getDonationQuestionKey(d);
-            return Boolean(key && trackedIds.has(key));
-          })
-          .sort((a, b) => (new Date(a.date).getTime() || 0) - (new Date(b.date).getTime() || 0));
+      const QA_DEFAULT_NOTE = 'ВК:\n\nАЛ:';
+
+      function getQaNoteForDonation(ep, key) {
+        if (!ep || !ep.qaNotes || typeof ep.qaNotes !== 'object') return QA_DEFAULT_NOTE;
+        return typeof ep.qaNotes[key] === 'string' ? ep.qaNotes[key] : QA_DEFAULT_NOTE;
       }
 
-      function renderQaChecklistInnerHtml(ep) {
-        const list = getQaChecklistDonations(ep);
+      function buildQaCombinedText(ep) {
+        const currentEp = ep || getCurrentEpisodeData();
+        const list = getUnansweredDonationQuestions();
         if (!list.length) return '';
-        const unansweredCount = list.filter(d => !d.answered).length;
-        const rowsHtml = list.map((d, idx) => {
+        return list.map((d, idx) => {
+          const key = getDonationQuestionKey(d);
           const author = String(d.author || 'Аноним').trim();
           const meta = [];
           if (d.amount) meta.push(formatCurrencyShort(d.amount, d.currency));
           if (d.platform) meta.push(String(d.platform).trim());
-          const header = (idx + 1) + '. ' + author + (meta.length ? ' (' + meta.join(', ') + ')' : '');
-          const msgPreview = String(d.message || '').trim().replace(/\s+/g, ' ');
-          const isAns = Boolean(d.answered);
+          const header = (idx + 1) + '. ' + author + (meta.length ? ' (' + meta.join(', ') + ')' : '') + ':';
+          const note = getQaNoteForDonation(currentEp, key);
+          return header + '\n' + String(d.message || '').trim() + (note ? '\n\n' + note : '');
+        }).join('\n\n');
+      }
+
+      function renderQaCardsInnerHtml(ep) {
+        const currentEp = ep || getCurrentEpisodeData();
+        const list = getUnansweredDonationQuestions();
+        if (!list.length) {
+          return '<div class="plan-qa-empty">Неотвеченных вопросов пока нет — новые донаты с вопросами появятся здесь автоматически.</div>';
+        }
+        return list.map((d, idx) => {
+          const key = getDonationQuestionKey(d);
+          const author = String(d.author || 'Аноним').trim();
+          const meta = [];
+          if (d.amount) meta.push(formatCurrencyShort(d.amount, d.currency));
+          if (d.platform) meta.push(String(d.platform).trim());
+          const msg = String(d.message || '').trim();
+          const note = getQaNoteForDonation(currentEp, key);
           const hasId = d.id !== undefined && d.id !== null && String(d.id).trim() !== '';
           return (
-            '<div class="plan-qa-row' + (isAns ? ' is-answered' : '') + '">' +
-              '<div class="plan-qa-row-info">' +
-                '<div class="plan-qa-row-title">' + esc(header) + '</div>' +
-                '<div class="plan-qa-row-msg" title="' + esc(msgPreview) + '">' + esc(msgPreview) + '</div>' +
+            '<div class="plan-qa-card" data-qa-key="' + esc(key) + '">' +
+              '<div class="plan-qa-card-head">' +
+                '<div class="plan-qa-card-meta">' +
+                  '<span class="plan-qa-card-num">' + (idx + 1) + '.</span>' +
+                  '<span class="plan-qa-card-author">' + esc(author) + '</span>' +
+                  (meta.length ? '<span class="plan-qa-card-badge">(' + esc(meta.join(', ')) + ')</span>' : '') +
+                '</div>' +
+                (hasId
+                  ? '<label class="plan-qa-ans-label" title="Отметить вопрос как отвеченный и убрать из списка">' +
+                      '<input type="checkbox" class="plan-qa-ans-cb" data-qa-ans-id="' + esc(String(d.id)) + '" />' +
+                      '<span>Отвечен</span>' +
+                    '</label>'
+                  : '') +
               '</div>' +
-              (hasId
-                ? '<label class="plan-qa-ans-label' + (isAns ? ' checked' : '') + '">' +
-                    '<input type="checkbox" class="plan-qa-ans-cb" data-qa-ans-id="' + esc(String(d.id)) + '"' + (isAns ? ' checked' : '') + ' />' +
-                    '<span>Отвечен</span>' +
-                  '</label>'
-                : '') +
+              '<div class="plan-qa-card-question">' + esc(msg) + '</div>' +
+              '<div class="plan-qa-card-notes">' +
+                '<div class="plan-editor-wrap">' +
+                  '<div class="plan-editor-backdrop" aria-hidden="true">' + renderHighlightedScript(note) + '</div>' +
+                  '<textarea class="plan-textarea" rows="1" data-qa-note-key="' + esc(key) + '" placeholder="Заметки к ответу (ВК / АЛ)…">' + esc(note) + '</textarea>' +
+                '</div>' +
+              '</div>' +
             '</div>'
           );
         }).join('');
-        return (
-          '<div class="plan-qa-status-head">' +
-            '<span>Отметки по вопросам в базе донатов</span>' +
-            '<span>Неотвеченных: ' + unansweredCount + '</span>' +
-          '</div>' +
-          '<div class="plan-qa-list">' + rowsHtml + '</div>'
-        );
       }
 
-      function refreshQaChecklistInDom() {
-        const wrap = document.getElementById('planQaStatusWrap');
+      function refreshQaCardsInDom(forceRerender) {
+        const wrap = document.getElementById('planQaCardsWrap');
         if (!wrap) return;
-        const inner = renderQaChecklistInnerHtml(getCurrentEpisodeData());
-        wrap.innerHTML = inner;
-        wrap.classList.toggle('hidden', !inner);
+        const ep = getCurrentEpisodeData();
+        const list = getUnansweredDonationQuestions();
+        const nextSig = list.map(d => getDonationQuestionKey(d)).join('|');
+        const prevSig = wrap.getAttribute('data-qa-sig') || '';
+        if (!forceRerender && nextSig === prevSig) return;
+
+        // Preserve focus & cursor if user is typing in one of the remaining question cards
+        let focusedKey = null;
+        let selStart = 0;
+        let selEnd = 0;
+        const activeEl = document.activeElement;
+        if (activeEl && activeEl.matches && activeEl.matches('[data-qa-note-key]')) {
+          focusedKey = activeEl.getAttribute('data-qa-note-key');
+          selStart = activeEl.selectionStart || 0;
+          selEnd = activeEl.selectionEnd || 0;
+        }
+
+        wrap.innerHTML = renderQaCardsInnerHtml(ep);
+        wrap.setAttribute('data-qa-sig', nextSig);
+        wrap.querySelectorAll('.plan-textarea').forEach(autoResizeTextarea);
+
+        if (focusedKey) {
+          const restored = wrap.querySelector('[data-qa-note-key="' + focusedKey.replace(/"/g, '\"') + '"]');
+          if (restored) {
+            restored.focus();
+            try { restored.setSelectionRange(selStart, selEnd); } catch (_) {}
+          }
+        }
+        ep.texts['qa_intro'] = buildQaCombinedText(ep);
       }
 
       async function toggleQaDonationAnswered(id, checked, cbEl) {
@@ -2855,12 +2908,12 @@ font-display: swap;
         const savedConn = JSON.parse(lsGet(DONATIONS_CONN_KEY, 'null'));
         if (!savedConn || !savedConn.login || !savedConn.password) {
           if (cbEl) cbEl.checked = !checked;
-          showToast('Сначала войдите в разделе «Финансы», чтобы менять статус вопросов', true);
+          showToast('Сначала войдите в разделе «Финансы», чтобы отмечать вопросы', true);
           return;
         }
         const prevVal = item ? Boolean(item.answered) : !checked;
         if (item) item.answered = checked;
-        refreshQaChecklistInDom();
+        refreshQaCardsInDom(true);
         try {
           const prevCache = JSON.parse(lsGet(DONATIONS_CACHE_KEY, 'null')) || {};
           prevCache.donations = state.donations;
@@ -2892,8 +2945,8 @@ font-display: swap;
               lsSet(DONATIONS_CACHE_KEY, JSON.stringify(prevCache));
             } catch (_) {}
           }
-          refreshQaChecklistInDom();
-          showToast(checked ? 'Отмечено как «Отвечен»' : 'Отметка снята');
+          refreshQaCardsInDom(true);
+          showToast(checked ? 'Вопрос отмечен как «Отвечен» и убран из блока' : 'Отметка снята');
         } catch (err) {
           if (item) item.answered = prevVal;
           try {
@@ -2902,7 +2955,7 @@ font-display: swap;
             prevCache.savedAt = Date.now();
             lsSet(DONATIONS_CACHE_KEY, JSON.stringify(prevCache));
           } catch (_) {}
-          refreshQaChecklistInDom();
+          refreshQaCardsInDom(true);
           showToast('Не удалось сохранить: ' + (err && err.message ? err.message : err), true);
         }
       }
@@ -2910,6 +2963,7 @@ font-display: swap;
       function reconcileQaDonations(notifyUser) {
         const ep = getCurrentEpisodeData();
         if (!Array.isArray(ep.qaDonationIds)) ep.qaDonationIds = [];
+        if (!ep.qaNotes || typeof ep.qaNotes !== 'object') ep.qaNotes = {};
         const list = getUnansweredDonationQuestions();
         if (!list.length) return 0;
 
@@ -2960,8 +3014,9 @@ font-display: swap;
         ep.blockUpdatedAt['qa_intro'] = new Date().toISOString();
         savePlanState(false);
 
-        const updatedDom = updateQaTextareaInDom(nextText);
-        if (!updatedDom) {
+        if (document.getElementById('planQaCardsWrap')) {
+          refreshQaCardsInDom(true);
+        } else {
           renderNumberedBlocks();
         }
 
@@ -3532,6 +3587,9 @@ font-display: swap;
         if (Array.isArray(ep.qaDonationIds) && ep.qaDonationIds.length > 0) {
           out.qaDonationIds = ep.qaDonationIds.slice(-200);
         }
+        if (ep.qaNotes && typeof ep.qaNotes === 'object' && Object.keys(ep.qaNotes).length > 0) {
+          out.qaNotes = Object.assign({}, ep.qaNotes);
+        }
         return out;
       }
 
@@ -3609,7 +3667,8 @@ font-display: swap;
               order: Array.isArray(rEp.order) ? rEp.order.slice() : [],
               extraNewsIds: getActiveExtraNewsIds(rEp),
               checked: Object.assign({}, rEp.checked || {}),
-              qaDonationIds: Array.isArray(rEp.qaDonationIds) ? rEp.qaDonationIds.slice(-200) : []
+              qaDonationIds: Array.isArray(rEp.qaDonationIds) ? rEp.qaDonationIds.slice(-200) : [],
+              qaNotes: (rEp.qaNotes && typeof rEp.qaNotes === 'object') ? Object.assign({}, rEp.qaNotes) : {}
             };
             changed = true;
             return;
@@ -3629,6 +3688,19 @@ font-display: swap;
               }
             });
             if (lEp.qaDonationIds.length > 200) lEp.qaDonationIds = lEp.qaDonationIds.slice(-200);
+          }
+          if (!lEp.qaNotes || typeof lEp.qaNotes !== 'object') lEp.qaNotes = {};
+          if (rEp.qaNotes && typeof rEp.qaNotes === 'object') {
+            const rQaTs = Date.parse((rEp.blockUpdatedAt && rEp.blockUpdatedAt['qa_intro']) || remote.updatedAt || '') || 0;
+            const lQaTs = Date.parse((lEp.blockUpdatedAt && lEp.blockUpdatedAt['qa_intro']) || state.updatedAt || '') || 0;
+            Object.keys(rEp.qaNotes).forEach(qk => {
+              if (typeof lEp.qaNotes[qk] !== 'string' || rQaTs > lQaTs) {
+                if (lEp.qaNotes[qk] !== rEp.qaNotes[qk]) {
+                  lEp.qaNotes[qk] = rEp.qaNotes[qk];
+                  changed = true;
+                }
+              }
+            });
           }
 
           const rEdited = rEp.edited || {};
@@ -3762,7 +3834,7 @@ font-display: swap;
               lsSet(DONATIONS_CACHE_KEY, JSON.stringify(prevCache));
             } catch (_) {}
             const addedCount = reconcileQaDonations(Boolean(isLivePoll));
-            refreshQaChecklistInDom();
+            refreshQaCardsInDom(false);
             if (addedCount > 0 && state.episodes[state.episodeKey] && state.episodes[state.episodeKey].edited && state.episodes[state.episodeKey].edited['qa_intro']) {
               // Keep teammates in sync if Q&A already has custom edits
               state.dirty = true;
@@ -4055,16 +4127,17 @@ font-display: swap;
               '</div>' +
             '</div>' +
             '<div class="plan-block-body">' +
-              '<div class="plan-editor-wrap">' +
-                '<div class="plan-editor-backdrop" aria-hidden="true">' + renderHighlightedScript(val) + '</div>' +
-                '<textarea class="plan-textarea" rows="1" data-block-input="' + esc(b.id) + '" placeholder="Текст блока «' + esc(title) + '»…">' + esc(val) + '</textarea>' +
-              '</div>' +
               (b.id === 'qa_intro'
                 ? (function () {
-                    const qaInner = renderQaChecklistInnerHtml(ep);
-                    return '<div class="plan-qa-status-wrap' + (qaInner ? '' : ' hidden') + '" id="planQaStatusWrap">' + qaInner + '</div>';
+                    const sig = getUnansweredDonationQuestions().map(d => getDonationQuestionKey(d)).join('|');
+                    return '<div class="plan-qa-cards" id="planQaCardsWrap" data-qa-sig="' + esc(sig) + '">' + renderQaCardsInnerHtml(ep) + '</div>';
                   })()
-                : '') +
+                : (
+                  '<div class="plan-editor-wrap">' +
+                    '<div class="plan-editor-backdrop" aria-hidden="true">' + renderHighlightedScript(val) + '</div>' +
+                    '<textarea class="plan-textarea" rows="1" data-block-input="' + esc(b.id) + '" placeholder="Текст блока «' + esc(title) + '»…">' + esc(val) + '</textarea>' +
+                  '</div>'
+                )) +
             '</div>' +
           '</article>'
         );
@@ -4488,14 +4561,31 @@ font-display: swap;
           }
 
           if (!collapsed) {
-            const ta = card.querySelector('.plan-textarea');
-            if (ta) autoResizeTextarea(ta);
+            card.querySelectorAll('.plan-textarea').forEach(autoResizeTextarea);
           }
         }
         updateBlocksStats();
       });
 
       document.getElementById('tab-numbered').addEventListener('input', e => {
+        const qaTa = e.target.closest('[data-qa-note-key]');
+        if (qaTa) {
+          const qKey = qaTa.getAttribute('data-qa-note-key');
+          const ep = getCurrentEpisodeData();
+          if (!ep.qaNotes || typeof ep.qaNotes !== 'object') ep.qaNotes = {};
+          ep.qaNotes[qKey] = qaTa.value;
+          ep.texts['qa_intro'] = buildQaCombinedText(ep);
+          ep.edited['qa_intro'] = true;
+          ep.blockUpdatedAt['qa_intro'] = new Date().toISOString();
+          state.dirty = true;
+          pinCurrentEpisode();
+          const wrap = qaTa.closest('.plan-editor-wrap');
+          const bd = wrap ? wrap.querySelector('.plan-editor-backdrop') : null;
+          if (bd) bd.innerHTML = renderHighlightedScript(qaTa.value);
+          autoResizeTextarea(qaTa);
+          updateBlocksStats();
+          return;
+        }
         const ta = e.target.closest('[data-block-input]');
         if (!ta) return;
         const bid = ta.dataset.blockInput;
@@ -4604,6 +4694,21 @@ font-display: swap;
 
       function syncAllVisibleInputsToState() {
         const ep = getCurrentEpisodeData();
+        if (!ep.qaNotes || typeof ep.qaNotes !== 'object') ep.qaNotes = {};
+        let qaNotesChanged = false;
+        document.querySelectorAll('#tab-numbered [data-qa-note-key]').forEach(ta => {
+          const qk = ta.getAttribute('data-qa-note-key');
+          if (!qk) return;
+          if (ta.value !== getQaNoteForDonation(ep, qk)) {
+            ep.qaNotes[qk] = ta.value;
+            qaNotesChanged = true;
+          }
+        });
+        if (qaNotesChanged) {
+          ep.texts['qa_intro'] = buildQaCombinedText(ep);
+          ep.edited['qa_intro'] = true;
+          ep.blockUpdatedAt['qa_intro'] = new Date().toISOString();
+        }
         document.querySelectorAll('#tab-numbered [data-block-input]').forEach(ta => {
           const bid = ta.dataset.blockInput;
           if (!bid) return;
