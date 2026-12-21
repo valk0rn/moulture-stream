@@ -517,6 +517,9 @@ font-display: swap;
       background: linear-gradient(180deg, rgba(34, 197, 94, 0.115), rgba(34, 197, 94, 0.075)), var(--surface);
       border-color: rgba(34, 197, 94, 0.30);
     }
+    .plan-block--qa:not(.is-collapsed) {
+      overflow: visible;
+    }
     .plan-qa-cards {
       display: flex;
       flex-direction: column;
@@ -614,6 +617,61 @@ font-display: swap;
       margin: 0;
       accent-color: #007e5f;
       cursor: pointer;
+    }
+    .plan-qa-ans-wrap {
+      position: relative;
+      flex: 0 0 auto;
+    }
+    .plan-qa-confirm-pop {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: #1b193d;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+      animation: qaPopIn 120ms ease-out;
+    }
+    @keyframes qaPopIn {
+      from { opacity: 0; transform: translateY(-4px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .plan-qa-confirm-text {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-right: 2px;
+    }
+    .plan-qa-confirm-btn {
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1.2;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
+    }
+    .plan-qa-confirm-btn--yes {
+      background: #007e5f;
+      border-color: #009975;
+      color: #ffffff;
+    }
+    .plan-qa-confirm-btn--yes:hover {
+      background: #009975;
+    }
+    .plan-qa-confirm-btn--no {
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+    .plan-qa-confirm-btn--no:hover {
+      background: var(--surface-hover);
     }
     .plan-block-head {
       display: flex;
@@ -1072,6 +1130,11 @@ font-display: swap;
     html[data-theme="light"] .plan-qa-card-question {
       background: rgba(22, 138, 66, 0.06);
       border-left-color: rgba(22, 138, 66, 0.55);
+    }
+    html[data-theme="light"] .plan-qa-confirm-pop {
+      background: #ffffff;
+      border-color: rgba(22, 138, 66, 0.42);
+      box-shadow: 0 10px 24px rgba(17, 10, 56, 0.16);
     }
     html[data-theme="light"] .plan-editor-wrap {
       background: transparent;
@@ -2851,10 +2914,12 @@ font-display: swap;
                   (meta.length ? '<span class="plan-qa-card-badge">(' + esc(meta.join(', ')) + ')</span>' : '') +
                 '</div>' +
                 (hasId
-                  ? '<label class="plan-qa-ans-label" title="Отметить вопрос как отвеченный и убрать из списка">' +
-                      '<input type="checkbox" class="plan-qa-ans-cb" data-qa-ans-id="' + esc(String(d.id)) + '" />' +
-                      '<span>Отвечен</span>' +
-                    '</label>'
+                  ? '<div class="plan-qa-ans-wrap">' +
+                      '<label class="plan-qa-ans-label" title="Отметить вопрос как отвеченный и убрать из списка">' +
+                        '<input type="checkbox" class="plan-qa-ans-cb" data-qa-ans-id="' + esc(String(d.id)) + '" />' +
+                        '<span>Отвечен</span>' +
+                      '</label>' +
+                    '</div>'
                   : '') +
               '</div>' +
               '<div class="plan-qa-card-question">' + esc(msg) + '</div>' +
@@ -2901,6 +2966,30 @@ font-display: swap;
           }
         }
         ep.texts['qa_intro'] = buildQaCombinedText(ep);
+      }
+
+      function closeAllQaConfirmPopovers() {
+        document.querySelectorAll('.plan-qa-confirm-pop').forEach(pop => {
+          const wrap = pop.closest('.plan-qa-ans-wrap');
+          const cb = wrap ? wrap.querySelector('.plan-qa-ans-cb') : null;
+          if (cb) cb.checked = false;
+          pop.remove();
+        });
+      }
+
+      function openQaConfirmPopover(qid, cbEl) {
+        const wrap = cbEl ? cbEl.closest('.plan-qa-ans-wrap') : null;
+        if (!wrap) return;
+        closeAllQaConfirmPopovers();
+        cbEl.checked = true;
+        const pop = document.createElement('div');
+        pop.className = 'plan-qa-confirm-pop';
+        pop.setAttribute('role', 'dialog');
+        pop.innerHTML =
+          '<span class="plan-qa-confirm-text">Уверен?</span>' +
+          '<button type="button" class="plan-qa-confirm-btn plan-qa-confirm-btn--yes" data-qa-confirm-yes="' + esc(String(qid)) + '">Да</button>' +
+          '<button type="button" class="plan-qa-confirm-btn plan-qa-confirm-btn--no" data-qa-confirm-no="1">Нет</button>';
+        wrap.appendChild(pop);
       }
 
       async function toggleQaDonationAnswered(id, checked, cbEl) {
@@ -4486,10 +4575,47 @@ font-display: swap;
         });
       })();
 
+      document.addEventListener('click', (e) => {
+        const yesBtn = e.target && e.target.closest ? e.target.closest('[data-qa-confirm-yes]') : null;
+        if (yesBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          const qid = yesBtn.getAttribute('data-qa-confirm-yes');
+          const wrap = yesBtn.closest('.plan-qa-ans-wrap');
+          const cb = wrap ? wrap.querySelector('.plan-qa-ans-cb') : null;
+          const pop = yesBtn.closest('.plan-qa-confirm-pop');
+          if (pop) pop.remove();
+          if (qid) toggleQaDonationAnswered(qid, true, cb);
+          return;
+        }
+        const noBtn = e.target && e.target.closest ? e.target.closest('[data-qa-confirm-no]') : null;
+        if (noBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          closeAllQaConfirmPopovers();
+          return;
+        }
+        if (document.querySelector('.plan-qa-confirm-pop')) {
+          const insideWrap = e.target && e.target.closest ? e.target.closest('.plan-qa-ans-wrap') : null;
+          if (!insideWrap) closeAllQaConfirmPopovers();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && document.querySelector('.plan-qa-confirm-pop')) {
+          closeAllQaConfirmPopovers();
+        }
+      });
+
       document.getElementById('tab-numbered').addEventListener('change', e => {
         if (e.target && e.target.classList && e.target.classList.contains('plan-qa-ans-cb')) {
           const qid = e.target.getAttribute('data-qa-ans-id');
-          if (qid) toggleQaDonationAnswered(qid, Boolean(e.target.checked), e.target);
+          if (!qid) return;
+          if (e.target.checked) {
+            openQaConfirmPopover(qid, e.target);
+          } else {
+            closeAllQaConfirmPopovers();
+          }
           return;
         }
         const cb = e.target.closest('[data-block-check]');
