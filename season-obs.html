@@ -213,7 +213,11 @@ font-display: swap;
       font-size: 2vw;
       color: #ffffff;
     }
+    .obs-left {
+      will-change: opacity;
+    }
     .obs-left, .obs-right {
+      opacity: 1;
       transition: opacity 0.7s cubic-bezier(0.45, 0, 0.55, 1);
     }
     .obs-stage.tierlist-active .obs-left,
@@ -590,8 +594,13 @@ font-display: swap;
           const preloaded = await preloadPosterUrl(candidates, 1500);
           if (mySeq !== flipSeq) return;
           if (frame) { frame.style.transition = 'none'; frame.style.transform = 'rotateY(0deg) scale(1)'; }
-          if (right) { right.style.transition = 'none'; right.style.opacity = '1'; right.style.transform = 'translateY(0)'; }
+          if (right) { right.style.transition = 'none'; right.style.opacity = ''; right.style.transform = 'translateY(0)'; }
           applyCardDom(item, preloaded);
+          requestAnimationFrame(() => {
+            if (mySeq !== flipSeq) return;
+            if (frame) frame.style.transition = '';
+            if (right) right.style.transition = '';
+          });
           return;
         }
 
@@ -628,6 +637,8 @@ font-display: swap;
         right.style.opacity = '1';
         right.style.transform = 'translateY(0)';
         setTimeout(() => {
+          if (mySeq !== flipSeq) return;
+          frame.style.transition = '';
           right.style.transition = '';
           right.style.opacity = '';
         }, 420);
