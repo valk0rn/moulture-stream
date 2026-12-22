@@ -372,22 +372,33 @@ font-display: swap;
           ps:  [0.5, 2.3, 4.1, 1.7, 3.3][i]
         }));
         let startTs = 0;
+        let lastFrameTs = 0;
+        let cachedStageW = 0, cachedStageH = 0, cachedSizes = [];
+        function measureSizes() {
+          cachedStageW = bgCanvas.clientWidth || 1920;
+          cachedStageH = bgCanvas.clientHeight || 1080;
+          cachedSizes = blobs.map(b => [b.el.offsetWidth || cachedStageW * 0.6, b.el.offsetHeight || cachedStageH]);
+        }
+        measureSizes();
+        window.addEventListener('resize', measureSizes);
         function tick(ts) {
           if (!startTs) startTs = ts;
-          const t = (ts - startTs) / 1000;
-          const stageW = bgCanvas.clientWidth || 1920;
-          const stageH = bgCanvas.clientHeight || 1080;
-          for (let i = 0; i < blobs.length; i++) {
-            const b = blobs[i];
-            const bw = b.el.offsetWidth || stageW * 0.6;
-            const bh = b.el.offsetHeight || stageH;
-            const nx = 0.62 * Math.sin(t * b.fx1 + b.px) + 0.38 * Math.cos(t * b.fx2 + b.px * 1.7);
-            const ny = 0.60 * Math.cos(t * b.fy1 + b.py) + 0.40 * Math.sin(t * b.fy2 + b.py * 1.4);
-            const tx = stageW * (0.5 + nx * 0.48) - bw / 2;
-            const ty = stageH * (0.5 + ny * 0.50) - bh / 2;
-            const sx = 1 + 0.18 * Math.sin(t * b.fs + b.ps);
-            const sy = 1 + 0.16 * Math.cos(t * b.fs * 0.87 + b.ps + 1.2);
-            b.el.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0) scale(' + sx.toFixed(3) + ',' + sy.toFixed(3) + ')';
+          const blackoutEl = document.getElementById('obsBlackout');
+          const isBlackout = blackoutEl && blackoutEl.classList.contains('active');
+          if (!isBlackout && (ts - lastFrameTs >= 50)) { // 20 FPS, paused during trailer playback
+            lastFrameTs = ts;
+            const t = (ts - startTs) / 1000;
+            for (let i = 0; i < blobs.length; i++) {
+              const b = blobs[i];
+              const sz = cachedSizes[i] || [cachedStageW * 0.6, cachedStageH];
+              const nx = 0.62 * Math.sin(t * b.fx1 + b.px) + 0.38 * Math.cos(t * b.fx2 + b.px * 1.7);
+              const ny = 0.60 * Math.cos(t * b.fy1 + b.py) + 0.40 * Math.sin(t * b.fy2 + b.py * 1.4);
+              const tx = cachedStageW * (0.5 + nx * 0.48) - sz[0] / 2;
+              const ty = cachedStageH * (0.5 + ny * 0.50) - sz[1] / 2;
+              const sx = 1 + 0.18 * Math.sin(t * b.fs + b.ps);
+              const sy = 1 + 0.16 * Math.cos(t * b.fs * 0.87 + b.ps + 1.2);
+              b.el.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0) scale(' + sx.toFixed(3) + ',' + sy.toFixed(3) + ')';
+            }
           }
           requestAnimationFrame(tick);
         }
@@ -730,7 +741,7 @@ font-display: swap;
       async function pollLoop() {
         usingLocalBridge = false;
         await poll();
-        setTimeout(pollLoop, usingLocalBridge ? 220 : 1400);
+        setTimeout(pollLoop, usingLocalBridge ? 350 : 1400);
       }
       pollLoop();
     })();

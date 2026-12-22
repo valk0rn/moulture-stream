@@ -38,13 +38,16 @@ font-display: swap;
       padding: 1.55vw 1.85vw 1.65vw;
       gap: 0.85vw;
       opacity: 0;
+      visibility: hidden;
       transform: scale(0.985);
-      transition: opacity 0.30s cubic-bezier(0.22, 1, 0.36, 1), transform 0.30s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.28s;
       pointer-events: none;
     }
     .tl-stage.is-visible {
       opacity: 1;
+      visibility: visible;
       transform: scale(1);
+      transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
     }
     .obs-bg-canvas {
       position: absolute;
@@ -298,18 +301,32 @@ font-display: swap;
         { ax: 44, ay: 16, rx: 14, ry: 11, sx: 0.12, sy: 0.09, p: 3.7 },
         { ax: 8,  ay: 22, rx: 13, ry: 12, sx: 0.10, sy: 0.11, p: 4.9 }
       ];
+      let tlAnimRunning = false;
+      let tlLastFrame = 0;
       function animateBlobs(ts) {
-        const t = ts * 0.001;
-        for (let i = 0; i < blobs.length; i++) {
-          const m = blobMotion[i];
-          const x = m.ax + Math.sin(t * m.sx + m.p) * m.rx;
-          const y = m.ay + Math.cos(t * m.sy + m.p * 1.1) * m.ry;
-          const sc = 1 + Math.sin(t * 0.18 + m.p) * 0.06;
-          blobs[i].style.transform = 'translate3d(' + x.toFixed(2) + '%, ' + y.toFixed(2) + '%, 0) scale(' + sc.toFixed(3) + ')';
+        if (!tlAnimRunning) return;
+        if (ts - tlLastFrame >= 50) { // 20 FPS — silky smooth for slow blobs, 3x lighter on OBS GPU
+          tlLastFrame = ts;
+          const t = ts * 0.001;
+          for (let i = 0; i < blobs.length; i++) {
+            const m = blobMotion[i];
+            const x = m.ax + Math.sin(t * m.sx + m.p) * m.rx;
+            const y = m.ay + Math.cos(t * m.sy + m.p * 1.1) * m.ry;
+            const sc = 1 + Math.sin(t * 0.18 + m.p) * 0.06;
+            blobs[i].style.transform = 'translate3d(' + x.toFixed(2) + '%, ' + y.toFixed(2) + '%, 0) scale(' + sc.toFixed(3) + ')';
+          }
         }
         requestAnimationFrame(animateBlobs);
       }
-      requestAnimationFrame(animateBlobs);
+      function setAnimActive(on) {
+        if (on && !tlAnimRunning) {
+          tlAnimRunning = true;
+          tlLastFrame = 0;
+          requestAnimationFrame(animateBlobs);
+        } else if (!on) {
+          tlAnimRunning = false;
+        }
+      }
 
       function hexToRgb(hex) {
         const h = String(hex || '').replace('#', '').trim();
@@ -413,6 +430,7 @@ font-display: swap;
         const tiers = Array.isArray(activeList.tiers) ? activeList.tiers : [];
         const visible = ALWAYS_VISIBLE || Boolean(payload.visible);
         elStage.classList.toggle('is-visible', visible);
+        setAnimActive(visible);
 
         applyBgColors(payload.bgColor1 || '', payload.bgColor2 || '');
 
@@ -587,8 +605,11 @@ font-display: swap;
           }
         } catch (_) {}
       }
-      pollBridge();
-      setInterval(pollBridge, 350);
+      async function pollLoop() {
+        await pollBridge();
+        setTimeout(pollLoop, 450);
+      }
+      pollLoop();
     })();
   </script>
 </body>

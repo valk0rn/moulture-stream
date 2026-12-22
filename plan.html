@@ -6262,23 +6262,32 @@ html[data-theme="light"] .tl-modal {
           ps:  [0.5, 2.3, 4.1, 1.7, 3.3][i]
         }));
         let startTs = 0;
+        let lastFrameTs = 0;
+        let cachedW = 0, cachedH = 0, cachedSizes = [];
+        function measurePreviewSizes() {
+          cachedW = spObsBgCanvas.clientWidth || 336;
+          cachedH = spObsBgCanvas.clientHeight || 189;
+          cachedSizes = blobs.map(b => [b.el.offsetWidth || cachedW * 0.6, b.el.offsetHeight || cachedH]);
+        }
+        window.addEventListener('resize', () => { cachedW = 0; });
         function tick(ts) {
           if (!startTs) startTs = ts;
-          if (isSeasonTabActive() || document.body.classList.contains('sp-obs-fullscreen')) {
-            const t = (ts - startTs) / 1000;
-            const stageW = spObsBgCanvas.clientWidth || 336;
-            const stageH = spObsBgCanvas.clientHeight || 189;
-            for (let i = 0; i < blobs.length; i++) {
-              const b = blobs[i];
-              const bw = b.el.offsetWidth || stageW * 0.6;
-              const bh = b.el.offsetHeight || stageH;
-              const nx = 0.62 * Math.sin(t * b.fx1 + b.px) + 0.38 * Math.cos(t * b.fx2 + b.px * 1.7);
-              const ny = 0.60 * Math.cos(t * b.fy1 + b.py) + 0.40 * Math.sin(t * b.fy2 + b.py * 1.4);
-              const tx = stageW * (0.5 + nx * 0.48) - bw / 2;
-              const ty = stageH * (0.5 + ny * 0.50) - bh / 2;
-              const sx = 1 + 0.18 * Math.sin(t * b.fs + b.ps);
-              const sy = 1 + 0.16 * Math.cos(t * b.fs * 0.87 + b.ps + 1.2);
-              b.el.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0) scale(' + sx.toFixed(3) + ',' + sy.toFixed(3) + ')';
+          if (!document.hidden && (isSeasonTabActive() || document.body.classList.contains('sp-obs-fullscreen'))) {
+            if (ts - lastFrameTs >= 50) { // 20 FPS, zero forced reflows per frame
+              lastFrameTs = ts;
+              if (!cachedW) measurePreviewSizes();
+              const t = (ts - startTs) / 1000;
+              for (let i = 0; i < blobs.length; i++) {
+                const b = blobs[i];
+                const sz = cachedSizes[i] || [cachedW * 0.6, cachedH];
+                const nx = 0.62 * Math.sin(t * b.fx1 + b.px) + 0.38 * Math.cos(t * b.fx2 + b.px * 1.7);
+                const ny = 0.60 * Math.cos(t * b.fy1 + b.py) + 0.40 * Math.sin(t * b.fy2 + b.py * 1.4);
+                const tx = cachedW * (0.5 + nx * 0.48) - sz[0] / 2;
+                const ty = cachedH * (0.5 + ny * 0.50) - sz[1] / 2;
+                const sx = 1 + 0.18 * Math.sin(t * b.fs + b.ps);
+                const sy = 1 + 0.16 * Math.cos(t * b.fs * 0.87 + b.ps + 1.2);
+                b.el.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0) scale(' + sx.toFixed(3) + ',' + sy.toFixed(3) + ')';
+              }
             }
           }
           requestAnimationFrame(tick);
