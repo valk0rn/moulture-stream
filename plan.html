@@ -5169,16 +5169,28 @@ html[data-theme="light"] .tl-modal {
         const mainLen = mainTitle.length;
         elRu.style.fontSize = mainLen <= 14 ? '4.2cqw' : mainLen <= 28 ? '3.5cqw' : mainLen <= 48 ? '2.9cqw' : mainLen <= 72 ? '2.4cqw' : '2.0cqw';
 
+        function bindPrepositions(text) {
+          if (!text) return '';
+          let s = String(text);
+          s = s.replace(/\s+([—–])/g, '\u00A0$1');
+          const ruRe = /(^|[\s(«„"'\u00A0])(в|во|к|ко|с|со|у|о|об|обо|от|ото|до|за|из|изо|на|над|под|подо|при|про|без|для|по|и|а|но|да|не|ни|ли|же|бы|или|как|что|где|вне)\s+(?=\S)/gi;
+          const latRe = /(^|[\s("'«\u00A0])(a|an|the|in|on|at|to|of|by|as|or|if|up|so|for|and|but|nor|not|off|out|per|via|no|wa|ga|wo|ni|de|mo|ya|ka|o|e)\s+(?=\S)/gi;
+          for (let i = 0; i < 2; i++) {
+            s = s.replace(ruRe, '$1$2\u00A0');
+            s = s.replace(latRe, '$1$2\u00A0');
+          }
+          return s;
+        }
         elJp.textContent = jpStr;
-        elRom.textContent = romStr;
+        elRom.textContent = bindPrepositions(romStr);
         if (showEn) {
-          elEn.textContent = enStr;
+          elEn.textContent = bindPrepositions(enStr);
           elEn.classList.remove('sp-hidden');
         } else {
           elEn.textContent = '';
           elEn.classList.add('sp-hidden');
         }
-        elRu.textContent = mainTitle;
+        elRu.textContent = bindPrepositions(mainTitle);
         elRu.classList.toggle('sp-hidden', !mainTitle);
 
         const tagLow = String(item.tag || '').trim().toLowerCase();
