@@ -51,6 +51,422 @@ html[data-theme="light"] .sp-q-item.is-active,
 html[data-theme="light"] .sp-q-item.active{border:none;border-left:none;background:rgba(4,108,78,0.13)}
 .sp-color-slot{border:none;border-radius:8px;background:var(--surface-subtle)}
 .sp-color-slot:hover{background:var(--surface-hover)}
+
+/* === Moulture Tier List Controls & Universal Editor === */
+.tl-obs-btn.is-live {
+  background: var(--accent, #007e5f);
+  color: #ffffff;
+  border-color: transparent;
+}
+.tl-obs-btn.is-live:hover {
+  filter: brightness(1.08);
+}
+.tl-pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.tl-pane-head-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tl-pane-head h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+.tl-list-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  color: var(--text-muted, #94a3b8);
+}
+.tl-count-badge {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted, #94a3b8);
+}
+.tl-pane-head-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tl-mode-seg {
+  display: inline-flex;
+  background: var(--surface-subtle);
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+}
+.tl-mode-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted, #94a3b8);
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.tl-mode-btn.is-active {
+  background: var(--surface-card, rgba(255,255,255,0.12));
+  color: var(--text-primary, #f8fafc);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+}
+.tl-vote-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.tl-vote-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tl-host-label {
+  width: 68px;
+  flex-shrink: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted, #94a3b8);
+}
+.tl-tier-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1 1 auto;
+}
+.tl-tier-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 6px 11px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--surface-subtle);
+  color: var(--text-primary, inherit);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform 0.12s, background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+.tl-tier-btn:hover {
+  background: var(--surface-hover);
+  transform: translateY(-1px);
+}
+.tl-tier-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.tl-tier-btn.is-selected {
+  background: var(--tl-color, #007e5f);
+  color: var(--tl-fg, #ffffff);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+}
+.tl-tier-btn.is-selected .tl-tier-dot {
+  background: currentColor !important;
+  opacity: 0.85;
+}
+.tl-result-bar {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--surface-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.tl-result-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+}
+.tl-result-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+.tl-split-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.tl-split-label {
+  font-size: 0.78rem;
+  color: var(--text-muted, #94a3b8);
+}
+.tl-split-btn {
+  border: none;
+  border-radius: 7px;
+  padding: 4px 9px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--surface-hover);
+  color: var(--text-primary, inherit);
+  transition: transform 0.12s, opacity 0.15s;
+}
+.tl-split-btn.is-picked {
+  background: var(--tl-color, #007e5f);
+  color: var(--tl-fg, #ffffff);
+}
+.tl-split-btn:hover {
+  transform: translateY(-1px);
+}
+.tl-result-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Modal Editor */
+.tl-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  background: rgba(8, 10, 22, 0.72);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.tl-modal-backdrop.sp-hidden {
+  display: none;
+}
+.tl-modal {
+  width: min(1140px, 96vw);
+  max-height: 92vh;
+  background: var(--surface-card, #141926);
+  color: var(--text-primary, #f1f5f9);
+  border-radius: 14px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+html[data-theme="light"] .tl-modal {
+  background: #ffffff;
+  color: #182032;
+}
+.tl-modal-head {
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border-subtle, rgba(148,163,184,0.18));
+}
+.tl-modal-head-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.tl-modal-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.tl-modal-body {
+  padding: 16px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.tl-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.tl-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.tl-input, .tl-select {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle, rgba(148,163,184,0.28));
+  background: var(--surface-subtle);
+  color: var(--text-primary, inherit);
+  font-size: 0.84rem;
+}
+.tl-board-ed {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tl-ed-row {
+  display: flex;
+  align-items: stretch;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface-subtle);
+  min-height: 82px;
+}
+.tl-ed-row.is-drag-over {
+  outline: 2px dashed var(--accent, #007e5f);
+  outline-offset: -2px;
+}
+.tl-ed-row-head {
+  width: 152px;
+  flex-shrink: 0;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+.tl-ed-tier-name {
+  width: 100%;
+  border: none;
+  background: rgba(0, 0, 0, 0.16);
+  color: inherit;
+  font-weight: 700;
+  font-size: 0.88rem;
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+.tl-ed-row-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.tl-ed-color {
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 5px;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.tl-ed-mini-btn {
+  border: none;
+  background: rgba(0, 0, 0, 0.18);
+  color: inherit;
+  border-radius: 5px;
+  width: 22px;
+  height: 22px;
+  font-size: 0.72rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.tl-ed-mini-btn:hover {
+  background: rgba(0, 0, 0, 0.32);
+}
+.tl-ed-shelf {
+  flex: 1 1 auto;
+  padding: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  min-height: 82px;
+}
+.tl-ed-card {
+  width: 58px;
+  height: 82px;
+  border-radius: 6px;
+  overflow: hidden;
+  position: relative;
+  background: rgba(20, 24, 42, 0.85);
+  cursor: grab;
+  user-select: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+.tl-ed-card:active { cursor: grabbing; }
+.tl-ed-card.is-dragging { opacity: 0.4; }
+.tl-ed-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+.tl-ed-card-fb {
+  width: 100%;
+  height: 100%;
+  padding: 4px;
+  font-size: 0.64rem;
+  line-height: 1.15;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.tl-ed-card-del {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  font-size: 0.7rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.14s;
+}
+.tl-ed-card:hover .tl-ed-card-del { opacity: 1; }
+.tl-custom-box {
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--surface-subtle);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tl-obs-settings {
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--surface-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.tl-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.83rem;
+  cursor: pointer;
+}
+
 </style>
 </head>
 <body>
@@ -244,12 +660,43 @@ html[data-theme="light"] .sp-q-item.active{border:none;border-left:none;backgrou
                 <div class="sp-controls-group">
                   <button type="button" class="btn btn-primary" id="spBtnPlayLocalTrailer" title="Запустить локальный трейлер с субтитрами в MPC-BE поверх карточки OBS">▶ Запуск трейлера</button>
                   <button type="button" class="btn btn-danger-soft sp-hidden" id="spBtnStopLocalTrailer" title="Скрыть плеер в OBS и вернуть карточку">■ Стоп</button>
+                  <button type="button" class="btn tl-obs-btn" id="spBtnToggleTierList" title="Показать или скрыть тир-лист (16:9) в OBS">Показать тир-лист</button>
                 </div>
                 <div class="sp-utility-row">
                   <button type="button" class="btn sp-btn-green sp-btn-done-fixed" id="spBtnToggleDone">✓ Отметить показанным</button>
                   <button type="button" class="btn btn-ghost" id="spBtnCopyPv">Копировать PV</button>
                   <a id="spBtnYoutubePv" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">YouTube ↗</a>
                 </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Управление тир-листом -->
+          <div class="sp-pane" id="spTierListPane">
+            <div class="tl-pane-head">
+              <div class="tl-pane-head-left">
+                <h2>Тир-лист</h2>
+                <span class="tl-list-pill" id="tlActiveListPill">Превью сезона</span>
+                <span class="tl-count-badge" id="tlCountBadge">0 / 0</span>
+              </div>
+              <div class="tl-pane-head-right">
+                <div class="tl-mode-seg" role="group" aria-label="Режим голосования">
+                  <button type="button" class="tl-mode-btn is-active" id="tlModeDualBtn">2 ведущих</button>
+                  <button type="button" class="tl-mode-btn" id="tlModeSoloBtn">1 голос</button>
+                </div>
+                <button type="button" class="btn btn-ghost" id="tlBtnOpenEditor">Редактор</button>
+              </div>
+            </div>
+
+            <div class="tl-vote-rows" id="tlVoteRows"></div>
+
+            <div class="tl-result-bar">
+              <div class="tl-result-left" id="tlResultLeft">
+                <span class="sp-meta">Выберите оценки для текущего тайтла</span>
+              </div>
+              <div class="tl-result-actions">
+                <button type="button" class="btn btn-ghost" id="tlBtnUndo" title="Отменить последнее действие" disabled>↶ Отменить</button>
+                <button type="button" class="btn btn-ghost" id="tlBtnRemoveCurrent" title="Убрать текущий тайтл из тир-листа" disabled>× Убрать</button>
               </div>
             </div>
           </div>
@@ -4973,6 +5420,7 @@ html[data-theme="light"] .sp-q-item.active{border:none;border-left:none;backgrou
         elSideRu.title = sideRuText;
         elSideEn.textContent = sideEnText;
         elSideEn.title = sideEnText;
+        if (typeof tlSyncCurrentItemUi === 'function') tlSyncCurrentItemUi();
         document.getElementById('spHostTag').textContent = item.tag || '—';
         document.getElementById('spHostFormat').textContent = item.format || '—';
         document.getElementById('spHostStudio').textContent = item.studio || '—';
@@ -5798,7 +6246,997 @@ html[data-theme="light"] .sp-q-item.active{border:none;border-left:none;backgrou
 
       spSelectItem(0, false);
       spUpdateBatchStats();
+
+      // ============================================================
+      // УНИВЕРСАЛЬНЫЙ ТИР-ЛИСТ МУЛЬТУРА (2 ВЕДУЩИХ + 1 ГОЛОС + OBS 16:9)
+      // ============================================================
+      const TL_STORAGE_KEY = 'moulture_tierlist_v1';
+      const TL_CHANNEL_NAME = 'moulture_tierlist_v1';
+      let tlChannel = null;
+      try { tlChannel = new BroadcastChannel(TL_CHANNEL_NAME); } catch (_) {}
+
+      const TL_DEFAULT_TIERS = [
+        { id: 't_super', label: 'Супер!', color: '#f5b82e' },
+        { id: 't_good',  label: 'Хорошо', color: '#22b573' },
+        { id: 't_ok',    label: 'Неплохо', color: '#3898ec' },
+        { id: 't_meh',   label: 'Тоска',  color: '#8b5cf6' },
+        { id: 't_drop',  label: 'Дроп',   color: '#e5484d' }
+      ];
+
+      function tlClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+      function tlContrastFg(hex) {
+        const h = String(hex || '').replace('#', '').trim();
+        if (!/^[0-9a-fA-F]{6}$/.test(h)) return '#ffffff';
+        const r = parseInt(h.slice(0, 2), 16);
+        const g = parseInt(h.slice(2, 4), 16);
+        const b = parseInt(h.slice(4, 6), 16);
+        return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.62 ? '#161224' : '#ffffff';
+      }
+
+      function tlMakeDefaultList(name) {
+        const listName = name || ('Превью сезона · ' + (spSeasonName || 'Зима 2027'));
+        return {
+          id: 'tl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name: listName,
+          title: 'ТИР-ЛИСТ · ' + (spSeasonName || 'МУЛЬТУР').toUpperCase(),
+          showHeader: true,
+          showLabels: false,
+          mode: 'dual', // 'dual' | 'solo'
+          tiers: TL_DEFAULT_TIERS.map(t => ({ id: t.id, label: t.label, color: t.color, items: [] })),
+          votes: {} // key -> { valery: 1..5 | null, alex: 1..5 | null, splitOverride: tierIndex | null }
+        };
+      }
+
+      function tlLoadStore() {
+        try {
+          const raw = localStorage.getItem(TL_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.lists) && parsed.lists.length) {
+              return parsed;
+            }
+          }
+        } catch (_) {}
+        const first = tlMakeDefaultList();
+        return {
+          activeListId: first.id,
+          obsVisible: false,
+          bgColor1: '',
+          bgColor2: '',
+          lists: [first]
+        };
+      }
+
+      let tlStore = tlLoadStore();
+      let tlUndoStack = [];
+      let tlPendingCustomDataUrl = '';
+      let tlDragPayload = null;
+
+      function tlGetActiveList() {
+        let list = tlStore.lists.find(l => l.id === tlStore.activeListId);
+        if (!list) {
+          list = tlStore.lists[0] || tlMakeDefaultList();
+          if (!tlStore.lists.length) tlStore.lists.push(list);
+          tlStore.activeListId = list.id;
+        }
+        if (!list.votes || typeof list.votes !== 'object') list.votes = {};
+        return list;
+      }
+
+      function tlPushUndo() {
+        tlUndoStack.push(tlClone(tlStore));
+        if (tlUndoStack.length > 30) tlUndoStack.shift();
+        const btnUndo = document.getElementById('tlBtnUndo');
+        if (btnUndo) btnUndo.disabled = tlUndoStack.length === 0;
+      }
+
+      function tlGetCurrentSpItem() {
+        const item = SP_ANIME_DATA[spCurrentIdx];
+        if (!item) return null;
+        const ruTitle = (item.ru && item.ru !== '—') ? item.ru : (item.en || item.romaji || ('#' + item.id));
+        const cached = spPosterCache[item.id];
+        const posterUrl = item.posterUrl || (cached && cached.url ? cached.url : '');
+        return {
+          key: 'sp_' + item.id,
+          spId: item.id,
+          title: ruTitle,
+          posterUrl: posterUrl
+        };
+      }
+
+      function tlFindItemInList(list, itemKey) {
+        for (let ti = 0; ti < list.tiers.length; ti++) {
+          const idx = list.tiers[ti].items.findIndex(it => it.key === itemKey);
+          if (idx !== -1) return { tierIdx: ti, itemIdx: idx, item: list.tiers[ti].items[idx] };
+        }
+        return null;
+      }
+
+      function tlRemoveItemFromList(list, itemKey) {
+        for (let ti = 0; ti < list.tiers.length; ti++) {
+          const idx = list.tiers[ti].items.findIndex(it => it.key === itemKey);
+          if (idx !== -1) {
+            list.tiers[ti].items.splice(idx, 1);
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function tlPlaceItemInTier(list, itemObj, tierIdx) {
+        if (tierIdx < 0 || tierIdx >= list.tiers.length) return;
+        const existing = tlFindItemInList(list, itemObj.key);
+        if (existing) {
+          if (existing.tierIdx === tierIdx) {
+            // Update poster/title if refreshed
+            existing.item.title = itemObj.title || existing.item.title;
+            if (itemObj.posterUrl) existing.item.posterUrl = itemObj.posterUrl;
+            return;
+          }
+          list.tiers[existing.tierIdx].items.splice(existing.itemIdx, 1);
+        }
+        list.tiers[tierIdx].items.push({
+          key: itemObj.key,
+          spId: itemObj.spId !== undefined ? itemObj.spId : null,
+          title: itemObj.title || 'Без названия',
+          posterUrl: itemObj.posterUrl || ''
+        });
+      }
+
+      // Variant 1 rounding (toward middle):
+      // Scale for N tiers (default 5): score = N - tierIdx (so top tier = 5, bottom = 1)
+      // 4.5 -> Хорошо (idx 1), 3.5 -> Хорошо (idx 1), 2.5 -> Неплохо (idx 2), 1.5 -> Тоска (idx 3)
+      function tlComputeDualResult(list, vScore, aScore) {
+        const n = list.tiers.length;
+        if (!n || !vScore || !aScore) return null;
+        const avg = (vScore + aScore) / 2;
+        const isHalf = Math.abs(avg - Math.round(avg)) > 0.01;
+        // Map score (n..1) to tier index (0..n-1)
+        const highIdx = Math.max(0, Math.min(n - 1, n - Math.ceil(avg)));
+        const lowIdx  = Math.max(0, Math.min(n - 1, n - Math.floor(avg)));
+        let defaultIdx;
+        if (!isHalf) {
+          defaultIdx = highIdx;
+        } else {
+          // Variant 1: protect top tier (5+5 only) & bottom tier (1+1 only); middle halves round gently upward
+          if (highIdx === 0) defaultIdx = lowIdx;          // 4.5 -> Хорошо (idx 1)
+          else if (lowIdx === n - 1) defaultIdx = highIdx; // 1.5 -> Тоска (idx n-2)
+          else defaultIdx = highIdx;                       // 3.5 -> Хорошо, 2.5 -> Неплохо
+        }
+        return { avg, isHalf, highIdx, lowIdx, defaultIdx };
+      }
+
+      function tlSaveAndBroadcast() {
+        tlStore.bgColor1 = spBgCustom ? spBgColor1 : '';
+        tlStore.bgColor2 = spBgCustom ? spBgColor2 : '';
+        try {
+          localStorage.setItem(TL_STORAGE_KEY, JSON.stringify(tlStore));
+        } catch (_) {}
+
+        const active = tlGetActiveList();
+        const payload = {
+          ok: true,
+          visible: Boolean(tlStore.obsVisible),
+          bgColor1: tlStore.bgColor1,
+          bgColor2: tlStore.bgColor2,
+          activeList: active
+        };
+
+        if (tlChannel) {
+          try { tlChannel.postMessage(payload); } catch (_) {}
+        }
+
+        // Push to local trailer_bridge.py for OBS CEF
+        try {
+          const bUrl = ((typeof spBridgeCfg !== 'undefined' && spBridgeCfg && spBridgeCfg.url)
+            ? spBridgeCfg.url : 'http://127.0.0.1:8765').replace(/\/+$/, '');
+          fetch(bUrl + '/tierlist_state', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          }).catch(() => {});
+        } catch (_) {}
+      }
+
+      function tlUpdateToggleObsButton() {
+        const btn = document.getElementById('spBtnToggleTierList');
+        if (!btn) return;
+        const live = Boolean(tlStore.obsVisible);
+        btn.classList.toggle('is-live', live);
+        btn.textContent = live ? '■ Скрыть тир-лист' : 'Показать тир-лист';
+      }
+
+      function tlSyncCurrentItemUi() {
+        const list = tlGetActiveList();
+        const cur = tlGetCurrentSpItem();
+        const totalInList = list.tiers.reduce((s, t) => s + t.items.length, 0);
+
+        const pill = document.getElementById('tlActiveListPill');
+        if (pill) pill.textContent = list.name;
+        const cnt = document.getElementById('tlCountBadge');
+        if (cnt) cnt.textContent = totalInList + (SP_ANIME_DATA.length ? (' / ' + SP_ANIME_DATA.length) : '');
+
+        const btnDual = document.getElementById('tlModeDualBtn');
+        const btnSolo = document.getElementById('tlModeSoloBtn');
+        if (btnDual) btnDual.classList.toggle('is-active', list.mode !== 'solo');
+        if (btnSolo) btnSolo.classList.toggle('is-active', list.mode === 'solo');
+
+        const btnUndo = document.getElementById('tlBtnUndo');
+        if (btnUndo) btnUndo.disabled = tlUndoStack.length === 0;
+
+        const found = cur ? tlFindItemInList(list, cur.key) : null;
+        const btnRemove = document.getElementById('tlBtnRemoveCurrent');
+        if (btnRemove) btnRemove.disabled = !found && !(cur && list.votes[cur.key] && (list.votes[cur.key].valery || list.votes[cur.key].alex));
+
+        const rowsWrap = document.getElementById('tlVoteRows');
+        const resLeft = document.getElementById('tlResultLeft');
+        if (!rowsWrap || !resLeft) return;
+
+        rowsWrap.innerHTML = '';
+        const n = list.tiers.length;
+        const voteRec = (cur && list.votes[cur.key]) ? list.votes[cur.key] : { valery: null, alex: null, splitOverride: null };
+
+        if (list.mode === 'solo') {
+          const row = document.createElement('div');
+          row.className = 'tl-vote-row';
+          const btns = document.createElement('div');
+          btns.className = 'tl-tier-btns';
+          list.tiers.forEach((tier, ti) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'tl-tier-btn' + (found && found.tierIdx === ti ? ' is-selected' : '');
+            b.style.setProperty('--tl-color', tier.color || '#007e5f');
+            b.style.setProperty('--tl-fg', tlContrastFg(tier.color || '#007e5f'));
+            b.innerHTML = '<span class="tl-tier-dot" style="background:' + (tier.color || '#007e5f') + '"></span>' + tier.label;
+            b.addEventListener('click', () => {
+              if (!cur) return;
+              tlPushUndo();
+              if (found && found.tierIdx === ti) {
+                tlRemoveItemFromList(list, cur.key);
+              } else {
+                tlPlaceItemInTier(list, cur, ti);
+              }
+              tlSaveAndBroadcast();
+              tlSyncCurrentItemUi();
+            });
+            btns.appendChild(b);
+          });
+          row.appendChild(btns);
+          rowsWrap.appendChild(row);
+
+          if (found) {
+            const t = list.tiers[found.tierIdx];
+            resLeft.innerHTML = '<span>В тир-листе:</span><span class="tl-result-pill" style="background:' + t.color + ';color:' + tlContrastFg(t.color) + '">' + t.label + '</span>';
+          } else {
+            resLeft.innerHTML = '<span class="sp-meta">Тайтл еще не в тир-листе</span>';
+          }
+          return;
+        }
+
+        // Dual-host mode (Валерий + Алекс)
+        const hosts = [
+          { id: 'valery', label: 'Валерий' },
+          { id: 'alex',   label: 'Алекс' }
+        ];
+        hosts.forEach(host => {
+          const row = document.createElement('div');
+          row.className = 'tl-vote-row';
+          const lbl = document.createElement('div');
+          lbl.className = 'tl-host-label';
+          lbl.textContent = host.label;
+          const btns = document.createElement('div');
+          btns.className = 'tl-tier-btns';
+
+          list.tiers.forEach((tier, ti) => {
+            const score = n - ti;
+            const isSel = voteRec[host.id] === score;
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'tl-tier-btn' + (isSel ? ' is-selected' : '');
+            b.style.setProperty('--tl-color', tier.color || '#007e5f');
+            b.style.setProperty('--tl-fg', tlContrastFg(tier.color || '#007e5f'));
+            b.innerHTML = '<span class="tl-tier-dot" style="background:' + (tier.color || '#007e5f') + '"></span>' + tier.label;
+            b.addEventListener('click', () => {
+              if (!cur) return;
+              tlPushUndo();
+              if (!list.votes[cur.key]) list.votes[cur.key] = { valery: null, alex: null, splitOverride: null };
+              const rec = list.votes[cur.key];
+              rec[host.id] = (rec[host.id] === score) ? null : score;
+              rec.splitOverride = null;
+              if (rec.valery && rec.alex) {
+                const res = tlComputeDualResult(list, rec.valery, rec.alex);
+                if (res) tlPlaceItemInTier(list, cur, res.defaultIdx);
+              }
+              tlSaveAndBroadcast();
+              tlSyncCurrentItemUi();
+            });
+            btns.appendChild(b);
+          });
+
+          row.appendChild(lbl);
+          row.appendChild(btns);
+          rowsWrap.appendChild(row);
+        });
+
+        // Result bar for dual-host mode
+        resLeft.innerHTML = '';
+        if (voteRec.valery && voteRec.alex) {
+          const res = tlComputeDualResult(list, voteRec.valery, voteRec.alex);
+          const activeTierIdx = found ? found.tierIdx : (voteRec.splitOverride !== null && voteRec.splitOverride !== undefined ? voteRec.splitOverride : res.defaultIdx);
+          const activeTier = list.tiers[activeTierIdx] || list.tiers[res.defaultIdx];
+
+          const lbl = document.createElement('span');
+          lbl.textContent = 'Итог (' + res.avg.toFixed(1) + '):';
+          resLeft.appendChild(lbl);
+
+          const pillEl = document.createElement('span');
+          pillEl.className = 'tl-result-pill';
+          pillEl.style.background = activeTier.color;
+          pillEl.style.color = tlContrastFg(activeTier.color);
+          pillEl.textContent = activeTier.label;
+          resLeft.appendChild(pillEl);
+
+          if (res.isHalf && res.highIdx !== res.lowIdx) {
+            const splitWrap = document.createElement('span');
+            splitWrap.className = 'tl-split-wrap';
+            const hint = document.createElement('span');
+            hint.className = 'tl-split-label';
+            hint.textContent = '· спорный выбор:';
+            splitWrap.appendChild(hint);
+
+            [res.highIdx, res.lowIdx].forEach(ti => {
+              const t = list.tiers[ti];
+              const sb = document.createElement('button');
+              sb.type = 'button';
+              sb.className = 'tl-split-btn' + (activeTierIdx === ti ? ' is-picked' : '');
+              sb.style.setProperty('--tl-color', t.color);
+              sb.style.setProperty('--tl-fg', tlContrastFg(t.color));
+              sb.textContent = t.label;
+              sb.addEventListener('click', () => {
+                if (!cur) return;
+                tlPushUndo();
+                list.votes[cur.key].splitOverride = ti;
+                tlPlaceItemInTier(list, cur, ti);
+                tlSaveAndBroadcast();
+                tlSyncCurrentItemUi();
+              });
+              splitWrap.appendChild(sb);
+            });
+            resLeft.appendChild(splitWrap);
+          }
+        } else if (voteRec.valery || voteRec.alex) {
+          const waiting = voteRec.valery ? 'Алекса' : 'Валерия';
+          resLeft.innerHTML = '<span class="sp-meta">Ждем оценку ' + waiting + '…</span>';
+        } else if (found) {
+          const t = list.tiers[found.tierIdx];
+          resLeft.innerHTML = '<span>В тир-листе (вручную):</span><span class="tl-result-pill" style="background:' + t.color + ';color:' + tlContrastFg(t.color) + '">' + t.label + '</span>';
+        } else {
+          resLeft.innerHTML = '<span class="sp-meta">Выберите оценки Валерия и Алекса — среднее добавится в тир-лист автоматически</span>';
+        }
+      }
+
+      // === Editor Modal ===
+      const elModal = document.getElementById('tlEditorModal');
+      const elListSelect = document.getElementById('tlListSelect');
+      const elEditorBoard = document.getElementById('tlEditorBoard');
+      const elChkHeader = document.getElementById('tlChkShowHeader');
+      const elInputTitle = document.getElementById('tlInputObsTitle');
+      const elChkLabels = document.getElementById('tlChkShowLabels');
+      const elCustomTierSel = document.getElementById('tlCustomTierSelect');
+
+      function tlRenderEditor() {
+        const list = tlGetActiveList();
+
+        elListSelect.innerHTML = '';
+        tlStore.lists.forEach(l => {
+          const opt = document.createElement('option');
+          opt.value = l.id;
+          opt.textContent = l.name;
+          if (l.id === list.id) opt.selected = true;
+          elListSelect.appendChild(opt);
+        });
+
+        elChkHeader.checked = list.showHeader !== false;
+        elInputTitle.value = list.title || '';
+        elChkLabels.checked = Boolean(list.showLabels);
+
+        elCustomTierSel.innerHTML = '';
+        list.tiers.forEach((t, ti) => {
+          const opt = document.createElement('option');
+          opt.value = String(ti);
+          opt.textContent = t.label;
+          elCustomTierSel.appendChild(opt);
+        });
+
+        elEditorBoard.innerHTML = '';
+        list.tiers.forEach((tier, ti) => {
+          const row = document.createElement('div');
+          row.className = 'tl-ed-row';
+
+          const head = document.createElement('div');
+          head.className = 'tl-ed-row-head';
+          head.style.background = tier.color || '#5b4bff';
+          head.style.color = tlContrastFg(tier.color || '#5b4bff');
+
+          const nameInp = document.createElement('input');
+          nameInp.type = 'text';
+          nameInp.className = 'tl-ed-tier-name';
+          nameInp.value = tier.label || '';
+          nameInp.addEventListener('change', () => {
+            tlPushUndo();
+            tier.label = nameInp.value.trim() || ('Тир ' + (ti + 1));
+            tlSaveAndBroadcast();
+            tlSyncCurrentItemUi();
+            tlRenderEditor();
+          });
+
+          const tools = document.createElement('div');
+          tools.className = 'tl-ed-row-tools';
+
+          const colorInp = document.createElement('input');
+          colorInp.type = 'color';
+          colorInp.className = 'tl-ed-color';
+          colorInp.value = tier.color || '#5b4bff';
+          colorInp.title = 'Цвет ряда';
+          colorInp.addEventListener('input', () => {
+            tier.color = colorInp.value;
+            head.style.background = tier.color;
+            head.style.color = tlContrastFg(tier.color);
+            tlSaveAndBroadcast();
+            tlSyncCurrentItemUi();
+          });
+
+          const btnUp = document.createElement('button');
+          btnUp.type = 'button';
+          btnUp.className = 'tl-ed-mini-btn';
+          btnUp.textContent = '↑';
+          btnUp.title = 'Выше';
+          btnUp.disabled = ti === 0;
+          btnUp.addEventListener('click', () => {
+            tlPushUndo();
+            const tmp = list.tiers[ti - 1];
+            list.tiers[ti - 1] = list.tiers[ti];
+            list.tiers[ti] = tmp;
+            tlSaveAndBroadcast();
+            tlSyncCurrentItemUi();
+            tlRenderEditor();
+          });
+
+          const btnDn = document.createElement('button');
+          btnDn.type = 'button';
+          btnDn.className = 'tl-ed-mini-btn';
+          btnDn.textContent = '↓';
+          btnDn.title = 'Ниже';
+          btnDn.disabled = ti === list.tiers.length - 1;
+          btnDn.addEventListener('click', () => {
+            tlPushUndo();
+            const tmp = list.tiers[ti + 1];
+            list.tiers[ti + 1] = list.tiers[ti];
+            list.tiers[ti] = tmp;
+            tlSaveAndBroadcast();
+            tlSyncCurrentItemUi();
+            tlRenderEditor();
+          });
+
+          const btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.className = 'tl-ed-mini-btn';
+          btnDel.textContent = '×';
+          btnDel.title = 'Удалить ряд';
+          btnDel.disabled = list.tiers.length <= 1;
+          btnDel.addEventListener('click', () => {
+            if (tier.items.length && !confirm('Удалить ряд «' + tier.label + '» вместе с ' + tier.items.length + ' карточками?')) return;
+            tlPushUndo();
+            list.tiers.splice(ti, 1);
+            tlSaveAndBroadcast();
+            tlSyncCurrentItemUi();
+            tlRenderEditor();
+          });
+
+          tools.appendChild(colorInp);
+          tools.appendChild(btnUp);
+          tools.appendChild(btnDn);
+          tools.appendChild(btnDel);
+          head.appendChild(nameInp);
+          head.appendChild(tools);
+
+          const shelf = document.createElement('div');
+          shelf.className = 'tl-ed-shelf';
+
+          shelf.addEventListener('dragover', ev => {
+            ev.preventDefault();
+            row.classList.add('is-drag-over');
+          });
+          shelf.addEventListener('dragleave', () => row.classList.remove('is-drag-over'));
+          shelf.addEventListener('drop', ev => {
+            ev.preventDefault();
+            row.classList.remove('is-drag-over');
+            if (!tlDragPayload) return;
+            const { fromTier, fromIdx } = tlDragPayload;
+            tlDragPayload = null;
+            if (fromTier === ti && fromIdx === tier.items.length - 1) return;
+            tlPushUndo();
+            const [moved] = list.tiers[fromTier].items.splice(fromIdx, 1);
+            if (moved) list.tiers[ti].items.push(moved);
+            tlSaveAndBroadcast();
+            tlSyncCurrentItemUi();
+            tlRenderEditor();
+          });
+
+          tier.items.forEach((item, ii) => {
+            const card = document.createElement('div');
+            card.className = 'tl-ed-card';
+            card.draggable = true;
+            const vRec = list.votes[item.key];
+            const nT = list.tiers.length;
+            let tip = item.title || '';
+            if (vRec && vRec.valery && vRec.alex) {
+              const vName = (list.tiers[nT - vRec.valery] || {}).label || vRec.valery;
+              const aName = (list.tiers[nT - vRec.alex] || {}).label || vRec.alex;
+              tip += ' (Валерий: ' + vName + ' · Алекс: ' + aName + ')';
+            }
+            card.title = tip;
+
+            if (item.posterUrl) {
+              const img = document.createElement('img');
+              img.src = item.posterUrl;
+              img.alt = item.title || '';
+              img.referrerPolicy = 'no-referrer';
+              img.onerror = function() {
+                this.remove();
+                const fb = document.createElement('div');
+                fb.className = 'tl-ed-card-fb';
+                fb.textContent = item.title || '—';
+                card.insertBefore(fb, card.firstChild);
+              };
+              card.appendChild(img);
+            } else {
+              const fb = document.createElement('div');
+              fb.className = 'tl-ed-card-fb';
+              fb.textContent = item.title || '—';
+              card.appendChild(fb);
+            }
+
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'tl-ed-card-del';
+            del.textContent = '×';
+            del.title = 'Убрать';
+            del.addEventListener('click', ev => {
+              ev.stopPropagation();
+              tlPushUndo();
+              tier.items.splice(ii, 1);
+              delete list.votes[item.key];
+              tlSaveAndBroadcast();
+              tlSyncCurrentItemUi();
+              tlRenderEditor();
+            });
+            card.appendChild(del);
+
+            card.addEventListener('dragstart', () => {
+              tlDragPayload = { fromTier: ti, fromIdx: ii };
+              card.classList.add('is-dragging');
+            });
+            card.addEventListener('dragend', () => {
+              card.classList.remove('is-dragging');
+              tlDragPayload = null;
+            });
+            card.addEventListener('dragover', ev => ev.preventDefault());
+            card.addEventListener('drop', ev => {
+              ev.preventDefault();
+              ev.stopPropagation();
+              row.classList.remove('is-drag-over');
+              if (!tlDragPayload) return;
+              const { fromTier, fromIdx } = tlDragPayload;
+              tlDragPayload = null;
+              if (fromTier === ti && fromIdx === ii) return;
+              tlPushUndo();
+              const [moved] = list.tiers[fromTier].items.splice(fromIdx, 1);
+              let targetIdx = ii;
+              if (fromTier === ti && fromIdx < ii) targetIdx = Math.max(0, ii - 1);
+              if (moved) list.tiers[ti].items.splice(targetIdx, 0, moved);
+              tlSaveAndBroadcast();
+              tlSyncCurrentItemUi();
+              tlRenderEditor();
+            });
+
+            shelf.appendChild(card);
+          });
+
+          row.appendChild(head);
+          row.appendChild(shelf);
+          elEditorBoard.appendChild(row);
+        });
+      }
+
+      function tlGetObsUrl() {
+        const base = window.location.protocol.startsWith('http')
+          ? (window.location.origin + window.location.pathname.replace(/[^/]*$/, '') + 'tierlist-obs.html')
+          : 'https://valk0rn.github.io/moulture-stream/tierlist-obs.html';
+        return base;
+      }
+
+      // PNG 16:9 export (1920x1080)
+      async function tlExportPng() {
+        const list = tlGetActiveList();
+        const W = 1920, H = 1080;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        // Background gradient
+        const g = ctx.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, spBgCustom ? spBgColor1 : '#271a5c');
+        g.addColorStop(0.55, '#4b146e');
+        g.addColorStop(1, spBgCustom ? spBgColor2 : '#5d063c');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = 'rgba(10, 7, 26, 0.45)';
+        ctx.fillRect(0, 0, W, H);
+
+        const padX = 36, padY = 30;
+        let topY = padY;
+        if (list.showHeader !== false) {
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 44px "Pilar Regular", "Story", sans-serif';
+          ctx.textBaseline = 'top';
+          ctx.fillText(list.title || list.name || 'ТИР-ЛИСТ', padX, topY);
+          const total = list.tiers.reduce((s, t) => s + t.items.length, 0);
+          if (total > 0) {
+            ctx.fillStyle = '#f6ee31';
+            ctx.font = '700 22px "Story", sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText('Оценено: ' + total, W - padX, topY + 14);
+            ctx.textAlign = 'left';
+          }
+          topY += 66;
+        }
+
+        const nRows = Math.max(1, list.tiers.length);
+        const rowGap = 12;
+        const availH = H - topY - padY - (nRows - 1) * rowGap;
+        const rowH = availH / nRows;
+        const labelW = 220;
+        const shelfW = W - padX * 2 - labelW - 24;
+        const maxInRow = list.tiers.reduce((m, t) => Math.max(m, t.items.length), 1);
+
+        let cardH = Math.min(rowH - 18, 160);
+        let lines = 1;
+        for (let l = 1; l <= 3; l++) {
+          const hByH = (rowH - 18 - (l - 1) * 8) / l;
+          const perL = Math.ceil(maxInRow / l);
+          const hByW = ((shelfW - (perL - 1) * 8) / perL) / 0.707;
+          const cand = Math.min(hByH, hByW);
+          if (l === 1 || cand > cardH) { cardH = cand; lines = l; }
+        }
+        const cardW = cardH * 0.707;
+
+        function loadImg(url) {
+          return new Promise(resolve => {
+            if (!url) return resolve(null);
+            const im = new Image();
+            im.crossOrigin = 'anonymous';
+            im.referrerPolicy = 'no-referrer';
+            im.onload = () => resolve(im);
+            im.onerror = () => resolve(null);
+            im.src = url;
+          });
+        }
+
+        for (let ti = 0; ti < list.tiers.length; ti++) {
+          const tier = list.tiers[ti];
+          const y = topY + ti * (rowH + rowGap);
+          ctx.fillStyle = 'rgba(12, 9, 28, 0.58)';
+          ctx.fillRect(padX, y, W - padX * 2, rowH);
+          ctx.fillStyle = tier.color || '#5b4bff';
+          ctx.fillRect(padX, y, labelW, rowH);
+
+          ctx.fillStyle = tlContrastFg(tier.color || '#5b4bff');
+          ctx.font = '700 32px "Pilar Regular", "Story", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(tier.label || '', padX + labelW / 2, y + rowH / 2);
+          ctx.textAlign = 'left';
+
+          const perLine = Math.max(1, Math.floor((shelfW + 8) / (cardW + 8)));
+          for (let ii = 0; ii < tier.items.length; ii++) {
+            const item = tier.items[ii];
+            const col = ii % perLine;
+            const ln = Math.floor(ii / perLine);
+            if (ln >= lines) break;
+            const cx = padX + labelW + 12 + col * (cardW + 8);
+            const cy = y + 9 + ln * (cardH + 8);
+            const im = await loadImg(item.posterUrl);
+            if (im) {
+              ctx.drawImage(im, cx, cy, cardW, cardH);
+            } else {
+              ctx.fillStyle = '#2d1f5e';
+              ctx.fillRect(cx, cy, cardW, cardH);
+              ctx.fillStyle = '#ffffff';
+              ctx.font = '700 12px "Story", sans-serif';
+              ctx.fillText((item.title || '').slice(0, 14), cx + 6, cy + cardH / 2);
+            }
+          }
+        }
+
+        try {
+          const dataUrl = canvas.toDataURL('image/png');
+          const a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = 'moulture-tierlist-16x9.png';
+          a.click();
+          spToast('PNG тир-листа (1920×1080) сохранен');
+        } catch (_) {
+          spToast('Не удалось экспортировать PNG из-за CORS постеров — сделайте скриншот страницы 16:9');
+        }
+      }
+
+      // Bind buttons
+      document.getElementById('spBtnToggleTierList').addEventListener('click', () => {
+        tlStore.obsVisible = !tlStore.obsVisible;
+        tlUpdateToggleObsButton();
+        tlSaveAndBroadcast();
+        spToast(tlStore.obsVisible ? 'Тир-лист выведен в OBS' : 'Тир-лист скрыт в OBS');
+      });
+
+      document.getElementById('tlModeDualBtn').addEventListener('click', () => {
+        const list = tlGetActiveList();
+        if (list.mode === 'dual') return;
+        list.mode = 'dual';
+        tlSaveAndBroadcast();
+        tlSyncCurrentItemUi();
+      });
+
+      document.getElementById('tlModeSoloBtn').addEventListener('click', () => {
+        const list = tlGetActiveList();
+        if (list.mode === 'solo') return;
+        list.mode = 'solo';
+        tlSaveAndBroadcast();
+        tlSyncCurrentItemUi();
+      });
+
+      document.getElementById('tlBtnUndo').addEventListener('click', () => {
+        if (!tlUndoStack.length) return;
+        tlStore = tlUndoStack.pop();
+        tlUpdateToggleObsButton();
+        tlSaveAndBroadcast();
+        tlSyncCurrentItemUi();
+        if (!elModal.classList.contains('sp-hidden')) tlRenderEditor();
+      });
+
+      document.getElementById('tlBtnRemoveCurrent').addEventListener('click', () => {
+        const cur = tlGetCurrentSpItem();
+        if (!cur) return;
+        const list = tlGetActiveList();
+        tlPushUndo();
+        tlRemoveItemFromList(list, cur.key);
+        delete list.votes[cur.key];
+        tlSaveAndBroadcast();
+        tlSyncCurrentItemUi();
+      });
+
+      document.getElementById('tlBtnOpenEditor').addEventListener('click', () => {
+        tlRenderEditor();
+        elModal.classList.remove('sp-hidden');
+      });
+      document.getElementById('tlBtnCloseEditor').addEventListener('click', () => {
+        elModal.classList.add('sp-hidden');
+      });
+      elModal.addEventListener('click', ev => {
+        if (ev.target === elModal) elModal.classList.add('sp-hidden');
+      });
+
+      elListSelect.addEventListener('change', () => {
+        tlStore.activeListId = elListSelect.value;
+        tlSaveAndBroadcast();
+        tlSyncCurrentItemUi();
+        tlRenderEditor();
+      });
+
+      document.getElementById('tlBtnNewList').addEventListener('click', () => {
+        const name = prompt('Название нового тир-листа:', 'Новый тир-лист');
+        if (!name || !name.trim()) return;
+        tlPushUndo();
+        const nl = tlMakeDefaultList(name.trim());
+        nl.title = name.trim().toUpperCase();
+        tlStore.lists.push(nl);
+        tlStore.activeListId = nl.id;
+        tlSaveAndBroadcast();
+        tlSyncCurrentItemUi();
+        tlRenderEditor();
+      });
+
+      document.getElementById('tlBtnRenameList').addEventListener('click', () => {
+        const list = tlGetActiveList();
+        const name = prompt('Новое название тир-листа:', list.name);
+        if (!name || !name.trim()) return;
+        tlPushUndo();
+        list.name = name.trim();
+        tlSaveAndBroadcast();
+        tlSyncCurrentItemUi();
+        tlRenderEditor();
+      });
+
+      document.getElementById('tlBtnClearList').addEventListener('click', () => {
+        const list = tlGetActiveList();
+        if (!confirm('Очистить все карточки в списке «' + list.name + '»?')) return;
+        tlPushUndo();
+        list.tiers.forEach(t => { t.items = []; });
+        list.votes = {};
+        tlSaveAndBroadcast();
+        tlSyncCurrentItemUi();
+        tlRenderEditor();
+      });
+
+      document.getElementById('tlBtnDeleteList').addEventListener('click', () => {
+        if (tlStore.lists.length <= 1) {
+          spToast('Нельзя удалить единственный список — используйте «Очистить»');
+          return;
+        }
+        const list = tlGetActiveList();
+        if (!confirm('Удалить список «' + list.name + '»?')) return;
+        tlPushUndo();
+        tlStore.lists = tlStore.lists.filter(l => l.id !== list.id);
+        tlStore.activeListId = tlStore.lists[0].id;
+        tlSaveAndBroadcast();
+        tlSyncCurrentItemUi();
+        tlRenderEditor();
+      });
+
+      elChkHeader.addEventListener('change', () => {
+        tlGetActiveList().showHeader = elChkHeader.checked;
+        tlSaveAndBroadcast();
+      });
+      elInputTitle.addEventListener('input', () => {
+        tlGetActiveList().title = elInputTitle.value;
+        tlSaveAndBroadcast();
+      });
+      elChkLabels.addEventListener('change', () => {
+        tlGetActiveList().showLabels = elChkLabels.checked;
+        tlSaveAndBroadcast();
+      });
+
+      document.getElementById('tlBtnAddTier').addEventListener('click', () => {
+        const list = tlGetActiveList();
+        if (list.tiers.length >= 8) {
+          spToast('Максимум 8 рядов, чтобы тир-лист оставался читаемым в 16:9');
+          return;
+        }
+        tlPushUndo();
+        list.tiers.push({
+          id: 't_' + Date.now(),
+          label: 'Новый ряд',
+          color: '#64748b',
+          items: []
+        });
+        tlSaveAndBroadcast();
+        tlSyncCurrentItemUi();
+        tlRenderEditor();
+      });
+
+      document.getElementById('tlBtnPickFile').addEventListener('click', () => {
+        document.getElementById('tlCustomFile').click();
+      });
+      document.getElementById('tlCustomFile').addEventListener('change', ev => {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxH = 420;
+            const scale = Math.min(1, maxH / img.height);
+            const c = document.createElement('canvas');
+            c.width = Math.round(img.width * scale);
+            c.height = Math.round(img.height * scale);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            tlPendingCustomDataUrl = c.toDataURL('image/jpeg', 0.84);
+            document.getElementById('tlCustomUrl').value = '[Файл: ' + file.name + ']';
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('tlBtnAddCustom').addEventListener('click', () => {
+        const titleInp = document.getElementById('tlCustomTitle');
+        const urlInp = document.getElementById('tlCustomUrl');
+        const title = titleInp.value.trim();
+        const urlVal = tlPendingCustomDataUrl || urlInp.value.trim();
+        if (!title && !urlVal) {
+          spToast('Введите название или выберите картинку');
+          return;
+        }
+        const list = tlGetActiveList();
+        const ti = Math.max(0, Math.min(list.tiers.length - 1, parseInt(elCustomTierSel.value, 10) || 0));
+        tlPushUndo();
+        tlPlaceItemInTier(list, {
+          key: 'custom_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          spId: null,
+          title: title || 'Элемент',
+          posterUrl: urlVal
+        }, ti);
+        titleInp.value = '';
+        urlInp.value = '';
+        tlPendingCustomDataUrl = '';
+        tlSaveAndBroadcast();
+        tlSyncCurrentItemUi();
+        tlRenderEditor();
+      });
+
+      document.getElementById('tlBtnCopyObsUrl').addEventListener('click', async () => {
+        const url = tlGetObsUrl();
+        try {
+          await navigator.clipboard.writeText(url);
+          spToast('Ссылка на tierlist-obs.html (1920×1080) скопирована');
+        } catch (_) {
+          prompt('Скопируйте ссылку для OBS Browser Source (1920×1080):', url);
+        }
+      });
+
+      document.getElementById('tlBtnPreviewObs').addEventListener('click', () => {
+        window.open(tlGetObsUrl() + '?always=1', '_blank', 'noopener');
+      });
+
+      document.getElementById('tlBtnExportPng').addEventListener('click', tlExportPng);
+
+      // Initialize Tier List UI & sync
+      tlUpdateToggleObsButton();
+      tlSyncCurrentItemUi();
+      tlSaveAndBroadcast();
+
     })();
   </script>
+  <!-- Универсальный редактор тир-листа -->
+  <div id="tlEditorModal" class="tl-modal-backdrop sp-hidden" role="dialog" aria-modal="true" aria-label="Редактор тир-листа">
+    <div class="tl-modal">
+      <div class="tl-modal-head">
+        <div class="tl-modal-head-left">
+          <h3>Редактор тир-листа</h3>
+          <select id="tlListSelect" class="tl-select" aria-label="Выбор тир-листа"></select>
+          <button type="button" class="btn btn-ghost" id="tlBtnNewList">+ Новый список</button>
+          <button type="button" class="btn btn-ghost" id="tlBtnRenameList">Переименовать</button>
+          <button type="button" class="btn btn-ghost" id="tlBtnClearList">Очистить</button>
+          <button type="button" class="btn btn-ghost" id="tlBtnDeleteList">Удалить</button>
+        </div>
+        <button type="button" class="btn" id="tlBtnCloseEditor">Закрыть</button>
+      </div>
+
+      <div class="tl-modal-body">
+        <div class="tl-obs-settings">
+          <div class="tl-toolbar-group">
+            <label class="tl-check-label"><input type="checkbox" id="tlChkShowHeader" checked /> Заголовок в OBS</label>
+            <input type="text" id="tlInputObsTitle" class="tl-input" placeholder="Заголовок на экране 16:9" style="width:240px;" />
+            <label class="tl-check-label"><input type="checkbox" id="tlChkShowLabels" /> Подписи на постерах</label>
+          </div>
+          <div class="tl-toolbar-group">
+            <button type="button" class="btn btn-ghost" id="tlBtnCopyObsUrl">Ссылка для OBS</button>
+            <button type="button" class="btn btn-ghost" id="tlBtnPreviewObs">Открыть 16:9 ↗</button>
+            <button type="button" class="btn btn-primary" id="tlBtnExportPng">Скачать PNG (16:9)</button>
+          </div>
+        </div>
+
+        <div class="tl-board-ed" id="tlEditorBoard"></div>
+
+        <div class="tl-toolbar">
+          <button type="button" class="btn btn-ghost" id="tlBtnAddTier">+ Добавить ряд</button>
+          <span class="sp-meta">Перетаскивайте карточки между рядами или меняйте порядок внутри ряда</span>
+        </div>
+
+        <div class="tl-custom-box">
+          <strong style="font-size:0.84rem;">Добавить свой элемент:</strong>
+          <input type="text" id="tlCustomTitle" class="tl-input" placeholder="Название элемента" style="flex:1 1 180px;" />
+          <input type="text" id="tlCustomUrl" class="tl-input" placeholder="Ссылка на картинку (или выберите файл)" style="flex:1 1 220px;" />
+          <input type="file" id="tlCustomFile" accept="image/*" style="display:none;" />
+          <button type="button" class="btn btn-ghost" id="tlBtnPickFile">Файл…</button>
+          <select id="tlCustomTierSelect" class="tl-select" aria-label="Ряд для элемента"></select>
+          <button type="button" class="btn btn-primary" id="tlBtnAddCustom">+ Добавить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
