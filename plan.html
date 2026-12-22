@@ -689,12 +689,10 @@ html[data-theme="light"] .tl-modal {
                   <div id="spSideTitleEn" class="sp-obs-side-sub"></div>
                 </div>
                 <div class="sp-controls-group">
-                  <div class="sp-stepper" role="group" aria-label="Навигация по карточкам OBS">
-                    <button type="button" class="btn" id="spBtnPrev">← Пред.</button>
-                    <button type="button" class="btn sp-stepper-push" id="spBtnPushObs">Вывести в OBS</button>
-                    <button type="button" class="btn" id="spBtnNext">След. →</button>
+                  <div class="sp-stepper sp-stepper--wide" role="group" aria-label="Навигация по карточкам OBS" style="display:flex; width:100%; gap:8px;">
+                    <button type="button" class="btn" id="spBtnPrev" style="flex:1 1 0; justify-content:center;">← Предыдущий</button>
+                    <button type="button" class="btn" id="spBtnNext" style="flex:1 1 0; justify-content:center;">Следующий →</button>
                   </div>
-                  <button type="button" class="btn" id="spBtnStandby">Пауза OBS</button>
                 </div>
                 <div class="sp-controls-group">
                   <button type="button" class="btn btn-primary" id="spBtnPlayLocalTrailer" title="Запустить локальный трейлер с субтитрами в MPC-BE поверх карточки OBS">▶ Запуск трейлера</button>
@@ -5656,7 +5654,8 @@ html[data-theme="light"] .tl-modal {
       });
       document.getElementById('spBtnPrev').addEventListener('click', () => spSelectItem((spCurrentIdx - 1 + SP_ANIME_DATA.length) % SP_ANIME_DATA.length, true));
       document.getElementById('spBtnNext').addEventListener('click', () => spSelectItem((spCurrentIdx + 1) % SP_ANIME_DATA.length, true));
-      document.getElementById('spBtnPushObs').addEventListener('click', () => {
+      const elBtnPushObs = document.getElementById('spBtnPushObs');
+      if (elBtnPushObs) elBtnPushObs.addEventListener('click', () => {
         spLiveObsIdx = spCurrentIdx;
         spIsStandby = false;
         document.getElementById('spObsStandbyLayer').classList.add('sp-hidden');
@@ -5664,7 +5663,8 @@ html[data-theme="light"] .tl-modal {
         spSyncObsState();
         spToast('Карточка #' + SP_ANIME_DATA[spCurrentIdx].id + ' отправлена в OBS');
       });
-      document.getElementById('spBtnStandby').addEventListener('click', () => {
+      const elBtnStandby = document.getElementById('spBtnStandby');
+      if (elBtnStandby) elBtnStandby.addEventListener('click', () => {
         spIsStandby = !spIsStandby;
         document.getElementById('spObsStandbyLayer').classList.toggle('sp-hidden', !spIsStandby);
         spUpdateStatusBadges();
@@ -6492,7 +6492,7 @@ html[data-theme="light"] .tl-modal {
         return {
           id: 'tl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           name: listName,
-          title: 'ТИР-ЛИСТ · ' + (spSeasonName || 'МУЛЬТУР').toUpperCase(),
+          title: 'Тир-лист · ' + String(spSeasonName || 'Мультур').toLowerCase(),
           showHeader: true,
           showLabels: false,
           mode: 'dual', // 'dual' | 'solo'
@@ -6507,6 +6507,12 @@ html[data-theme="light"] .tl-modal {
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && Array.isArray(parsed.lists) && parsed.lists.length) {
+              parsed.lists.forEach(l => {
+                if (l && typeof l.title === 'string') {
+                  const m = l.title.match(/^ТИР-ЛИСТ(?:\s*·\s*(.+))?$/);
+                  if (m) l.title = m[1] ? ('Тир-лист · ' + m[1].toLowerCase()) : 'Тир-лист';
+                }
+              });
               return parsed;
             }
           }
@@ -6637,6 +6643,7 @@ html[data-theme="light"] .tl-modal {
       function tlSaveAndBroadcast() {
         tlStore.bgColor1 = spBgCustom ? spBgColor1 : '';
         tlStore.bgColor2 = spBgCustom ? spBgColor2 : '';
+        tlStore.totalCards = SP_ANIME_DATA.length || 0;
         try {
           localStorage.setItem(TL_STORAGE_KEY, JSON.stringify(tlStore));
         } catch (_) {}
@@ -6647,6 +6654,7 @@ html[data-theme="light"] .tl-modal {
           visible: Boolean(tlStore.obsVisible),
           bgColor1: tlStore.bgColor1,
           bgColor2: tlStore.bgColor2,
+          totalCards: tlStore.totalCards,
           activeList: active
         };
 
@@ -7116,13 +7124,14 @@ html[data-theme="light"] .tl-modal {
           ctx.fillStyle = '#ffffff';
           ctx.font = '700 44px "Pilar Regular", "Story", sans-serif';
           ctx.textBaseline = 'top';
-          ctx.fillText(list.title || list.name || 'ТИР-ЛИСТ', padX, topY);
+          ctx.fillText(list.title || list.name || 'Тир-лист', padX, topY);
           const total = list.tiers.reduce((s, t) => s + t.items.length, 0);
-          if (total > 0) {
-            ctx.fillStyle = '#f6ee31';
+          const totalCards = SP_ANIME_DATA.length || 0;
+          if (totalCards > 0 || total > 0) {
+            ctx.fillStyle = '#d8c8ff';
             ctx.font = '700 22px "Story", sans-serif';
             ctx.textAlign = 'right';
-            ctx.fillText('Оценено: ' + total, W - padX, topY + 14);
+            ctx.fillText(totalCards > 0 ? (total + ' из ' + totalCards) : String(total), W - padX, topY + 14);
             ctx.textAlign = 'left';
           }
           topY += 66;
@@ -7274,7 +7283,7 @@ html[data-theme="light"] .tl-modal {
         if (!name || !name.trim()) return;
         tlPushUndo();
         const nl = tlMakeDefaultList(name.trim());
-        nl.title = name.trim().toUpperCase();
+        nl.title = name.trim();
         tlStore.lists.push(nl);
         tlStore.activeListId = nl.id;
         tlSaveAndBroadcast();

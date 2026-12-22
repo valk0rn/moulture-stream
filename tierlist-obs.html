@@ -126,7 +126,7 @@ font-display: swap;
       font-family: "Story", sans-serif;
       font-size: 1.15vw;
       font-weight: 700;
-      color: #f6ee31;
+      color: #d8c8ff;
       letter-spacing: 0.03em;
       text-shadow: 0 0.12vw 0.5vw rgba(0, 0, 0, 0.45);
       white-space: nowrap;
@@ -266,7 +266,7 @@ font-display: swap;
     <div class="tl-scrim" aria-hidden="true"></div>
 
     <div id="tlHeader" class="tl-header">
-      <div id="tlTitle" class="tl-title">ТИР-ЛИСТ</div>
+      <div id="tlTitle" class="tl-title">Тир-лист</div>
       <div id="tlMeta" class="tl-meta"></div>
     </div>
 
@@ -436,7 +436,7 @@ font-display: swap;
 
         const showHeader = activeList.showHeader !== false;
         const showLabels = Boolean(activeList.showLabels);
-        const titleText = activeList.title || activeList.name || 'ТИР-ЛИСТ';
+        const titleText = activeList.title || activeList.name || 'Тир-лист';
         const totalItems = tiers.reduce((sum, t) => sum + (Array.isArray(t.items) ? t.items.length : 0), 0);
 
         const sig = JSON.stringify({
@@ -444,6 +444,7 @@ font-display: swap;
           sh: showHeader,
           sl: showLabels,
           t: titleText,
+          tc: Number(payload.totalCards || activeList.totalCards || 0),
           tiers: tiers.map(tr => ({
             id: tr.id, l: tr.label, c: tr.color,
             items: (tr.items || []).map(it => [it.key, it.title, it.localPosterUrl || '', it.posterUrl || ''])
@@ -454,7 +455,12 @@ font-display: swap;
 
         elHeader.classList.toggle('is-hidden', !showHeader);
         elTitle.textContent = titleText;
-        elMeta.textContent = totalItems > 0 ? ('Оценено: ' + totalItems) : '';
+        const totalCards = Number(payload.totalCards || activeList.totalCards || 0);
+        if (totalCards > 0) {
+          elMeta.textContent = totalItems + ' из ' + totalCards;
+        } else {
+          elMeta.textContent = totalItems > 0 ? String(totalItems) : '';
+        }
 
         const maxInRow = tiers.reduce((m, t) => Math.max(m, (t.items || []).length), 0);
         const metrics = computeCardMetrics(Math.max(1, tiers.length), maxInRow, showHeader);
@@ -479,12 +485,6 @@ font-display: swap;
           labelBox.appendChild(labelText);
 
           const items = Array.isArray(tier.items) ? tier.items : [];
-          if (items.length > 0) {
-            const cnt = document.createElement('div');
-            cnt.className = 'tl-row-count';
-            cnt.textContent = String(items.length);
-            labelBox.appendChild(cnt);
-          }
 
           const shelf = document.createElement('div');
           shelf.className = 'tl-row-items';
@@ -567,6 +567,7 @@ font-display: swap;
             visible: Boolean(store.obsVisible),
             bgColor1: store.bgColor1 || '',
             bgColor2: store.bgColor2 || '',
+            totalCards: Number(store.totalCards || 0),
             activeList: active
           };
         } catch (_) {
