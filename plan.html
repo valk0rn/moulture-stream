@@ -682,11 +682,6 @@ html[data-theme="light"] .tl-modal {
               <div class="sp-obs-side">
                 <div class="sp-obs-eyebrow">
                   <span class="sp-meta" id="spCardCounterText">#1 из 124</span>
-                  <label class="sp-follow-pill" id="spFollowLiveWrap" title="Автоматически перелистывать карточку ведущего вслед за эфиром (без отправки команд в OBS)">
-                    <input type="checkbox" id="spChkFollowLive" />
-                    <span class="sp-follow-dot" aria-hidden="true"></span>
-                    <span>Следить за эфиром</span>
-                  </label>
                   <button type="button" class="btn btn-ghost" id="spBtnFullscreenObs" title="Развернуть 16:9 на весь экран">Во весь экран</button>
                 </div>
                 <div class="sp-obs-title-block">
@@ -706,12 +701,14 @@ html[data-theme="light"] .tl-modal {
                   <button type="button" class="btn btn-danger-soft sp-hidden" id="spBtnStopLocalTrailer" title="Скрыть плеер в OBS и вернуть карточку">■ Стоп</button>
                   <button type="button" class="btn tl-obs-btn" id="spBtnToggleTierList" title="Показать или скрыть тир-лист (16:9) в OBS">Показать тир-лист</button>
                 </div>
-                <div class="sp-utility-row">
-                  <button type="button" class="btn sp-btn-green sp-btn-done-fixed" id="spBtnToggleDone">✓ Отметить показанным</button>
-                  <button type="button" class="btn btn-ghost" id="spBtnCopyPv">Копировать PV</button>
-                  <a id="spBtnYoutubePv" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">YouTube ↗</a>
-                </div>
               </div>
+            </div>
+            <div style="margin-top:10px; display:flex; align-items:center; justify-content:flex-start;">
+              <label class="sp-follow-pill" id="spFollowLiveWrap" title="Автоматически перелистывать карточку ведущего вслед за эфиром (без отправки команд в OBS)">
+                <input type="checkbox" id="spChkFollowLive" />
+                <span class="sp-follow-dot" aria-hidden="true"></span>
+                <span>Следить за эфиром</span>
+              </label>
             </div>
           </div>
 
@@ -5035,6 +5032,7 @@ html[data-theme="light"] .tl-modal {
             method: 'POST',
             redirect: 'follow',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            priority: 'high',
             body: JSON.stringify(payload)
           });
           if (!res.ok) return null;
@@ -5333,7 +5331,8 @@ html[data-theme="light"] .tl-modal {
         document.getElementById('spHeaderDoneCount').textContent = 'Показано: ' + spDoneSet.size + ' / ' + SP_ANIME_DATA.length;
         const cur = SP_ANIME_DATA[spCurrentIdx];
         const isDone = cur && spDoneSet.has(cur.id);
-        document.getElementById('spBtnToggleDone').textContent = isDone ? '✓ Показано (снять)' : '✓ Отметить показанным';
+        const elDoneBtn = document.getElementById('spBtnToggleDone');
+        if (elDoneBtn) elDoneBtn.textContent = isDone ? '✓ Показано (снять)' : '✓ Отметить показанным';
       }
 
       let spLastVisualIdx = null;
@@ -5477,12 +5476,14 @@ html[data-theme="light"] .tl-modal {
         document.getElementById('spBtnSearchYtFallback').href = ytSearchUrl;
         document.getElementById('spTrailerUrlInput').value = item.trailerUrl || '';
         const ytBtn = document.getElementById('spBtnYoutubePv');
-        if (item.trailerUrl) {
-          ytBtn.href = item.trailerUrl;
-          ytBtn.textContent = 'Трейлер YouTube ↗';
-        } else {
-          ytBtn.href = ytSearchUrl;
-          ytBtn.textContent = 'Искать PV ↗';
+        if (ytBtn) {
+          if (item.trailerUrl) {
+            ytBtn.href = item.trailerUrl;
+            ytBtn.textContent = 'Трейлер YouTube ↗';
+          } else {
+            ytBtn.href = ytSearchUrl;
+            ytBtn.textContent = 'Искать PV ↗';
+          }
         }
 
         const cached = spPosterCache[item.id];
@@ -5658,7 +5659,8 @@ html[data-theme="light"] .tl-modal {
         spSyncObsState();
         spToast(spIsStandby ? 'Включён экран паузы OBS' : 'Возвращена карточка тайтла');
       });
-      document.getElementById('spBtnToggleDone').addEventListener('click', () => {
+      const elBtnToggleDone = document.getElementById('spBtnToggleDone');
+      if (elBtnToggleDone) elBtnToggleDone.addEventListener('click', () => {
         const id = SP_ANIME_DATA[spCurrentIdx].id;
         if (spDoneSet.has(id)) spDoneSet.delete(id);
         else spDoneSet.add(id);
@@ -5667,7 +5669,8 @@ html[data-theme="light"] .tl-modal {
         spRenderQueue();
         spSyncObsState();
       });
-      document.getElementById('spBtnCopyPv').addEventListener('click', () => {
+      const elBtnCopyPv = document.getElementById('spBtnCopyPv');
+      if (elBtnCopyPv) elBtnCopyPv.addEventListener('click', () => {
         const pv = SP_ANIME_DATA[spCurrentIdx].pv;
         spCopyText(pv, 'Скопировано: ' + pv);
       });
@@ -5996,25 +5999,29 @@ html[data-theme="light"] .tl-modal {
       }
       spUpdateFollowLiveUi();
 
+      let spFollowLoopTimer = null;
+
       async function spPollLiveState() {
-        if (!spFollowLive || !spApiUrl || !isSeasonTabActive() || spFollowPollInFlight) return;
+        if (!spFollowLive || !spApiUrl || !isSeasonTabActive() || spFollowPollInFlight) return false;
         spFollowPollInFlight = true;
         try {
           const sep = spApiUrl.includes('?') ? '&' : '?';
           const res = await fetch(spApiUrl + sep + 'action=state&_t=' + Date.now(), {
             method: 'GET',
             redirect: 'follow',
-            cache: 'no-store'
+            cache: 'no-store',
+            priority: 'high'
           });
-          if (!res.ok) return;
+          if (!res.ok) return false;
           const data = await res.json();
-          if (!data || !data.ok) return;
+          if (!data || !data.ok) return false;
 
           if (Array.isArray(data.shownIds)) {
             const nextKey = data.shownIds.map(Number).sort((a, b) => a - b).join(',');
             const curKey = Array.from(spDoneSet).map(Number).sort((a, b) => a - b).join(',');
             if (nextKey !== curKey) {
-              spDoneSet = new Set(data.shownIds.map(Number));
+              spDoneSet.clear();
+              data.shownIds.forEach(id => spDoneSet.add(Number(id)));
               spRenderQueue();
               spUpdateBatchStats();
             }
@@ -6028,10 +6035,23 @@ html[data-theme="light"] .tl-modal {
               }
             }
           }
+          return true;
         } catch (_) {
+          return false;
         } finally {
           spFollowPollInFlight = false;
         }
+      }
+
+      function spScheduleFollowLoop(delayMs) {
+        if (spFollowLoopTimer) clearTimeout(spFollowLoopTimer);
+        if (!spFollowLive) return;
+        spFollowLoopTimer = setTimeout(async () => {
+          if (!spFollowLive) return;
+          const ok = await spPollLiveState();
+          // Adaptive fast poll: 450ms after completion when active, 1200ms if tab inactive or network hiccup
+          spScheduleFollowLoop(isSeasonTabActive() ? (ok ? 450 : 1200) : 1500);
+        }, delayMs);
       }
 
       if (elChkFollowLive) {
@@ -6043,17 +6063,23 @@ html[data-theme="light"] .tl-modal {
           spUpdateFollowLiveUi();
           if (spFollowLive) {
             spLastRemoteIdx = null;
-            spPollLiveState();
+            spScheduleFollowLoop(0);
             spToast('Режим «Следить за эфиром» включен — карточка будет листаться вслед за эфиром');
           } else {
+            if (spFollowLoopTimer) clearTimeout(spFollowLoopTimer);
             spToast('Режим «Следить за эфиром» выключен');
           }
         });
       }
 
-      setInterval(() => {
-        if (spFollowLive) spPollLiveState();
-      }, 1800);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && spFollowLive) spScheduleFollowLoop(0);
+      });
+      window.addEventListener('focus', () => {
+        if (spFollowLive) spScheduleFollowLoop(0);
+      });
+
+      if (spFollowLive) spScheduleFollowLoop(250);
 
 
       if (spApiUrl) {
@@ -6479,7 +6505,14 @@ html[data-theme="light"] .tl-modal {
         for (let ti = 0; ti < list.tiers.length; ti++) {
           const idx = list.tiers[ti].items.findIndex(it => it.key === itemKey);
           if (idx !== -1) {
-            list.tiers[ti].items.splice(idx, 1);
+            const [removed] = list.tiers[ti].items.splice(idx, 1);
+            if (removed && removed.spId !== undefined && removed.spId !== null && spDoneSet.has(Number(removed.spId))) {
+              spDoneSet.delete(Number(removed.spId));
+              spSaveDone();
+              spRenderQueue();
+              spUpdateBatchStats();
+              spSyncObsState();
+            }
             return true;
           }
         }
@@ -6504,6 +6537,13 @@ html[data-theme="light"] .tl-modal {
           title: itemObj.title || 'Без названия',
           posterUrl: itemObj.posterUrl || ''
         });
+        if (itemObj.spId !== undefined && itemObj.spId !== null && !spDoneSet.has(Number(itemObj.spId))) {
+          spDoneSet.add(Number(itemObj.spId));
+          spSaveDone();
+          spRenderQueue();
+          spUpdateBatchStats();
+          spSyncObsState();
+        }
       }
 
       // Variant 1 rounding (toward middle):
@@ -6930,6 +6970,13 @@ html[data-theme="light"] .tl-modal {
               tlPushUndo();
               tier.items.splice(ii, 1);
               delete list.votes[item.key];
+              if (item && item.spId !== undefined && item.spId !== null && spDoneSet.has(Number(item.spId))) {
+                spDoneSet.delete(Number(item.spId));
+                spSaveDone();
+                spRenderQueue();
+                spUpdateBatchStats();
+                spSyncObsState();
+              }
               tlSaveAndBroadcast();
               tlSyncCurrentItemUi();
               tlRenderEditor();
