@@ -708,6 +708,7 @@ html[data-theme="light"] .tl-modal {
                 <input type="checkbox" id="spChkFollowLive" />
                 <span class="sp-follow-dot" aria-hidden="true"></span>
                 <span>Следить за эфиром</span>
+                <span id="spFollowLiveStatus" style="font-size:0.72rem; opacity:0.75; margin-left:2px;"></span>
               </label>
             </div>
           </div>
@@ -5032,7 +5033,6 @@ html[data-theme="light"] .tl-modal {
             method: 'POST',
             redirect: 'follow',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            priority: 'high',
             body: JSON.stringify(payload)
           });
           if (!res.ok) return null;
@@ -6000,21 +6000,49 @@ html[data-theme="light"] .tl-modal {
       spUpdateFollowLiveUi();
 
       let spFollowLoopTimer = null;
+      const elFollowStatus = document.getElementById('spFollowLiveStatus');
+      function spSetFollowStatus(txt) {
+        if (elFollowStatus) elFollowStatus.textContent = txt ? ('· ' + txt) : '';
+      }
+
+      function spGetActiveApiUrl() {
+        if (spApiUrl) return spApiUrl;
+        const inp = document.getElementById('spApiUrlInput');
+        const v = inp ? String(inp.value || '').trim() : '';
+        if (v) spApiUrl = v;
+        return spApiUrl;
+      }
 
       async function spPollLiveState() {
-        if (!spFollowLive || !spApiUrl || !isSeasonTabActive() || spFollowPollInFlight) return false;
+        if (!spFollowLive || !isSeasonTabActive() || spFollowPollInFlight) return false;
+        const activeApi = spGetActiveApiUrl();
+        if (!activeApi) {
+          spSetFollowStatus('нет ссылки API');
+          return false;
+        }
         spFollowPollInFlight = true;
         try {
-          const sep = spApiUrl.includes('?') ? '&' : '?';
-          const res = await fetch(spApiUrl + sep + 'action=state&_t=' + Date.now(), {
+          const sep = activeApi.includes('?') ? '&' : '?';
+          const res = await fetch(activeApi + sep + 'action=state&_t=' + Date.now(), {
             method: 'GET',
-            redirect: 'follow',
-            cache: 'no-store',
-            priority: 'high'
+            redirect: 'follow'
           });
-          if (!res.ok) return false;
-          const data = await res.json();
-          if (!data || !data.ok) return false;
+          if (!res.ok) {
+            spSetFollowStatus('HTTP ' + res.status);
+            return false;
+          }
+          const rawText = await res.text();
+          let data = null;
+          try {
+            data = JSON.parse(rawText);
+          } catch (_) {
+            spSetFollowStatus('ошибка JSON');
+            return false;
+          }
+          if (!data || !data.ok) {
+            spSetFollowStatus('ошибка API');
+            return false;
+          }
 
           if (Array.isArray(data.shownIds)) {
             const nextKey = data.shownIds.map(Number).sort((a, b) => a - b).join(',');
@@ -6027,16 +6055,22 @@ html[data-theme="light"] .tl-modal {
             }
           }
 
-          if (typeof data.currentIdx === 'number' && data.currentIdx >= 0 && data.currentIdx < SP_ANIME_DATA.length) {
-            if (data.currentIdx !== spLastRemoteIdx || data.currentIdx !== spCurrentIdx) {
-              spLastRemoteIdx = data.currentIdx;
-              if (data.currentIdx !== spCurrentIdx) {
-                spSelectItem(data.currentIdx, false);
+          const remoteIdx = Number(data.currentIdx);
+          if (Number.isFinite(remoteIdx) && remoteIdx >= 0 && remoteIdx < SP_ANIME_DATA.length) {
+            spSetFollowStatus('#' + (SP_ANIME_DATA[remoteIdx] ? SP_ANIME_DATA[remoteIdx].id : (remoteIdx + 1)));
+            if (remoteIdx !== spLastRemoteIdx || remoteIdx !== spCurrentIdx) {
+              spLastRemoteIdx = remoteIdx;
+              if (remoteIdx !== spCurrentIdx) {
+                spSelectItem(remoteIdx, false);
               }
             }
+          } else {
+            spSetFollowStatus('ожидание');
           }
           return true;
-        } catch (_) {
+        } catch (err) {
+          spSetFollowStatus('нет связи');
+          console.warn('[FollowLive] poll error:', err);
           return false;
         } finally {
           spFollowPollInFlight = false;
@@ -6045,12 +6079,15 @@ html[data-theme="light"] .tl-modal {
 
       function spScheduleFollowLoop(delayMs) {
         if (spFollowLoopTimer) clearTimeout(spFollowLoopTimer);
-        if (!spFollowLive) return;
+        if (!spFollowLive) {
+          spSetFollowStatus('');
+          return;
+        }
         spFollowLoopTimer = setTimeout(async () => {
           if (!spFollowLive) return;
           const ok = await spPollLiveState();
-          // Adaptive fast poll: 450ms after completion when active, 1200ms if tab inactive or network hiccup
-          spScheduleFollowLoop(isSeasonTabActive() ? (ok ? 450 : 1200) : 1500);
+          // Adaptive fast poll: 500ms after completion when active, 1200ms on hiccup/inactive tab
+          spScheduleFollowLoop(isSeasonTabActive() ? (ok ? 500 : 1200) : 1500);
         }, delayMs);
       }
 
@@ -6062,11 +6099,18 @@ html[data-theme="light"] .tl-modal {
           } catch (_) {}
           spUpdateFollowLiveUi();
           if (spFollowLive) {
-            spLastRemoteIdx = null;
-            spScheduleFollowLoop(0);
-            spToast('Режим «Следить за эфиром» включен — карточка будет листаться вслед за эфиром');
+            if (!spGetActiveApiUrl()) {
+              spSetFollowStatus('нет ссылки API');
+              spToast('Сначала вставьте и подключите URL Google Apps Script сверху');
+            } else {
+              spSetFollowStatus('подключение…');
+              spLastRemoteIdx = null;
+              spScheduleFollowLoop(0);
+              spToast('Режим «Следить за эфиром» включен — карточка будет листаться вслед за эфиром');
+            }
           } else {
             if (spFollowLoopTimer) clearTimeout(spFollowLoopTimer);
+            spSetFollowStatus('');
             spToast('Режим «Следить за эфиром» выключен');
           }
         });
