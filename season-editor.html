@@ -1,0 +1,1993 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Мультур — Редактор ревизии сезона</title>
+  <style>
+    :root {
+      --bg: #0f1018;
+      --panel: #171926;
+      --panel-2: #1e2132;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #eef0f7;
+      --muted: #98a0b8;
+      --accent: #f6ee31;
+      --accent-soft: rgba(246, 238, 49, 0.14);
+      --lavender: #d8c8ff;
+      --ok: #38d39f;
+      --ok-soft: rgba(56, 211, 159, 0.14);
+      --warn: #ffb648;
+      --warn-soft: rgba(255, 182, 72, 0.14);
+      --danger: #ff5c7a;
+      --danger-soft: rgba(255, 92, 122, 0.14);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.45;
+      overflow: hidden;
+    }
+    a { color: var(--lavender); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Top bar */
+    .topbar {
+      height: 54px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 12px;
+    }
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .brand span { color: var(--accent); }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .pill.ok { color: var(--ok); border-color: rgba(56,211,159,0.32); background: var(--ok-soft); }
+    .pill.warn { color: var(--warn); border-color: rgba(255,182,72,0.32); background: var(--warn-soft); }
+    .pill.danger { color: var(--danger); border-color: rgba(255,92,122,0.32); background: var(--danger-soft); }
+
+    /* Buttons & inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--panel-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.14s, border-color 0.14s, opacity 0.14s;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: #262a40; border-color: rgba(255,255,255,0.28); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      color: #13131b;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .btn-primary:hover:not(:disabled) { background: #fff75c; border-color: #fff75c; }
+    .btn-ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border-color: rgba(56,211,159,0.38);
+      font-weight: 600;
+    }
+    .btn-ok:hover:not(:disabled) { background: rgba(56,211,159,0.24); }
+    .btn-ok.is-active {
+      background: var(--ok);
+      color: #091712;
+      border-color: var(--ok);
+    }
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: rgba(255,92,122,0.35);
+    }
+    .btn-danger:hover:not(:disabled) { background: rgba(255,92,122,0.24); }
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--muted);
+    }
+    .btn-ghost:hover:not(:disabled) { color: var(--text); background: var(--panel-2); }
+    .btn-sm { padding: 5px 9px; font-size: 12px; }
+
+    .input, .select, .textarea {
+      width: 100%;
+      background: #121420;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      padding: 7px 10px;
+      outline: none;
+      transition: border-color 0.14s;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--lavender);
+    }
+    .textarea { resize: vertical; min-height: 76px; line-height: 1.45; }
+
+    /* Settings drawer */
+    .settings-bar {
+      background: #141624;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: none;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .settings-bar.open { display: flex; }
+    .settings-bar label { font-size: 12px; color: var(--muted); }
+    .settings-field { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 260px; }
+
+    /* Main workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 365px 1fr;
+      height: calc(100vh - 54px);
+    }
+    .settings-bar.open + .workspace {
+      height: calc(100vh - 108px);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .sidebar-head {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .progress-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .progress-bar {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--lavender), var(--ok));
+      transition: width 0.25s;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .chip {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(246,238,49,0.45);
+      font-weight: 600;
+    }
+    .queue-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .q-item {
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      gap: 9px;
+      padding: 7px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: rgba(255,255,255,0.02);
+      cursor: pointer;
+      align-items: center;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .q-item:hover { background: rgba(255,255,255,0.055); }
+    .q-item.active {
+      background: rgba(216, 200, 255, 0.11);
+      border-color: rgba(216, 200, 255, 0.42);
+    }
+    .q-item.checked { border-left: 3px solid var(--ok); }
+    .q-thumb {
+      width: 38px;
+      height: 54px;
+      border-radius: 5px;
+      background: #0d0e16;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    .q-info { min-width: 0; }
+    .q-title {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .q-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+    .q-badges {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+    .mini-b {
+      font-size: 10.5px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.06);
+      color: var(--muted);
+    }
+    .mini-b.ok { background: var(--ok-soft); color: var(--ok); }
+    .mini-b.miss { background: var(--danger-soft); color: var(--danger); }
+    .mini-b.warn { background: var(--warn-soft); color: var(--warn); }
+
+    /* Editor pane */
+    .editor-pane {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .editor-sticky {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .editor-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .editor-id {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+    .editor-title-main {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 440px;
+    }
+    .dirty-dot {
+      font-size: 12px;
+      color: var(--warn);
+      display: none;
+    }
+    .dirty-dot.show { display: inline; }
+    .editor-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .editor-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Media row: Poster + Trailer */
+    .media-grid {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .card-head h3 {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    /* Poster card */
+    .poster-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 707 / 1000;
+      background: #0c0d14;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .poster-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .poster-empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 18px;
+      font-size: 13px;
+    }
+    .poster-meta {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .poster-alert {
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      display: none;
+    }
+    .poster-alert.warn { display: block; background: var(--warn-soft); color: var(--warn); border: 1px solid rgba(255,182,72,0.35); }
+    .poster-alert.danger { display: block; background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(255,92,122,0.35); }
+
+    .dropzone {
+      margin-top: 10px;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+    .row-inline {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      align-items: center;
+    }
+    .quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    /* Trailer card */
+    .video-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #08090f;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .video-wrap video {
+      width: 100%;
+      height: 100%;
+      background: #000;
+      display: block;
+    }
+    .ass-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 18px 46px;
+      overflow: hidden;
+    }
+    .ass-overlay.is-off { display: none; }
+    .ass-layer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-align: center;
+    }
+    .ass-line {
+      font-family: "Roboto", "Segoe UI", Arial, sans-serif;
+      font-weight: 700;
+      font-size: clamp(13px, 1.45vw, 22px);
+      line-height: 1.22;
+      color: #ffffff;
+      text-shadow:
+        -1.5px -1.5px 0 #000,
+         1.5px -1.5px 0 #000,
+        -1.5px  1.5px 0 #000,
+         1.5px  1.5px 0 #000,
+         0 2px 6px rgba(0,0,0,0.92);
+      max-width: 94%;
+      word-break: break-word;
+    }
+    .ass-line.is-top {
+      font-size: clamp(11.5px, 1.18vw, 18px);
+      color: #f4f4f8;
+    }
+    .ass-warn-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255,255,255,0.04);
+      color: var(--muted);
+      font-size: 12.5px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.14s, border-color 0.14s, color 0.14s;
+    }
+    .ass-warn-toggle.is-flagged {
+      background: var(--warn-soft);
+      border-color: rgba(255,182,72,0.5);
+      color: var(--warn);
+      font-weight: 600;
+    }
+    .video-empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 20px;
+    }
+    .dl-status {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      display: none;
+    }
+    .dl-status.show { display: block; }
+    .dl-status.running { background: rgba(216,200,255,0.12); color: var(--lavender); border: 1px solid rgba(216,200,255,0.3); }
+    .dl-status.done { background: var(--ok-soft); color: var(--ok); border: 1px solid rgba(56,211,159,0.35); }
+    .dl-status.error { background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(255,92,122,0.35); }
+
+    .ass-bar {
+      margin-top: 10px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Form card */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field.span-2 { grid-column: span 2; }
+    .field.span-4 { grid-column: span 4; }
+    .field label {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .obs-subtag-preview {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, rgba(45,20,92,0.7), rgba(123,6,77,0.5));
+      border: 1px solid rgba(216,200,255,0.22);
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 6, 12, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      background: var(--panel);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    }
+    .modal h3 { margin: 0; font-size: 16px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: #23273b;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 200;
+      max-width: 420px;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1120px) {
+      .media-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: repeat(2, 1fr); }
+      .field.span-4 { grid-column: span 2; }
+    }
+    @media (max-width: 820px) {
+      .workspace { grid-template-columns: 1fr; }
+      .sidebar { max-height: 38vh; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand"><span>Мультур</span> · Редактор сезона</div>
+      <span class="pill" id="pillSeason">Сезон: загрузка…</span>
+      <span class="pill" id="pillBridge">Мост I:: проверка…</span>
+      <span class="pill" id="pillYtDlp" style="display:none;">yt-dlp</span>
+    </div>
+    <div class="topbar-right">
+      <button type="button" class="btn btn-sm btn-ghost" id="btnRefreshAll" title="Перечитать таблицу и файлы на диске I:">↻ Обновить всё</button>
+      <button type="button" class="btn btn-sm btn-ghost" id="btnToggleSettings">⚙ Подключения</button>
+    </div>
+  </header>
+
+  <div class="settings-bar" id="settingsBar">
+    <div class="settings-field">
+      <label for="inpApiUrl">Apps Script:</label>
+      <input id="inpApiUrl" class="input" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+    </div>
+    <div class="settings-field" style="max-width: 300px;">
+      <label for="inpBridgeUrl">Мост:</label>
+      <input id="inpBridgeUrl" class="input" type="url" placeholder="http://127.0.0.1:8765" />
+    </div>
+    <button type="button" class="btn btn-primary btn-sm" id="btnApplySettings">Подключить</button>
+  </div>
+
+  <main class="workspace">
+    <!-- Левая колонка: список карточек -->
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <div class="progress-row">
+          <span id="statReviewed">Проверено: 0 / 0</span>
+          <button type="button" class="btn btn-primary btn-sm" id="btnOpenAdd">+ Добавить</button>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-row" id="statMedia">Постеры: 0 · Видео: 0 · .ass: 0</div>
+        <input id="inpSearch" class="input" type="text" placeholder="Поиск по #ID, названию, студии…" />
+        <div class="chips" id="filterChips">
+          <button type="button" class="chip active" data-filter="all">Все</button>
+          <button type="button" class="chip" data-filter="unchecked">Не проверено</button>
+          <button type="button" class="chip" data-filter="checked">Проверено</button>
+          <button type="button" class="chip" data-filter="no_video">Нет видео</button>
+          <button type="button" class="chip" data-filter="no_poster">Нет постера</button>
+          <button type="button" class="chip" data-filter="no_ass">Нет .ass</button>
+          <button type="button" class="chip" data-filter="ass_improve">Улучшить .ass</button>
+          <button type="button" class="chip" data-filter="Премьера">Премьеры</button>
+          <button type="button" class="chip" data-filter="[Продолжение]">Продолжения</button>
+          <button type="button" class="chip" data-filter="movie_ova">Фильмы/OVA</button>
+        </div>
+      </div>
+      <div class="queue-list" id="queueList"></div>
+    </aside>
+
+    <!-- Правая колонка: рабочая карточка -->
+    <section class="editor-pane">
+      <div class="editor-sticky">
+        <div class="editor-title-wrap">
+          <span class="editor-id" id="edIdBadge">#—</span>
+          <div class="editor-title-main" id="edHeaderTitle">Выберите карточку слева</div>
+          <span class="dirty-dot" id="dirtyDot">• Не сохранено</span>
+        </div>
+        <div class="editor-actions">
+          <button type="button" class="btn btn-sm" id="btnPrev" title="Alt + ←">← Пред.</button>
+          <button type="button" class="btn btn-sm" id="btnNext" title="Alt + →">След. →</button>
+          <button type="button" class="btn btn-sm btn-ok" id="btnToggleChecked">✓ Проверено</button>
+          <button type="button" class="btn btn-sm btn-ok" id="btnCheckAndNext" title="Отметить проверенным и перейти к следующему">✓ И дальше →</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnSaveRow" title="Ctrl + S">Сохранить в таблицу</button>
+          <button type="button" class="btn btn-sm btn-danger" id="btnOpenDelete">Удалить</button>
+        </div>
+      </div>
+
+      <div class="editor-scroll" id="editorScroll">
+        <!-- Медиа: постер + трейлер -->
+        <div class="media-grid">
+          <!-- Постер -->
+          <div class="card">
+            <div class="card-head">
+              <h3>Постер (диск I:\...\posters)</h3>
+              <button type="button" class="btn btn-sm btn-ghost" id="btnDeletePoster" title="Убрать постер с диска в _backup">Убрать</button>
+            </div>
+            <div class="poster-box" id="posterBox">
+              <img id="posterImg" alt="Постер" style="display:none;" referrerpolicy="no-referrer" />
+              <div class="poster-empty" id="posterEmpty">Постер не найден на диске I:</div>
+            </div>
+            <div class="poster-meta">
+              <div id="posterFileInfo">Файл: —</div>
+              <div id="posterDimInfo">Размер: —</div>
+              <div class="poster-alert" id="posterAlert"></div>
+            </div>
+            <div class="dropzone" id="posterDropzone">
+              Перетащите постер сюда, кликните для выбора файла или нажмите <b>Ctrl+V</b> (вставить скопированную картинку)
+              <input type="file" id="posterFileInput" accept="image/*" style="display:none;" />
+            </div>
+            <div class="row-inline">
+              <input id="inpPosterFetchUrl" class="input" type="url" placeholder="Вставьте URL картинки…" />
+              <button type="button" class="btn btn-sm" id="btnFetchPosterUrl">На диск I:</button>
+            </div>
+            <div class="quick-links">
+              <a class="btn btn-sm btn-ghost" id="lnkPosterGoogle" target="_blank" rel="noopener">Google (JP) ↗</a>
+              <a class="btn btn-sm btn-ghost" id="lnkPosterAnilist" target="_blank" rel="noopener">AniList ↗</a>
+              <a class="btn btn-sm btn-ghost" id="lnkPosterMal" target="_blank" rel="noopener">MAL ↗</a>
+            </div>
+          </div>
+
+          <!-- Трейлер и субтитры -->
+          <div class="card">
+            <div class="card-head">
+              <h3>Трейлер на диске I:</h3>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-sm btn-ok is-active" id="btnToggleAssOverlay" title="Показать или скрыть наложение субтитров .ass поверх видео">CC Субтитры</button>
+                <button type="button" class="btn btn-sm btn-ghost" id="btnPlayMpc" title="Открыть этот ролик в MPC-BE с .ass-субтитрами">▶ В MPC-BE</button>
+                <button type="button" class="btn btn-sm btn-ghost" id="btnDeleteVideo" title="Убрать видео с диска в _backup">Убрать</button>
+              </div>
+            </div>
+            <div class="video-wrap">
+              <video id="trailerVideo" controls preload="metadata" style="display:none;"></video>
+              <div class="ass-overlay" id="assOverlay" aria-hidden="true">
+                <div class="ass-layer" id="assLayerTop"></div>
+                <div class="ass-layer" id="assLayerBottom"></div>
+              </div>
+              <div class="video-empty" id="videoEmpty">
+                Видеофайл не найден на диске I:<br/>
+                <span style="font-size:12px;">Вставьте ссылку на чистый японский PV ниже или перетащите .mp4</span>
+              </div>
+            </div>
+            <div class="poster-meta" style="margin-top:8px;">
+              <div id="videoFileInfo">Файл: —</div>
+            </div>
+
+            <div class="quick-links" style="margin-top:10px;">
+              <a class="btn btn-sm" id="lnkYtJpPv" target="_blank" rel="noopener">🔍 Японский PV (без EN sub) ↗</a>
+              <a class="btn btn-sm btn-ghost" id="lnkYtJpLatest" target="_blank" rel="noopener">🕒 Свежие PV по дате ↗</a>
+              <a class="btn btn-sm btn-ghost" id="lnkYtCurrent" target="_blank" rel="noopener" style="display:none;">Открыть текущий URL ↗</a>
+            </div>
+
+            <div class="row-inline" style="margin-top:10px;">
+              <input id="fTrailerUrl" class="input" type="url" placeholder="Ссылка YouTube (чистый японский PV)…" />
+              <button type="button" class="btn btn-primary btn-sm" id="btnDownloadYt">⬇ Скачать на I:</button>
+            </div>
+            <div class="dl-status" id="dlStatus"></div>
+
+            <div class="dropzone" id="videoDropzone">
+              Или перетащите готовый <b>.mp4 / .mkv / .webm</b> сюда (запишется на диск I: с правильным номером)
+              <input type="file" id="videoFileInput" accept="video/*,.mkv,.webm,.mp4" style="display:none;" />
+            </div>
+
+            <div class="ass-bar" id="assDropzone">
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <span><b>Субтитры .ass:</b> <span id="assStatusText" style="color:var(--muted);">—</span></span>
+                <label class="ass-warn-toggle" id="lblAssNeedsWork">
+                  <input type="checkbox" id="chkAssNeedsWork" />
+                  <span>Субтитры требуют улучшения</span>
+                </label>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-sm" id="btnUploadAss">Загрузить .ass</button>
+                <button type="button" class="btn btn-sm btn-ghost" id="btnDeleteAss">Убрать .ass</button>
+                <input type="file" id="assFileInput" accept=".ass" style="display:none;" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Форма редактирования полей Google Таблицы -->
+        <div class="card">
+          <div class="card-head">
+            <h3>Данные карточки в Google Таблице</h3>
+            <span style="font-size:12px; color:var(--muted);" id="rowNumMeta">Строка в таблице: —</span>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="fDateRaw">Дата премьеры (A)</label>
+              <input id="fDateRaw" class="input" type="text" placeholder="05.01.2027 или Январь 2027" />
+            </div>
+            <div class="field">
+              <label for="fTag">Пометка (B)</label>
+              <select id="fTag" class="select">
+                <option value="Премьера">Премьера</option>
+                <option value="[Продолжение]">[Продолжение]</option>
+                <option value="Фильм">Фильм</option>
+                <option value="OVA">OVA</option>
+                <option value="">(пусто)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fFormat">Формат (F)</label>
+              <input id="fFormat" class="input" list="formatOptions" placeholder="TV / ONA / OVA / Фильм" />
+              <datalist id="formatOptions">
+                <option value="TV"></option>
+                <option value="ONA"></option>
+                <option value="Netflix ONA"></option>
+                <option value="Disney+ ONA"></option>
+                <option value="Prime Video ONA"></option>
+                <option value="YouTube ONA"></option>
+                <option value="ONA (мини)"></option>
+                <option value="OVA"></option>
+                <option value="Фильм"></option>
+              </datalist>
+            </div>
+            <div class="field">
+              <label for="fStudio">Студия (G)</label>
+              <input id="fStudio" class="input" type="text" placeholder="Студия анимации" />
+            </div>
+
+            <div class="field span-2">
+              <label for="fRu">Русское название (C)</label>
+              <input id="fRu" class="input" type="text" placeholder="Русское название" />
+            </div>
+            <div class="field span-2">
+              <label for="fEn">Международное название EN (D)</label>
+              <input id="fEn" class="input" type="text" placeholder="English title" />
+            </div>
+
+            <div class="field span-2">
+              <label for="fRomaji">Японское название — Ромадзи (E)</label>
+              <input id="fRomaji" class="input" type="text" placeholder="Romaji" />
+            </div>
+            <div class="field span-2">
+              <label for="fJp">Японское название — кандзи/кана (I)</label>
+              <input id="fJp" class="input" type="text" placeholder="日本語タイトル" />
+            </div>
+
+            <div class="field span-2">
+              <label for="fPv">Поисковый запрос YouTube (J)</label>
+              <input id="fPv" class="input" type="text" placeholder="Авто по японскому названию" />
+            </div>
+            <div class="field span-2">
+              <label for="fPosterUrl">URL постера в таблице (O)</label>
+              <input id="fPosterUrl" class="input" type="url" placeholder="https://lh3.googleusercontent.com/d/..." />
+            </div>
+
+            <div class="field span-2">
+              <label for="fSynopsis">Краткое содержание (K)</label>
+              <textarea id="fSynopsis" class="textarea"></textarea>
+            </div>
+            <div class="field span-2">
+              <label for="fOpinion">Анализ и мнение для эфира (L)</label>
+              <textarea id="fOpinion" class="textarea"></textarea>
+            </div>
+          </div>
+
+          <div class="obs-subtag-preview">
+            <div><span style="color:var(--muted);">В OBS подпись:</span> <b id="obsSubtagPreview">—</b></div>
+            <div><span style="color:var(--muted);">Дата на карточке:</span> <b style="color:var(--accent);" id="obsDatePreview">—</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Модалка добавления карточки -->
+  <div class="modal-backdrop" id="modalAdd">
+    <div class="modal">
+      <h3>Добавить новую карточку в сезон</h3>
+      <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+        <div class="field">
+          <label for="addDate">Дата премьеры</label>
+          <input id="addDate" class="input" type="text" placeholder="10.01.2027" />
+        </div>
+        <div class="field">
+          <label for="addPosition">Куда вставить</label>
+          <select id="addPosition" class="select">
+            <option value="end">В конец списка (номера файлов не меняются)</option>
+            <option value="before_current">Перед текущей карточкой (со сдвигом файлов на I:)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="addTag">Пометка</label>
+          <select id="addTag" class="select">
+            <option value="Премьера">Премьера</option>
+            <option value="[Продолжение]">[Продолжение]</option>
+            <option value="Фильм">Фильм</option>
+            <option value="OVA">OVA</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="addFormat">Формат</label>
+          <input id="addFormat" class="input" list="formatOptions" value="TV" />
+        </div>
+        <div class="field span-2">
+          <label for="addRu">Русское название</label>
+          <input id="addRu" class="input" type="text" placeholder="Название на русском" />
+        </div>
+        <div class="field span-2">
+          <label for="addEn">Английское название (EN)</label>
+          <input id="addEn" class="input" type="text" placeholder="English title" />
+        </div>
+        <div class="field">
+          <label for="addRomaji">Ромадзи</label>
+          <input id="addRomaji" class="input" type="text" />
+        </div>
+        <div class="field">
+          <label for="addJp">Японское (кандзи/кана)</label>
+          <input id="addJp" class="input" type="text" />
+        </div>
+        <div class="field span-2">
+          <label for="addStudio">Студия</label>
+          <input id="addStudio" class="input" type="text" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="btnCancelAdd">Отмена</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmAdd">Добавить карточку</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка удаления карточки -->
+  <div class="modal-backdrop" id="modalDelete">
+    <div class="modal">
+      <h3>Удалить карточку <span id="delTitleSpan" style="color:var(--danger);"></span>?</h3>
+      <p style="margin:0; font-size:13px; color:var(--muted);">
+        Строка будет удалена из Google Таблицы. Все последующие карточки сдвинутся на 1 номер вверх.
+      </p>
+      <label style="display:flex; align-items:flex-start; gap:8px; font-size:13px; cursor:pointer; background:var(--panel-2); padding:10px; border-radius:8px; border:1px solid var(--border);">
+        <input type="checkbox" id="chkShiftMediaOnDelete" checked style="margin-top:2px;" />
+        <span>Также перенести файлы этой карточки (видео, .ass, постер) в папку <b>_deleted/</b> и автоматически перенумеровать остальные файлы на диске <b>I:</b>, чтобы номера не сбились.</span>
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="btnCancelDelete">Отмена</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmDelete">Удалить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbymfv6M8F6uLmK4r6TX2MbTKj6mjqj1zNgXMBgBSLnBkDCj2lQcxPKojlpxT5Od3FXs/exec';
+      const DEFAULT_BRIDGE_URL = 'http://127.0.0.1:8765';
+      const API_KEY = 'moulture_season_api_url_v1';
+      const BRIDGE_KEY = 'moulture_trailer_bridge_v1';
+      const REVIEWED_KEY = 'moulture_season_reviewed_v1';
+      const ASS_WORK_KEY = 'moulture_season_ass_needs_work_v1';
+
+      function readSavedBridgeUrl() {
+        const raw = localStorage.getItem(BRIDGE_KEY);
+        if (!raw) return DEFAULT_BRIDGE_URL;
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object' && parsed.url) {
+            return String(parsed.url).trim().replace(/\/+$/, '');
+          }
+        } catch (_) {}
+        if (/^https?:\/\//i.test(raw.trim())) {
+          return raw.trim().replace(/\/+$/, '');
+        }
+        return DEFAULT_BRIDGE_URL;
+      }
+      function saveBridgeUrlSafe(u) {
+        const clean = (u || DEFAULT_BRIDGE_URL).trim().replace(/\/+$/, '');
+        try {
+          const raw = localStorage.getItem(BRIDGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : null;
+          if (parsed && typeof parsed === 'object') {
+            parsed.url = clean;
+            localStorage.setItem(BRIDGE_KEY, JSON.stringify(parsed));
+            return;
+          }
+        } catch (_) {}
+        localStorage.setItem(BRIDGE_KEY, JSON.stringify({ url: clean }));
+      }
+      let apiUrl = localStorage.getItem(API_KEY) || DEFAULT_API_URL;
+      let bridgeUrl = readSavedBridgeUrl();
+      let seasonName = 'Сезон';
+      let items = [];
+      let mediaIndex = {};
+      let bridgeOnline = false;
+      let hasYtDlp = false;
+      let selectedId = null;
+      let currentFilter = 'all';
+      let searchQuery = '';
+      let isDirty = false;
+      let mediaBust = Date.now();
+      let reviewedSet = new Set();
+      let assNeedsWorkSet = new Set();
+      let assOverlayEnabled = true;
+      let activeAssCues = [];
+      let assRafId = 0;
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(REVIEWED_KEY) || '[]');
+        if (Array.isArray(saved)) saved.forEach(k => reviewedSet.add(String(k)));
+      } catch (_) {}
+      try {
+        const savedAss = JSON.parse(localStorage.getItem(ASS_WORK_KEY) || '[]');
+        if (Array.isArray(savedAss)) savedAss.forEach(k => assNeedsWorkSet.add(String(k)));
+      } catch (_) {}
+
+      const $ = id => document.getElementById(id);
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+      }
+
+      function saveReviewed() {
+        try { localStorage.setItem(REVIEWED_KEY, JSON.stringify(Array.from(reviewedSet))); } catch (_) {}
+      }
+      function saveAssNeedsWork() {
+        try { localStorage.setItem(ASS_WORK_KEY, JSON.stringify(Array.from(assNeedsWorkSet))); } catch (_) {}
+      }
+
+      // === ASS parser & live subtitle overlay ===
+      function parseAssTime(t) {
+        const m = String(t || '').trim().match(/^(\d+):(\d{1,2}):(\d{1,2})(?:[.,](\d+))?$/);
+        if (!m) return 0;
+        const h = parseInt(m[1], 10);
+        const mi = parseInt(m[2], 10);
+        const s = parseInt(m[3], 10);
+        const cs = m[4] ? parseInt(m[4].padEnd(2, '0').slice(0, 2), 10) : 0;
+        return h * 3600 + mi * 60 + s + cs / 100;
+      }
+
+      function parseAssColor(text) {
+        const m = text.match(/\\(?:1?c)&H([0-9A-Fa-f]{6})&/);
+        if (!m) return '';
+        const hex = m[1];
+        return '#' + hex.slice(4, 6) + hex.slice(2, 4) + hex.slice(0, 2);
+      }
+
+      function parseAssText(raw) {
+        const lines = String(raw || '').split(/\r?\n/);
+        let inEvents = false;
+        let fields = ['Layer','Start','End','Style','Name','MarginL','MarginR','MarginV','Effect','Text'];
+        const cues = [];
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i].trim();
+          if (!line) continue;
+          if (/^\[Events\]/i.test(line)) { inEvents = true; continue; }
+          if (/^\[/.test(line)) { inEvents = false; continue; }
+          if (!inEvents) continue;
+          if (/^Format:/i.test(line)) {
+            fields = line.slice(7).split(',').map(s => s.trim());
+            continue;
+          }
+          if (!/^Dialogue:/i.test(line)) continue;
+          const body = line.slice(9).trim();
+          const parts = [];
+          let cur = body;
+          for (let f = 0; f < fields.length - 1; f++) {
+            const idx = cur.indexOf(',');
+            if (idx === -1) { parts.push(cur); cur = ''; break; }
+            parts.push(cur.slice(0, idx));
+            cur = cur.slice(idx + 1);
+          }
+          parts.push(cur);
+          const idxStart = fields.indexOf('Start');
+          const idxEnd = fields.indexOf('End');
+          const idxStyle = fields.indexOf('Style');
+          const idxText = fields.length - 1;
+          const start = parseAssTime(parts[idxStart]);
+          const end = parseAssTime(parts[idxEnd]);
+          const style = String(parts[idxStyle] || '');
+          const rawText = String(parts[idxText] || '');
+          if (end <= start) continue;
+
+          const isTop = /top|sign/i.test(style) || /\\an[789]\b/.test(rawText);
+          const color = parseAssColor(rawText);
+          const isItalic = /\\i1\b/.test(rawText);
+          const clean = rawText
+            .replace(/\{[^}]*\}/g, '')
+            .replace(/\\N|\\n/g, '\n')
+            .replace(/\\h/g, '\u00A0')
+            .trim();
+          if (!clean) continue;
+          cues.push({ start, end, isTop, color, isItalic, text: clean });
+        }
+        return cues;
+      }
+
+      function renderAssAtTime(t) {
+        const topEl = $('assLayerTop');
+        const botEl = $('assLayerBottom');
+        if (!assOverlayEnabled || !activeAssCues.length) {
+          topEl.innerHTML = '';
+          botEl.innerHTML = '';
+          return;
+        }
+        let topHtml = '';
+        let botHtml = '';
+        for (let i = 0; i < activeAssCues.length; i++) {
+          const c = activeAssCues[i];
+          if (t >= c.start && t <= c.end) {
+            const styleAttr = (c.color ? 'color:' + c.color + ';' : '') + (c.isItalic ? 'font-style:italic;' : '');
+            const safeLines = escapeHtml(c.text).replace(/\n/g, '<br/>');
+            const node = '<div class="ass-line' + (c.isTop ? ' is-top' : '') + '"' + (styleAttr ? ' style="' + styleAttr + '"' : '') + '>' + safeLines + '</div>';
+            if (c.isTop) topHtml += node; else botHtml += node;
+          }
+        }
+        if (topEl.innerHTML !== topHtml) topEl.innerHTML = topHtml;
+        if (botEl.innerHTML !== botHtml) botEl.innerHTML = botHtml;
+      }
+
+      function startAssSyncLoop() {
+        cancelAnimationFrame(assRafId);
+        const vid = $('trailerVideo');
+        const tick = () => {
+          renderAssAtTime(vid.currentTime || 0);
+          if (!vid.paused && !vid.ended) {
+            assRafId = requestAnimationFrame(tick);
+          }
+        };
+        assRafId = requestAnimationFrame(tick);
+      }
+
+      async function loadAssForCard(id, hasAss) {
+        activeAssCues = [];
+        $('assLayerTop').innerHTML = '';
+        $('assLayerBottom').innerHTML = '';
+        if (!bridgeOnline || !hasAss) return;
+        try {
+          const res = await fetch(bridgeUrl + '/ass/' + id + '?_t=' + mediaBust, { cache: 'no-store' });
+          if (!res.ok) return;
+          const txt = await res.text();
+          if (selectedId !== id) return;
+          activeAssCues = parseAssText(txt);
+          renderAssAtTime($('trailerVideo').currentTime || 0);
+        } catch (_) {}
+      }
+
+      function reviewKey(it) {
+        return seasonName + '::' + it.id;
+      }
+
+      function formatBytes(b) {
+        if (!b) return '0 Б';
+        if (b < 1024) return b + ' Б';
+        if (b < 1048576) return (b / 1024).toFixed(0) + ' КБ';
+        return (b / 1048576).toFixed(1) + ' МБ';
+      }
+
+      function computeSubtag(tag, format) {
+        const t = String(tag || '').toLowerCase();
+        const f = String(format || '').toLowerCase();
+        const isSeq = t.includes('продолж');
+        if (t.includes('фильм') || f.includes('фильм')) return 'Полнометражный фильм';
+        if (t.includes('ova') || f.includes('ova')) return isSeq ? 'Продолжение (OVA)' : 'OVA';
+        if (f.includes('ona')) return isSeq ? 'Продолжение (ONA)' : 'Премьера (ONA)';
+        return isSeq ? 'Продолжение сериала' : 'Премьерный показ сериала';
+      }
+
+      function formatObsDate(raw) {
+        const s = String(raw || '').trim();
+        const m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+        const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+        if (m) {
+          const mo = parseInt(m[2], 10);
+          if (mo >= 1 && mo <= 12) return parseInt(m[1], 10) + ' ' + months[mo - 1];
+        }
+        return s || '—';
+      }
+
+      function setDirty(flag) {
+        isDirty = Boolean(flag);
+        $('dirtyDot').classList.toggle('show', isDirty);
+      }
+
+      async function postApi(payload) {
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          redirect: 'follow'
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.json();
+      }
+
+      async function loadMediaIndex(forceRefresh) {
+        try {
+          const res = await fetch(bridgeUrl + '/media_index?refresh=' + (forceRefresh ? '1' : '0') + '&_t=' + Date.now(), { cache: 'no-store' });
+          if (res.status === 404) throw new Error('OLD_BRIDGE');
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (!data || !data.ok) throw new Error('bad response');
+          bridgeOnline = true;
+          hasYtDlp = Boolean(data.has_yt_dlp);
+          mediaIndex = data.items || {};
+          mediaBust = Date.now();
+          const p = $('pillBridge');
+          p.className = 'pill ok';
+          p.textContent = '● Мост I: подключен';
+          p.title = data.videos_dir || '';
+          const py = $('pillYtDlp');
+          py.style.display = 'inline-flex';
+          py.className = hasYtDlp ? 'pill ok' : 'pill warn';
+          py.textContent = hasYtDlp ? 'yt-dlp готов' : 'yt-dlp не найден';
+        } catch (err) {
+          bridgeOnline = false;
+          mediaIndex = {};
+          const p = $('pillBridge');
+          p.className = 'pill danger';
+          p.textContent = (err && err.message === 'OLD_BRIDGE')
+            ? '● Перезапустите run_trailer_bridge.bat (старая версия)'
+            : '● Мост I: не отвечает';
+          $('pillYtDlp').style.display = 'none';
+        }
+      }
+
+      async function loadSeasonList() {
+        $('pillSeason').textContent = 'Загрузка таблицы…';
+        try {
+          const sep = apiUrl.includes('?') ? '&' : '?';
+          const res = await fetch(apiUrl + sep + 'action=list&_t=' + Date.now(), { redirect: 'follow' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (!data || !data.ok || !Array.isArray(data.items)) {
+            throw new Error((data && data.error) || 'Неверный ответ Apps Script');
+          }
+          items = data.items;
+          seasonName = data.season || 'Сезон';
+          $('pillSeason').className = 'pill ok';
+          $('pillSeason').textContent = seasonName + ' · ' + items.length;
+          if (!selectedId && items.length) selectedId = items[0].id;
+          if (selectedId && !items.some(x => x.id === selectedId)) {
+            selectedId = items.length ? items[0].id : null;
+          }
+          renderQueue();
+          if (selectedId) renderEditor(selectedId);
+        } catch (err) {
+          $('pillSeason').className = 'pill danger';
+          $('pillSeason').textContent = 'Ошибка таблицы';
+          showToast('Ошибка загрузки таблицы: ' + err.message);
+        }
+      }
+
+      function getFilteredItems() {
+        const q = searchQuery.trim().toLowerCase();
+        return items.filter(it => {
+          const m = mediaIndex[String(it.id)] || {};
+          const rev = reviewedSet.has(reviewKey(it));
+          if (currentFilter === 'unchecked' && rev) return false;
+          if (currentFilter === 'checked' && !rev) return false;
+          if (currentFilter === 'no_video' && m.has_video) return false;
+          if (currentFilter === 'no_poster' && m.has_poster) return false;
+          if (currentFilter === 'no_ass' && m.has_ass) return false;
+          if (currentFilter === 'ass_improve' && !assNeedsWorkSet.has(reviewKey(it))) return false;
+          if (currentFilter === 'Премьера' && it.tag !== 'Премьера') return false;
+          if (currentFilter === '[Продолжение]' && it.tag !== '[Продолжение]') return false;
+          if (currentFilter === 'movie_ova' && !(it.tag === 'Фильм' || it.tag === 'OVA' || /фильм|ova/i.test(it.format || ''))) return false;
+          if (q) {
+            const hay = ('#' + it.id + ' ' + it.ru + ' ' + it.en + ' ' + it.romaji + ' ' + it.jp + ' ' + it.studio + ' ' + it.dateRaw).toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function updateStats() {
+        const total = items.length;
+        let revCount = 0, pCount = 0, vCount = 0, aCount = 0;
+        items.forEach(it => {
+          if (reviewedSet.has(reviewKey(it))) revCount++;
+          const m = mediaIndex[String(it.id)];
+          if (m) {
+            if (m.has_poster) pCount++;
+            if (m.has_video) vCount++;
+            if (m.has_ass) aCount++;
+          }
+        });
+        $('statReviewed').textContent = 'Проверено: ' + revCount + ' / ' + total;
+        $('progressFill').style.width = total ? Math.round((revCount / total) * 100) + '%' : '0%';
+        $('statMedia').textContent = 'Постеры: ' + pCount + ' · Видео: ' + vCount + ' · .ass: ' + aCount;
+      }
+
+      function renderQueue() {
+        updateStats();
+        const listEl = $('queueList');
+        const filtered = getFilteredItems();
+        listEl.innerHTML = '';
+        if (!filtered.length) {
+          listEl.innerHTML = '<div style="padding:18px; color:var(--muted); text-align:center;">Ничего не найдено</div>';
+          return;
+        }
+        const frag = document.createDocumentFragment();
+        filtered.forEach(it => {
+          const m = mediaIndex[String(it.id)] || {};
+          const rev = reviewedSet.has(reviewKey(it));
+          const div = document.createElement('div');
+          div.className = 'q-item' + (it.id === selectedId ? ' active' : '') + (rev ? ' checked' : '');
+          div.dataset.id = it.id;
+
+          const thumbSrc = (bridgeOnline && m.has_poster)
+            ? (bridgeUrl + '/poster/' + it.id + '?_t=' + mediaBust)
+            : (it.posterUrl || '');
+
+          const titleMain = (it.ru && it.ru !== '—') ? it.ru : (it.en || it.romaji || 'Без названия');
+          div.innerHTML =
+            (thumbSrc
+              ? '<img class="q-thumb" loading="lazy" referrerpolicy="no-referrer" src="' + thumbSrc.replace(/"/g, '&quot;') + '" alt="" />'
+              : '<div class="q-thumb"></div>') +
+            '<div class="q-info">' +
+              '<div class="q-title">#' + it.id + ' · ' + escapeHtml(titleMain) + '</div>' +
+              '<div class="q-sub">' + escapeHtml(it.dateRaw || '—') + ' · ' + escapeHtml(it.tag || it.format || '—') + '</div>' +
+              '<div class="q-badges">' +
+                '<span class="mini-b ' + (m.has_poster ? 'ok' : 'miss') + '">Постер</span>' +
+                '<span class="mini-b ' + (m.has_video ? 'ok' : 'miss') + '">Видео</span>' +
+                '<span class="mini-b ' + (m.has_ass ? (assNeedsWorkSet.has(reviewKey(it)) ? 'warn' : 'ok') : 'miss') + '">' + (m.has_ass && assNeedsWorkSet.has(reviewKey(it)) ? '⚠ .ass' : '.ass') + '</span>' +
+                (rev ? '<span class="mini-b ok">✓</span>' : '') +
+              '</div>' +
+            '</div>';
+          div.addEventListener('click', () => selectCard(it.id));
+          frag.appendChild(div);
+        });
+        listEl.appendChild(frag);
+      }
+
+      function escapeHtml(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function getCurrentItem() {
+        return items.find(x => x.id === selectedId) || null;
+      }
+
+      function selectCard(id) {
+        if (isDirty && selectedId && selectedId !== id) {
+          if (!confirm('В текущей карточке есть несохраненные правки. Перейти без сохранения?')) return;
+        }
+        selectedId = id;
+        setDirty(false);
+        renderQueue();
+        renderEditor(id);
+      }
+
+      function updateObsPreview() {
+        $('obsSubtagPreview').textContent = computeSubtag($('fTag').value, $('fFormat').value);
+        $('obsDatePreview').textContent = formatObsDate($('fDateRaw').value);
+      }
+
+      function renderEditor(id) {
+        const it = items.find(x => x.id === id);
+        if (!it) return;
+        const m = mediaIndex[String(it.id)] || {};
+        const rev = reviewedSet.has(reviewKey(it));
+
+        $('edIdBadge').textContent = '#' + it.id + ' / ' + items.length;
+        $('edHeaderTitle').textContent = (it.ru && it.ru !== '—') ? it.ru : (it.en || it.romaji || 'Без названия');
+        $('rowNumMeta').textContent = 'Строка в таблице: ' + it.rowNum;
+
+        const btnChk = $('btnToggleChecked');
+        btnChk.classList.toggle('is-active', rev);
+        btnChk.textContent = rev ? '✓ Проверено' : 'Отметить проверенным';
+
+        // Fill form
+        $('fDateRaw').value = it.dateRaw || '';
+        $('fTag').value = it.tag || '';
+        $('fFormat').value = it.format || '';
+        $('fStudio').value = it.studio || '';
+        $('fRu').value = it.ru || '';
+        $('fEn').value = it.en || '';
+        $('fRomaji').value = it.romaji || '';
+        $('fJp').value = it.jp || '';
+        $('fPv').value = it.pv || '';
+        $('fPosterUrl').value = it.posterUrl || '';
+        $('fTrailerUrl').value = it.trailerUrl || '';
+        $('fSynopsis').value = it.synopsis || '';
+        $('fOpinion').value = it.opinion || '';
+        updateObsPreview();
+
+        // Poster preview
+        const pImg = $('posterImg');
+        const pEmpty = $('posterEmpty');
+        const pAlert = $('posterAlert');
+        pAlert.className = 'poster-alert';
+        pAlert.textContent = '';
+
+        const localPosterSrc = (bridgeOnline && m.has_poster)
+          ? (bridgeUrl + '/poster/' + it.id + '?_t=' + mediaBust)
+          : '';
+        const showSrc = localPosterSrc || it.posterUrl || '';
+
+        if (showSrc) {
+          pImg.onload = function () {
+            const w = pImg.naturalWidth || 0;
+            const h = pImg.naturalHeight || 0;
+            $('posterDimInfo').textContent = 'Размер: ' + w + ' × ' + h + ' px' + (localPosterSrc ? ' (с диска I:)' : ' (из таблицы, нет на диске I:)');
+            if (w > 0 && h > 0 && w > h) {
+              pAlert.className = 'poster-alert danger';
+              pAlert.textContent = '⚠ Горизонтальная картинка (' + w + '×' + h + ') — похоже на кадр/арт, а не вертикальный постер';
+            } else if (w > 0 && w < 450) {
+              pAlert.className = 'poster-alert warn';
+              pAlert.textContent = '⚠ Низкое разрешение постера (' + w + '×' + h + ')';
+            }
+          };
+          pImg.onerror = function () {
+            pImg.style.display = 'none';
+            pEmpty.style.display = 'block';
+            pEmpty.textContent = 'Не удалось загрузить картинку постера';
+          };
+          pImg.src = showSrc;
+          pImg.style.display = 'block';
+          pEmpty.style.display = 'none';
+        } else {
+          pImg.style.display = 'none';
+          pImg.removeAttribute('src');
+          pEmpty.style.display = 'block';
+          pEmpty.textContent = 'Постер отсутствует на диске I: и в таблице';
+          $('posterDimInfo').textContent = 'Размер: —';
+        }
+        $('posterFileInfo').textContent = m.has_poster
+          ? ('Файл: ' + m.poster_name + ' (' + formatBytes(m.poster_size) + ')')
+          : 'Файл на диске I:: отсутствует';
+
+        // Quick search links for poster
+        const qJp = it.jp || it.romaji || it.en || it.ru || '';
+        const qEn = it.romaji || it.en || it.jp || '';
+        $('lnkPosterGoogle').href = 'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(qJp + ' アニメ キービジュアル ポスター');
+        $('lnkPosterAnilist').href = 'https://anilist.co/search/anime?search=' + encodeURIComponent(qEn);
+        $('lnkPosterMal').href = 'https://myanimelist.net/anime.php?q=' + encodeURIComponent(qEn);
+
+        // Video player
+        const vid = $('trailerVideo');
+        const vEmpty = $('videoEmpty');
+        if (bridgeOnline && m.has_video) {
+          vid.src = bridgeUrl + '/video/' + it.id + '?_t=' + mediaBust;
+          vid.style.display = 'block';
+          vEmpty.style.display = 'none';
+          $('videoFileInfo').textContent = 'Файл: ' + m.video_name + ' (' + formatBytes(m.video_size) + ')';
+          vid.onloadedmetadata = function () {
+            const dur = Math.round(vid.duration || 0);
+            const mm = Math.floor(dur / 60);
+            const ss = String(dur % 60).padStart(2, '0');
+            $('videoFileInfo').textContent = 'Файл: ' + m.video_name + ' (' + formatBytes(m.video_size) + ' · ' + mm + ':' + ss + ')';
+          };
+        } else {
+          vid.pause();
+          vid.removeAttribute('src');
+          vid.load();
+          vid.style.display = 'none';
+          vEmpty.style.display = 'block';
+          $('videoFileInfo').textContent = 'Файл на диске I:: отсутствует';
+        }
+
+        // YouTube search links (strict Japanese PV, excluding English subs)
+        const ytJpQuery = (it.jp || it.romaji || it.en || '') + ' (本PV OR PV2 OR PV3 OR 第2弾PV OR 予告) -sub -eng -english';
+        $('lnkYtJpPv').href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(ytJpQuery);
+        $('lnkYtJpLatest').href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent((it.jp || it.romaji || '') + ' PV') + '&sp=CAI%253D';
+        const lnkCur = $('lnkYtCurrent');
+        if (it.trailerUrl) {
+          lnkCur.href = it.trailerUrl;
+          lnkCur.style.display = 'inline-flex';
+        } else {
+          lnkCur.style.display = 'none';
+        }
+
+        // .ass status & overlay
+        const assFlagged = assNeedsWorkSet.has(reviewKey(it));
+        $('chkAssNeedsWork').checked = assFlagged;
+        $('lblAssNeedsWork').classList.toggle('is-flagged', assFlagged);
+        $('assStatusText').textContent = m.has_ass
+          ? (assFlagged ? 'Есть, но требуют улучшения' : 'Есть (.ass рядом с видео)')
+          : 'Нет файла .ass';
+        $('assStatusText').style.color = m.has_ass
+          ? (assFlagged ? 'var(--warn)' : 'var(--ok)')
+          : 'var(--danger)';
+        loadAssForCard(it.id, Boolean(m.has_ass));
+
+        $('dlStatus').className = 'dl-status';
+        $('dlStatus').textContent = '';
+      }
+
+      function collectFormItem() {
+        return {
+          dateRaw: $('fDateRaw').value.trim(),
+          tag: $('fTag').value.trim(),
+          ru: $('fRu').value.trim() || '—',
+          en: $('fEn').value.trim(),
+          romaji: $('fRomaji').value.trim(),
+          format: $('fFormat').value.trim(),
+          studio: $('fStudio').value.trim(),
+          jp: $('fJp').value.trim(),
+          pv: $('fPv').value.trim(),
+          synopsis: $('fSynopsis').value.trim(),
+          opinion: $('fOpinion').value.trim(),
+          trailerUrl: $('fTrailerUrl').value.trim(),
+          posterUrl: $('fPosterUrl').value.trim()
+        };
+      }
+
+      async function saveCurrentRow() {
+        const it = getCurrentItem();
+        if (!it) return;
+        const btn = $('btnSaveRow');
+        btn.disabled = true;
+        btn.textContent = 'Сохраняю…';
+        try {
+          const payload = {
+            action: 'update_item',
+            id: it.id,
+            rowNum: it.rowNum,
+            item: collectFormItem()
+          };
+          const res = await postApi(payload);
+          if (!res || !res.ok) throw new Error((res && res.error) || 'Обновите season-sync.gs в Apps Script');
+          if (Array.isArray(res.items)) items = res.items;
+          setDirty(false);
+          renderQueue();
+          renderEditor(selectedId);
+          showToast('Сохранено в Google Таблицу (#' + it.id + ')');
+        } catch (err) {
+          showToast('Ошибка сохранения: ' + err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Сохранить в таблицу';
+        }
+      }
+
+      // Poster upload helpers
+      async function uploadPosterDataUrl(dataUrl, filename) {
+        const it = getCurrentItem();
+        if (!it) return;
+        if (!bridgeOnline) { showToast('Запустите run_trailer_bridge.bat для записи на диск I:'); return; }
+        showToast('Сохраняю постер на диск I:…');
+        try {
+          const res = await fetch(bridgeUrl + '/upload_poster', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: it.id, data_url: dataUrl, filename: filename || '' })
+          });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || 'Ошибка моста');
+          await loadMediaIndex(true);
+          renderQueue();
+          renderEditor(it.id);
+          showToast('Постер сохранен: ' + data.filename);
+        } catch (err) {
+          showToast('Ошибка загрузки постера: ' + err.message);
+        }
+      }
+
+      async function uploadPosterFromUrl(url) {
+        const it = getCurrentItem();
+        if (!it || !url) return;
+        if (!bridgeOnline) { showToast('Запустите run_trailer_bridge.bat'); return; }
+        showToast('Скачиваю постер на диск I:…');
+        try {
+          const res = await fetch(bridgeUrl + '/upload_poster', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: it.id, url: url })
+          });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || 'Ошибка скачивания');
+          $('inpPosterFetchUrl').value = '';
+          await loadMediaIndex(true);
+          renderQueue();
+          renderEditor(it.id);
+          showToast('Постер сохранен на I:: ' + data.filename);
+        } catch (err) {
+          showToast('Ошибка: ' + err.message);
+        }
+      }
+
+      function handlePosterFile(file) {
+        if (!file || !file.type.startsWith('image/')) {
+          showToast('Выберите файл изображения (JPG/PNG/WebP)');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => uploadPosterDataUrl(reader.result, file.name);
+        reader.readAsDataURL(file);
+      }
+
+      // Raw binary upload for video or .ass
+      async function uploadMediaFile(file, kind) {
+        const it = getCurrentItem();
+        if (!it || !file) return;
+        if (!bridgeOnline) { showToast('Запустите run_trailer_bridge.bat'); return; }
+        const ext = (file.name.match(/\.[^.]+$/) || [kind === 'ass' ? '.ass' : '.mp4'])[0].toLowerCase();
+        const title = (it.ru && it.ru !== '—') ? it.ru : (it.en || it.romaji || ('Title_' + it.id));
+        const st = $('dlStatus');
+        st.className = 'dl-status show running';
+        st.textContent = 'Загружаю ' + file.name + ' на диск I:…';
+        try {
+          const q = new URLSearchParams({ id: String(it.id), kind: kind, ext: ext, title: title });
+          const res = await fetch(bridgeUrl + '/upload_media?' + q.toString(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/octet-stream' },
+            body: file
+          });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || 'Ошибка записи');
+          await loadMediaIndex(true);
+          renderQueue();
+          renderEditor(it.id);
+          showToast('Записано на I:: ' + data.filename);
+        } catch (err) {
+          st.className = 'dl-status show error';
+          st.textContent = 'Ошибка: ' + err.message;
+        }
+      }
+
+      // Download YouTube trailer via yt-dlp on local bridge
+      async function downloadTrailerYt() {
+        const it = getCurrentItem();
+        if (!it) return;
+        const url = $('fTrailerUrl').value.trim();
+        if (!url) { showToast('Вставьте ссылку на YouTube-трейлер'); return; }
+        if (!bridgeOnline) { showToast('Запустите run_trailer_bridge.bat'); return; }
+        const title = (it.ru && it.ru !== '—') ? it.ru : (it.en || it.romaji || ('Title_' + it.id));
+        const st = $('dlStatus');
+        st.className = 'dl-status show running';
+        st.textContent = 'Запускаю скачивание через yt-dlp…';
+        $('btnDownloadYt').disabled = true;
+
+        try {
+          // Also save URL to Google Sheet column N
+          postApi({ action: 'set_trailer', id: it.id, rowNum: it.rowNum, url: url }).catch(() => {});
+          it.trailerUrl = url;
+
+          const res = await fetch(bridgeUrl + '/download_trailer', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: it.id, title: title, url: url })
+          });
+          const start = await res.json();
+          if (!start.ok) throw new Error(start.error || 'Не удалось запустить yt-dlp');
+
+          const jobId = start.job_id;
+          const pollJob = async () => {
+            const sr = await fetch(bridgeUrl + '/download_status?job=' + encodeURIComponent(jobId), { cache: 'no-store' });
+            const jd = await sr.json();
+            if (jd.status === 'running') {
+              st.textContent = jd.message || 'Скачиваю…';
+              setTimeout(pollJob, 1000);
+            } else if (jd.status === 'done') {
+              st.className = 'dl-status show done';
+              st.textContent = 'Готово! ' + (jd.message || jd.filename);
+              $('btnDownloadYt').disabled = false;
+              await loadMediaIndex(true);
+              renderQueue();
+              if (selectedId === it.id) renderEditor(it.id);
+              showToast('Трейлер скачан на диск I:');
+            } else {
+              st.className = 'dl-status show error';
+              st.textContent = 'Ошибка yt-dlp: ' + (jd.error || 'неизвестная ошибка');
+              $('btnDownloadYt').disabled = false;
+            }
+          };
+          setTimeout(pollJob, 900);
+        } catch (err) {
+          st.className = 'dl-status show error';
+          st.textContent = 'Ошибка: ' + err.message;
+          $('btnDownloadYt').disabled = false;
+        }
+      }
+
+      async function deleteMediaKind(kind) {
+        const it = getCurrentItem();
+        if (!it || !bridgeOnline) return;
+        if (!confirm('Переместить ' + kind + ' карточки #' + it.id + ' в папку _backup на диске I:?')) return;
+        try {
+          const res = await fetch(bridgeUrl + '/delete_media', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: it.id, kind: kind })
+          });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || 'Ошибка');
+          await loadMediaIndex(true);
+          renderQueue();
+          renderEditor(it.id);
+          showToast('Перемещено в _backup (' + data.moved + ')');
+        } catch (err) {
+          showToast('Ошибка: ' + err.message);
+        }
+      }
+
+      function stepCard(delta) {
+        const filtered = getFilteredItems();
+        if (!filtered.length) return;
+        const idx = filtered.findIndex(x => x.id === selectedId);
+        const nextIdx = idx === -1 ? 0 : Math.max(0, Math.min(filtered.length - 1, idx + delta));
+        selectCard(filtered[nextIdx].id);
+      }
+
+      // Bindings
+      $('inpApiUrl').value = apiUrl;
+      $('inpBridgeUrl').value = bridgeUrl;
+
+      $('btnToggleSettings').addEventListener('click', () => $('settingsBar').classList.toggle('open'));
+      $('btnApplySettings').addEventListener('click', async () => {
+        apiUrl = $('inpApiUrl').value.trim() || DEFAULT_API_URL;
+        bridgeUrl = ($('inpBridgeUrl').value.trim() || DEFAULT_BRIDGE_URL).replace(/\/+$/, '');
+        localStorage.setItem(API_KEY, apiUrl);
+        saveBridgeUrlSafe(bridgeUrl);
+        $('settingsBar').classList.remove('open');
+        await Promise.all([loadMediaIndex(true), loadSeasonList()]);
+      });
+      $('btnRefreshAll').addEventListener('click', async () => {
+        await Promise.all([loadMediaIndex(true), loadSeasonList()]);
+        showToast('Данные таблицы и диска I: обновлены');
+      });
+
+      $('inpSearch').addEventListener('input', e => { searchQuery = e.target.value; renderQueue(); });
+      $('filterChips').addEventListener('click', e => {
+        const btn = e.target.closest('.chip');
+        if (!btn) return;
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('#filterChips .chip').forEach(c => c.classList.toggle('active', c === btn));
+        renderQueue();
+      });
+
+      $('btnPrev').addEventListener('click', () => stepCard(-1));
+      $('btnNext').addEventListener('click', () => stepCard(1));
+      $('btnSaveRow').addEventListener('click', saveCurrentRow);
+
+      $('btnToggleChecked').addEventListener('click', () => {
+        const it = getCurrentItem();
+        if (!it) return;
+        const k = reviewKey(it);
+        if (reviewedSet.has(k)) reviewedSet.delete(k); else reviewedSet.add(k);
+        saveReviewed();
+        renderQueue();
+        renderEditor(it.id);
+      });
+      $('btnCheckAndNext').addEventListener('click', async () => {
+        const it = getCurrentItem();
+        if (!it) return;
+        if (isDirty) await saveCurrentRow();
+        reviewedSet.add(reviewKey(it));
+        saveReviewed();
+        const filtered = getFilteredItems();
+        const idx = filtered.findIndex(x => x.id === it.id);
+        renderQueue();
+        if (filtered.length > 0) {
+          const next = filtered[Math.min(filtered.length - 1, Math.max(0, idx))];
+          if (next && next.id !== it.id) {
+            selectCard(next.id);
+          } else if (idx >= 0 && idx + 1 < filtered.length) {
+            selectCard(filtered[idx + 1].id);
+          }
+        }
+      });
+
+      // Form dirty tracking
+      ['fDateRaw','fTag','fFormat','fStudio','fRu','fEn','fRomaji','fJp','fPv','fPosterUrl','fTrailerUrl','fSynopsis','fOpinion'].forEach(fid => {
+        $(fid).addEventListener('input', () => {
+          setDirty(true);
+          if (fid === 'fTag' || fid === 'fFormat' || fid === 'fDateRaw') updateObsPreview();
+        });
+      });
+
+      // Poster dropzone & Ctrl+V
+      const pDrop = $('posterDropzone');
+      pDrop.addEventListener('click', () => $('posterFileInput').click());
+      $('posterFileInput').addEventListener('change', e => { if (e.target.files[0]) handlePosterFile(e.target.files[0]); e.target.value = ''; });
+      pDrop.addEventListener('dragover', e => { e.preventDefault(); pDrop.classList.add('dragover'); });
+      pDrop.addEventListener('dragleave', () => pDrop.classList.remove('dragover'));
+      pDrop.addEventListener('drop', e => {
+        e.preventDefault();
+        pDrop.classList.remove('dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) handlePosterFile(e.dataTransfer.files[0]);
+      });
+      $('btnFetchPosterUrl').addEventListener('click', () => uploadPosterFromUrl($('inpPosterFetchUrl').value.trim()));
+      $('btnDeletePoster').addEventListener('click', () => deleteMediaKind('poster'));
+
+      // Global paste for poster image (Ctrl+V)
+      document.addEventListener('paste', e => {
+        const itemsClip = e.clipboardData && e.clipboardData.items;
+        if (!itemsClip) return;
+        for (let i = 0; i < itemsClip.length; i++) {
+          if (itemsClip[i].type && itemsClip[i].type.startsWith('image/')) {
+            const file = itemsClip[i].getAsFile();
+            if (file) {
+              e.preventDefault();
+              handlePosterFile(file);
+              return;
+            }
+          }
+        }
+      });
+
+      // Video dropzone + yt-dlp + MPC-BE
+      const vDrop = $('videoDropzone');
+      vDrop.addEventListener('click', () => $('videoFileInput').click());
+      $('videoFileInput').addEventListener('change', e => { if (e.target.files[0]) uploadMediaFile(e.target.files[0], 'video'); e.target.value = ''; });
+      vDrop.addEventListener('dragover', e => { e.preventDefault(); vDrop.classList.add('dragover'); });
+      vDrop.addEventListener('dragleave', () => vDrop.classList.remove('dragover'));
+      vDrop.addEventListener('drop', e => {
+        e.preventDefault();
+        vDrop.classList.remove('dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) uploadMediaFile(e.dataTransfer.files[0], 'video');
+      });
+      $('btnDownloadYt').addEventListener('click', downloadTrailerYt);
+      $('btnDeleteVideo').addEventListener('click', () => deleteMediaKind('video'));
+      $('btnPlayMpc').addEventListener('click', async () => {
+        const it = getCurrentItem();
+        if (!it || !bridgeOnline) return;
+        try {
+          await fetch(bridgeUrl + '/play', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: it.id, title: it.ru || it.en || '' })
+          });
+          showToast('Запущено в MPC-BE');
+        } catch (err) {
+          showToast('Ошибка MPC-BE: ' + err.message);
+        }
+      });
+
+      // .ass upload, live sync & needs-improvement toggle
+      $('btnUploadAss').addEventListener('click', () => $('assFileInput').click());
+      $('assFileInput').addEventListener('change', e => { if (e.target.files[0]) uploadMediaFile(e.target.files[0], 'ass'); e.target.value = ''; });
+      $('btnDeleteAss').addEventListener('click', () => deleteMediaKind('ass'));
+
+      const vidEl = $('trailerVideo');
+      vidEl.addEventListener('play', startAssSyncLoop);
+      vidEl.addEventListener('timeupdate', () => renderAssAtTime(vidEl.currentTime || 0));
+      vidEl.addEventListener('seeked', () => renderAssAtTime(vidEl.currentTime || 0));
+      vidEl.addEventListener('pause', () => { cancelAnimationFrame(assRafId); renderAssAtTime(vidEl.currentTime || 0); });
+
+      $('btnToggleAssOverlay').addEventListener('click', () => {
+        assOverlayEnabled = !assOverlayEnabled;
+        $('assOverlay').classList.toggle('is-off', !assOverlayEnabled);
+        $('btnToggleAssOverlay').classList.toggle('is-active', assOverlayEnabled);
+        renderAssAtTime(vidEl.currentTime || 0);
+      });
+
+      $('chkAssNeedsWork').addEventListener('change', e => {
+        const it = getCurrentItem();
+        if (!it) return;
+        const k = reviewKey(it);
+        if (e.target.checked) assNeedsWorkSet.add(k); else assNeedsWorkSet.delete(k);
+        saveAssNeedsWork();
+        renderQueue();
+        renderEditor(it.id);
+      });
+
+      // Add modal
+      $('btnOpenAdd').addEventListener('click', () => $('modalAdd').classList.add('open'));
+      $('btnCancelAdd').addEventListener('click', () => $('modalAdd').classList.remove('open'));
+      $('btnConfirmAdd').addEventListener('click', async () => {
+        const pos = $('addPosition').value;
+        const insertAtId = (pos === 'before_current' && selectedId) ? selectedId : 0;
+        const newItem = {
+          dateRaw: $('addDate').value.trim(),
+          tag: $('addTag').value,
+          format: $('addFormat').value.trim() || 'TV',
+          ru: $('addRu').value.trim() || '—',
+          en: $('addEn').value.trim(),
+          romaji: $('addRomaji').value.trim(),
+          jp: $('addJp').value.trim(),
+          studio: $('addStudio').value.trim()
+        };
+        $('btnConfirmAdd').disabled = true;
+        try {
+          if (insertAtId > 0 && bridgeOnline) {
+            await fetch(bridgeUrl + '/shift_media', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ mode: 'insert', id: insertAtId })
+            });
+          }
+          const res = await postApi({ action: 'add_item', insertAtId: insertAtId, item: newItem });
+          if (!res || !res.ok) throw new Error((res && res.error) || 'Обновите season-sync.gs');
+          if (Array.isArray(res.items)) items = res.items;
+          $('modalAdd').classList.remove('open');
+          ['addDate','addRu','addEn','addRomaji','addJp','addStudio'].forEach(x => $(x).value = '');
+          await loadMediaIndex(true);
+          selectedId = res.id || (items.length ? items[items.length - 1].id : null);
+          renderQueue();
+          if (selectedId) renderEditor(selectedId);
+          showToast('Карточка #' + selectedId + ' добавлена');
+        } catch (err) {
+          showToast('Ошибка добавления: ' + err.message);
+        } finally {
+          $('btnConfirmAdd').disabled = false;
+        }
+      });
+
+      // Delete modal
+      $('btnOpenDelete').addEventListener('click', () => {
+        const it = getCurrentItem();
+        if (!it) return;
+        $('delTitleSpan').textContent = '#' + it.id + ' «' + (it.ru !== '—' ? it.ru : it.en) + '»';
+        $('chkShiftMediaOnDelete').checked = bridgeOnline;
+        $('modalDelete').classList.add('open');
+      });
+      $('btnCancelDelete').addEventListener('click', () => $('modalDelete').classList.remove('open'));
+      $('btnConfirmDelete').addEventListener('click', async () => {
+        const it = getCurrentItem();
+        if (!it) return;
+        const doShift = $('chkShiftMediaOnDelete').checked && bridgeOnline;
+        $('btnConfirmDelete').disabled = true;
+        try {
+          const res = await postApi({ action: 'delete_item', id: it.id, rowNum: it.rowNum });
+          if (!res || !res.ok) throw new Error((res && res.error) || 'Обновите season-sync.gs');
+          let shiftMsg = '';
+          if (doShift) {
+            const sr = await fetch(bridgeUrl + '/shift_media', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ mode: 'delete', id: it.id })
+            });
+            const sd = await sr.json();
+            if (sd && sd.ok) shiftMsg = ' (файлов перенумеровано: ' + sd.renamed_files + ')';
+          }
+          if (Array.isArray(res.items)) items = res.items;
+          $('modalDelete').classList.remove('open');
+          setDirty(false);
+          await loadMediaIndex(true);
+          selectedId = items.length ? Math.min(it.id, items[items.length - 1].id) : null;
+          renderQueue();
+          if (selectedId) renderEditor(selectedId);
+          showToast('Карточка удалена' + shiftMsg);
+        } catch (err) {
+          showToast('Ошибка удаления: ' + err.message);
+        } finally {
+          $('btnConfirmDelete').disabled = false;
+        }
+      });
+
+      // Keyboard shortcuts (Ctrl+S, Alt+ArrowLeft, Alt+ArrowRight)
+      document.addEventListener('keydown', e => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          saveCurrentRow();
+        } else if (e.altKey && e.key === 'ArrowLeft') {
+          e.preventDefault();
+          stepCard(-1);
+        } else if (e.altKey && e.key === 'ArrowRight') {
+          e.preventDefault();
+          stepCard(1);
+        }
+      });
+
+      // Initial load
+      Promise.all([loadMediaIndex(true), loadSeasonList()]);
+    })();
+  </script>
+</body>
+</html>
