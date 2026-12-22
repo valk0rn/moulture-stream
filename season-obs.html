@@ -213,6 +213,14 @@ font-display: swap;
       font-size: 2vw;
       color: #ffffff;
     }
+    .obs-left, .obs-right {
+      transition: opacity 0.7s cubic-bezier(0.45, 0, 0.55, 1);
+    }
+    .obs-stage.tierlist-active .obs-left,
+    .obs-stage.tierlist-active .obs-right {
+      opacity: 0 !important;
+      pointer-events: none;
+    }
     .obs-blackout {
       position: absolute;
       inset: 0;
@@ -639,6 +647,8 @@ font-display: swap;
 
       function applyStateData(data) {
         setBlackout(Boolean(data.blackout));
+        const stageEl = document.querySelector('.obs-stage');
+        if (stageEl) stageEl.classList.toggle('tierlist-active', Boolean(data.tierlistVisible));
         document.getElementById('standbySub').textContent = 'Мультур · ' + (data.season || 'Превью сезона');
         document.getElementById('standby').classList.toggle('hidden', !data.standby);
         const apiC1 = data.bgColor1 || (data.obs && data.obs.bgColor1) || '';
@@ -686,6 +696,10 @@ font-display: swap;
                 const bData = await bRes.json();
                 if (bData && typeof bData.blackout === 'boolean') {
                   setBlackout(bData.blackout);
+                }
+                if (bData && typeof bData.tierlistVisible === 'boolean') {
+                  const stageEl = document.querySelector('.obs-stage');
+                  if (stageEl) stageEl.classList.toggle('tierlist-active', bData.tierlistVisible);
                 }
                 if (bData && bData.ok) {
                   applyStateData(bData);
