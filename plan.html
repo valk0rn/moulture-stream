@@ -239,6 +239,45 @@ html[data-theme="light"] .sp-q-item.active{border:none;border-left:none;backgrou
   gap: 6px;
 }
 
+.sp-follow-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  color: var(--text-muted, #94a3b8);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s, color 0.15s;
+}
+.sp-follow-pill input {
+  margin: 0;
+  accent-color: var(--accent, #007e5f);
+  cursor: pointer;
+}
+.sp-follow-pill.is-following {
+  background: rgba(0, 126, 95, 0.18);
+  color: var(--text-primary, #f8fafc);
+}
+html[data-theme="light"] .sp-follow-pill.is-following {
+  background: rgba(4, 108, 78, 0.14);
+  color: #065f46;
+}
+.sp-follow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #64748b;
+  flex-shrink: 0;
+}
+.sp-follow-pill.is-following .sp-follow-dot {
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+}
+
 /* Modal Editor */
 .tl-modal-backdrop {
   position: fixed;
@@ -643,6 +682,11 @@ html[data-theme="light"] .tl-modal {
               <div class="sp-obs-side">
                 <div class="sp-obs-eyebrow">
                   <span class="sp-meta" id="spCardCounterText">#1 из 124</span>
+                  <label class="sp-follow-pill" id="spFollowLiveWrap" title="Автоматически перелистывать карточку ведущего вслед за эфиром (без отправки команд в OBS)">
+                    <input type="checkbox" id="spChkFollowLive" />
+                    <span class="sp-follow-dot" aria-hidden="true"></span>
+                    <span>Следить за эфиром</span>
+                  </label>
                   <button type="button" class="btn btn-ghost" id="spBtnFullscreenObs" title="Развернуть 16:9 на весь экран">Во весь экран</button>
                 </div>
                 <div class="sp-obs-title-block">
@@ -5025,6 +5069,7 @@ html[data-theme="light"] .tl-modal {
       }
 
       async function spSyncObsState() {
+        if (typeof spFollowLive !== 'undefined' && spFollowLive) return;
         spPushStateToLocalBridge();
         if (!spApiUrl) return;
         const payload = {
@@ -5933,6 +5978,82 @@ html[data-theme="light"] .tl-modal {
       setInterval(() => {
         if (isSeasonTabActive() && spBridgePlaying) spPollBridgeStatus(true);
       }, 2500);
+
+      // --- Режим «Следить за эфиром» (автосинхронизация карточки ведущего с Apps Script) ---
+      const SP_FOLLOW_LIVE_KEY = 'moulture_season_follow_live_v1';
+      let spFollowLive = false;
+      try {
+        spFollowLive = localStorage.getItem(SP_FOLLOW_LIVE_KEY) === '1';
+      } catch (_) {}
+      let spFollowPollInFlight = false;
+      let spLastRemoteIdx = null;
+
+      const elChkFollowLive = document.getElementById('spChkFollowLive');
+      const elFollowWrap = document.getElementById('spFollowLiveWrap');
+      function spUpdateFollowLiveUi() {
+        if (elChkFollowLive) elChkFollowLive.checked = spFollowLive;
+        if (elFollowWrap) elFollowWrap.classList.toggle('is-following', spFollowLive);
+      }
+      spUpdateFollowLiveUi();
+
+      async function spPollLiveState() {
+        if (!spFollowLive || !spApiUrl || !isSeasonTabActive() || spFollowPollInFlight) return;
+        spFollowPollInFlight = true;
+        try {
+          const sep = spApiUrl.includes('?') ? '&' : '?';
+          const res = await fetch(spApiUrl + sep + 'action=state&_t=' + Date.now(), {
+            method: 'GET',
+            redirect: 'follow',
+            cache: 'no-store'
+          });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (!data || !data.ok) return;
+
+          if (Array.isArray(data.shownIds)) {
+            const nextKey = data.shownIds.map(Number).sort((a, b) => a - b).join(',');
+            const curKey = Array.from(spDoneSet).map(Number).sort((a, b) => a - b).join(',');
+            if (nextKey !== curKey) {
+              spDoneSet = new Set(data.shownIds.map(Number));
+              spRenderQueue();
+              spUpdateBatchStats();
+            }
+          }
+
+          if (typeof data.currentIdx === 'number' && data.currentIdx >= 0 && data.currentIdx < SP_ANIME_DATA.length) {
+            if (data.currentIdx !== spLastRemoteIdx || data.currentIdx !== spCurrentIdx) {
+              spLastRemoteIdx = data.currentIdx;
+              if (data.currentIdx !== spCurrentIdx) {
+                spSelectItem(data.currentIdx, false);
+              }
+            }
+          }
+        } catch (_) {
+        } finally {
+          spFollowPollInFlight = false;
+        }
+      }
+
+      if (elChkFollowLive) {
+        elChkFollowLive.addEventListener('change', () => {
+          spFollowLive = elChkFollowLive.checked;
+          try {
+            localStorage.setItem(SP_FOLLOW_LIVE_KEY, spFollowLive ? '1' : '0');
+          } catch (_) {}
+          spUpdateFollowLiveUi();
+          if (spFollowLive) {
+            spLastRemoteIdx = null;
+            spPollLiveState();
+            spToast('Режим «Следить за эфиром» включен — карточка будет листаться вслед за эфиром');
+          } else {
+            spToast('Режим «Следить за эфиром» выключен');
+          }
+        });
+      }
+
+      setInterval(() => {
+        if (spFollowLive) spPollLiveState();
+      }, 1800);
 
 
       if (spApiUrl) {
