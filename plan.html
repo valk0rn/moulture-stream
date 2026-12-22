@@ -684,6 +684,7 @@ html[data-theme="light"] .tl-modal {
                   <button type="button" class="tl-mode-btn is-active" id="tlModeDualBtn">2 ведущих</button>
                   <button type="button" class="tl-mode-btn" id="tlModeSoloBtn">1 голос</button>
                 </div>
+                <button type="button" class="btn btn-ghost" id="tlBtnQuickExportTxt" title="Выгрузить текстовый список всех уровней (.txt)">Скачать TXT</button>
                 <button type="button" class="btn btn-ghost" id="tlBtnOpenEditor">Редактор</button>
               </div>
             </div>
@@ -7182,6 +7183,61 @@ html[data-theme="light"] .tl-modal {
 
       document.getElementById('tlBtnExportPng').addEventListener('click', tlExportPng);
 
+      function tlBuildTextExport() {
+        const list = tlGetActiveList();
+        const total = list.tiers.reduce((s, t) => s + (Array.isArray(t.items) ? t.items.length : 0), 0);
+        const lines = [];
+        lines.push((list.title || list.name || 'Тир-лист').trim());
+        lines.push('Всего оценено: ' + total);
+        lines.push('');
+        list.tiers.forEach(tier => {
+          const items = Array.isArray(tier.items) ? tier.items : [];
+          lines.push(tier.label + ' (' + items.length + ')');
+          if (!items.length) {
+            lines.push('—');
+          } else {
+            items.forEach((it, idx) => {
+              lines.push((idx + 1) + '. ' + (it.title || 'Без названия'));
+            });
+          }
+          lines.push('');
+        });
+        return lines.join('\n').trim() + '\n';
+      }
+
+      function tlDownloadTxt() {
+        const list = tlGetActiveList();
+        const text = tlBuildTextExport();
+        const slug = String(list.name || 'tierlist')
+          .toLowerCase()
+          .replace(/[^a-zа-яё0-9]+/gi, '-')
+          .replace(/^-+|-+$/g, '') || 'tierlist';
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'tierlist-' + slug + '.txt';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        spToast('Текстовый список тир-листа (.txt) сохранен');
+      }
+
+      async function tlCopyText() {
+        const text = tlBuildTextExport();
+        try {
+          await navigator.clipboard.writeText(text);
+          spToast('Текстовый список тир-листа скопирован');
+        } catch (_) {
+          tlDownloadTxt();
+        }
+      }
+
+      document.getElementById('tlBtnQuickExportTxt').addEventListener('click', tlDownloadTxt);
+      document.getElementById('tlBtnExportTxt').addEventListener('click', tlDownloadTxt);
+      document.getElementById('tlBtnCopyText').addEventListener('click', tlCopyText);
+
       // Initialize Tier List UI & sync
       tlUpdateToggleObsButton();
       tlSyncCurrentItemUi();
@@ -7214,6 +7270,8 @@ html[data-theme="light"] .tl-modal {
           <div class="tl-toolbar-group">
             <button type="button" class="btn btn-ghost" id="tlBtnCopyObsUrl">Ссылка для OBS</button>
             <button type="button" class="btn btn-ghost" id="tlBtnPreviewObs">Открыть 16:9 ↗</button>
+            <button type="button" class="btn btn-ghost" id="tlBtnCopyText">Копировать текст</button>
+            <button type="button" class="btn btn-ghost" id="tlBtnExportTxt">Скачать TXT</button>
             <button type="button" class="btn btn-primary" id="tlBtnExportPng">Скачать PNG (16:9)</button>
           </div>
         </div>
