@@ -891,7 +891,7 @@ html[data-theme="light"] .tl-modal {
           <details class="sp-accordion">
             <summary>Настройки моста и OBS WebSocket</summary>
             <div class="sp-accordion-body">
-              <input id="spBridgeUrlInput" class="sp-input" type="url" value="http://127.0.0.1:8765" placeholder="http://127.0.0.1:8765" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" />
+              <input id="spBridgeUrlInput" class="sp-input" type="url" value="http://127.0.0.1:8766" placeholder="http://127.0.0.1:8766" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" />
               <input id="spObsSourceInput" class="sp-input" type="text" value="MPC-BE Трейлер" placeholder="Имя источника MPC-BE в OBS" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" />
               <input id="spObsSceneInput" class="sp-input" type="text" value="" placeholder="Сцена OBS (пусто = текущая активная)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" />
               <div class="sp-controls-group">
@@ -5043,7 +5043,7 @@ html[data-theme="light"] .tl-modal {
       async function spPushStateToLocalBridge() {
         try {
           const bUrl = ((typeof spBridgeCfg !== 'undefined' && spBridgeCfg && spBridgeCfg.url)
-            ? spBridgeCfg.url : 'http://127.0.0.1:8765').replace(/\/+$/, '');
+            ? spBridgeCfg.url : 'http://127.0.0.1:8766').replace(/\/+$/, '');
           const liveItem = SP_ANIME_DATA[spLiveObsIdx] || SP_ANIME_DATA[spCurrentIdx] || null;
           const itemPayload = liveItem ? Object.assign({}, liveItem, {
             posterUrl: (spPosterCache[liveItem.id] && spPosterCache[liveItem.id].url) || liveItem.posterUrl || ''
@@ -5218,8 +5218,15 @@ html[data-theme="light"] .tl-modal {
 
       let spPosterBust = Date.now();
       function spGetBridgeBase() {
-        return ((typeof spBridgeCfg !== 'undefined' && spBridgeCfg && spBridgeCfg.url)
-          ? spBridgeCfg.url : 'http://127.0.0.1:8765').replace(/\/+$/, '');
+        const inp = document.getElementById('spBridgeUrlInput');
+        if (inp && inp.value && inp.value.trim()) {
+          return inp.value.trim().replace(/\/+$/, '');
+        }
+        try {
+          const raw = JSON.parse(localStorage.getItem('moulture_trailer_bridge_v1') || '{}');
+          if (raw && raw.url) return String(raw.url).trim().replace(/\/+$/, '');
+        } catch (_) {}
+        return 'http://127.0.0.1:8766';
       }
 
       function spDetectPosterSource(url, fallbackLabel) {
@@ -5699,11 +5706,11 @@ html[data-theme="light"] .tl-modal {
       document.getElementById('spBtnCopyObsUrl').addEventListener('click', () => {
         const base = window.location.origin && window.location.origin !== 'null'
           ? (window.location.origin + window.location.pathname.replace(/[^/]*$/, '') + 'season-obs.html')
-          : 'http://127.0.0.1:8765/season-obs.html';
+          : 'http://127.0.0.1:8766/season-obs.html';
         const qs = [];
         if (spApiUrl) qs.push('api=' + encodeURIComponent(spApiUrl));
         const bUrl = ((typeof spBridgeCfg !== 'undefined' && spBridgeCfg && spBridgeCfg.url)
-          ? spBridgeCfg.url : 'http://127.0.0.1:8765').replace(/\/+$/, '');
+          ? spBridgeCfg.url : 'http://127.0.0.1:8766').replace(/\/+$/, '');
         if (bUrl) qs.push('bridge=' + encodeURIComponent(bUrl));
         if (spBgCustom && spBgColor1 && spBgColor2) {
           qs.push('c1=' + encodeURIComponent(spBgColor1));
@@ -5827,7 +5834,7 @@ html[data-theme="light"] .tl-modal {
       const SP_BRIDGE_KEY = 'moulture_trailer_bridge_v1';
       let spBridgePlaying = false;
       const spBridgeDefaults = {
-        url: 'http://127.0.0.1:8765',
+        url: 'http://127.0.0.1:8766',
         obsSource: 'MPC-BE Трейлер',
         obsScene: '',
         obsPort: 4455,
@@ -5849,7 +5856,7 @@ html[data-theme="light"] .tl-modal {
       const btnPlayTrailer = document.getElementById('spBtnPlayLocalTrailer');
       const btnStopTrailer = document.getElementById('spBtnStopLocalTrailer');
 
-      elBridgeUrl.value = spBridgeCfg.url || 'http://127.0.0.1:8765';
+      elBridgeUrl.value = spBridgeCfg.url || 'http://127.0.0.1:8766';
       elObsSource.value = spBridgeCfg.obsSource || 'MPC-BE Трейлер';
       elObsScene.value = spBridgeCfg.obsScene || '';
       elObsPort.value = String(spBridgeCfg.obsPort || 4455);
@@ -5857,7 +5864,7 @@ html[data-theme="light"] .tl-modal {
 
       function spSaveBridgeCfg() {
         spBridgeCfg = {
-          url: (elBridgeUrl.value || 'http://127.0.0.1:8765').trim().replace(/\/+$/, ''),
+          url: (elBridgeUrl.value || 'http://127.0.0.1:8766').trim().replace(/\/+$/, ''),
           obsSource: (elObsSource.value || 'MPC-BE Трейлер').trim(),
           obsScene: (elObsScene.value || '').trim(),
           obsPort: parseInt(elObsPort.value, 10) || 4455,
@@ -5868,7 +5875,14 @@ html[data-theme="light"] .tl-modal {
       }
 
       [elBridgeUrl, elObsSource, elObsScene, elObsPort, elObsPass].forEach((el) => {
-        el.addEventListener('change', spSaveBridgeCfg);
+        el.addEventListener('change', () => {
+          spSaveBridgeCfg();
+          if (el === elBridgeUrl) {
+            spPosterBust = Date.now();
+            if (SP_ANIME_DATA[spCurrentIdx]) spLoadPoster(SP_ANIME_DATA[spCurrentIdx], null);
+            spPollBridgeStatus(true);
+          }
+        });
       });
 
       function spBridgePayload(extra) {
@@ -5891,10 +5905,28 @@ html[data-theme="light"] .tl-modal {
 
       async function spPollBridgeStatus(silent) {
         const cfg = spSaveBridgeCfg();
+        const cands = [cfg.url];
+        ['http://127.0.0.1:8766', 'http://127.0.0.1:8765'].forEach(u => {
+          if (!cands.includes(u)) cands.push(u);
+        });
         try {
-          const res = await fetch(cfg.url + '/status', { cache: 'no-store' });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const data = await res.json();
+          let data = null;
+          let okUrl = cfg.url;
+          for (const cand of cands) {
+            try {
+              const res = await fetch(cand + '/status', { cache: 'no-store' });
+              if (!res.ok) continue;
+              const j = await res.json();
+              if (j && j.ok) { data = j; okUrl = cand; break; }
+            } catch (_) {}
+          }
+          if (!data) throw new Error('offline');
+          if (okUrl !== cfg.url) {
+            elBridgeUrl.value = okUrl;
+            spSaveBridgeCfg();
+            spPosterBust = Date.now();
+            if (SP_ANIME_DATA[spCurrentIdx]) spLoadPoster(SP_ANIME_DATA[spCurrentIdx], null);
+          }
           if (data && data.ok) {
             if (data.playing) {
               const subTxt = data.has_subtitles ? 'с .ass' : 'без .ass';
@@ -6675,7 +6707,7 @@ html[data-theme="light"] .tl-modal {
         // Push to local trailer_bridge.py for OBS CEF
         try {
           const bUrl = ((typeof spBridgeCfg !== 'undefined' && spBridgeCfg && spBridgeCfg.url)
-            ? spBridgeCfg.url : 'http://127.0.0.1:8765').replace(/\/+$/, '');
+            ? spBridgeCfg.url : 'http://127.0.0.1:8766').replace(/\/+$/, '');
           fetch(bUrl + '/tierlist_state', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
