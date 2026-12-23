@@ -5406,13 +5406,10 @@ html[data-theme="light"] .tl-modal {
         [idx + 1, idx - 1].forEach((nIdx) => {
           const nb = SP_ANIME_DATA[nIdx];
           if (!nb) return;
-          const cached = spPosterCache[nb.id];
-          const url = (cached && cached.url) || nb.posterUrl || '';
-          if (url) {
-            const img = new Image();
-            img.referrerPolicy = 'no-referrer';
-            img.src = url;
-          }
+          const localUrl = spGetBridgeBase() + '/poster/' + nb.id + '?_t=' + spPosterBust;
+          const img = new Image();
+          img.referrerPolicy = 'no-referrer';
+          img.src = localUrl;
         });
       }
 
@@ -5427,8 +5424,16 @@ html[data-theme="light"] .tl-modal {
         }
         const sign = dir < 0 ? -1 : 1;
         const cached = spPosterCache[item.id];
-        const targetUrl = (cached && cached.url) || item.posterUrl || '';
-        const preloadPromise = spPreloadImageUrl(targetUrl, 2500);
+        const fallbackUrl = item.posterUrl || (cached && cached.url) || '';
+        const localUrl = spGetBridgeBase() + '/poster/' + item.id + '?_t=' + spPosterBust;
+        const preloadPromise = spPreloadImageUrl(localUrl, 1200).then(okLocal => {
+          if (okLocal) return { url: okLocal, source: 'Локальный диск I:' };
+          if (!fallbackUrl) return { url: '', source: '' };
+          return spPreloadImageUrl(fallbackUrl, 2000).then(okFb => ({
+            url: okFb,
+            source: (cached && cached.source) || 'Google Диск'
+          }));
+        });
 
         // Phase 1: smooth rotation to razor-thin edge (90deg)
         frame.style.transition = 'transform 340ms cubic-bezier(0.55, 0.05, 0.85, 0.35)';
@@ -5438,7 +5443,7 @@ html[data-theme="light"] .tl-modal {
         right.style.transform = 'translateY(' + (sign * -10) + 'px)';
 
         // Wait until BOTH Phase 1 reaches 90deg edge AND new poster is decoded
-        const [, readyUrl] = await Promise.all([
+        const [, readyInfo] = await Promise.all([
           new Promise(r => setTimeout(r, 340)),
           preloadPromise
         ]);
@@ -5446,8 +5451,8 @@ html[data-theme="light"] .tl-modal {
 
         // Swap text & already-decoded poster invisibly at 90deg edge
         spApplyObsTypography(item);
-        if (readyUrl) {
-          spApplyPosterImg(readyUrl, (cached && cached.source) || 'Google Диск');
+        if (readyInfo && readyInfo.url) {
+          spApplyPosterImg(readyInfo.url, readyInfo.source, fallbackUrl, (cached && cached.source) || 'Google Диск');
         } else {
           spLoadPoster(item, null);
         }
