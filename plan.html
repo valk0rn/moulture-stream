@@ -5216,13 +5216,20 @@ html[data-theme="light"] .tl-modal {
         elDate.textContent = dateStr;
       }
 
+      let spPosterBust = Date.now();
+      function spGetBridgeBase() {
+        return ((typeof spBridgeCfg !== 'undefined' && spBridgeCfg && spBridgeCfg.url)
+          ? spBridgeCfg.url : 'http://127.0.0.1:8765').replace(/\/+$/, '');
+      }
+
       function spDetectPosterSource(url, fallbackLabel) {
         const u = String(url || '');
+        if (u.includes('/poster/')) return 'Локальный диск I:';
         if (u.includes('lh3.googleusercontent.com/d/') || u.includes('drive.google.com/')) return 'Google Диск';
         return fallbackLabel || 'Google Таблица';
       }
 
-      function spApplyPosterImg(url, sourceLabel) {
+      function spApplyPosterImg(url, sourceLabel, fallbackUrl, fallbackLabel) {
         const img = document.getElementById('spObsPoster');
         const fb = document.getElementById('spObsPosterFallback');
         img.referrerPolicy = 'no-referrer';
@@ -5234,11 +5241,18 @@ html[data-theme="light"] .tl-modal {
           return;
         }
         img.dataset.fallbackTried = '';
+        img.dataset.localFallbackTried = '';
         img.onload = () => {
           img.style.opacity = '1';
           fb.classList.add('sp-hidden');
         };
         img.onerror = () => {
+          if (fallbackUrl && !img.dataset.localFallbackTried) {
+            img.dataset.localFallbackTried = '1';
+            document.getElementById('spPosterSourceBadge').textContent = 'Источник: ' + spDetectPosterSource(fallbackUrl, fallbackLabel);
+            img.src = fallbackUrl;
+            return;
+          }
           const m = String(img.src || '').match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
           if (m && !img.dataset.fallbackTried) {
             img.dataset.fallbackTried = '1';
@@ -5278,17 +5292,13 @@ html[data-theme="light"] .tl-modal {
       async function spLoadPoster(item, forceSrc) {
         const targetId = item.id;
         document.getElementById('spObsPosterFallbackJp').textContent = item.jp || item.en;
-        if (!forceSrc && item.posterUrl) {
-          spApplyPosterImg(item.posterUrl, spDetectPosterSource(item.posterUrl, 'Google Таблица'));
-          return;
-        }
-        if (!forceSrc && spPosterCache[targetId] && spPosterCache[targetId].url) {
-          spApplyPosterImg(spPosterCache[targetId].url, spPosterCache[targetId].source);
-          return;
-        }
         if (!forceSrc) {
-          spApplyPosterImg(null, 'нет на Google Диске');
-          document.getElementById('spObsPosterStatus').textContent = 'Нажмите «Подтянуть с Google Диска» справа';
+          const fallbackUrl = item.posterUrl || (spPosterCache[targetId] && spPosterCache[targetId].url) || '';
+          const fallbackLbl = item.posterUrl
+            ? spDetectPosterSource(item.posterUrl, 'Google Таблица')
+            : ((spPosterCache[targetId] && spPosterCache[targetId].source) || 'Google Таблица');
+          const localUrl = spGetBridgeBase() + '/poster/' + targetId + '?_t=' + spPosterBust;
+          spApplyPosterImg(localUrl, 'Локальный диск I:', fallbackUrl, fallbackLbl);
           return;
         }
         spApplyPosterImg(null, 'загрузка…');
@@ -7013,12 +7023,18 @@ html[data-theme="light"] .tl-modal {
             }
             card.title = tip;
 
-            if (item.posterUrl) {
+            const tlLocalPoster = item.id ? (spGetBridgeBase() + '/poster/' + item.id + '?_t=' + spPosterBust) : '';
+            if (tlLocalPoster || item.posterUrl) {
               const img = document.createElement('img');
-              img.src = item.posterUrl;
+              img.src = tlLocalPoster || item.posterUrl;
               img.alt = item.title || '';
               img.referrerPolicy = 'no-referrer';
               img.onerror = function() {
+                if (tlLocalPoster && item.posterUrl && !this.dataset.tlFb) {
+                  this.dataset.tlFb = '1';
+                  this.src = item.posterUrl;
+                  return;
+                }
                 this.remove();
                 const fb = document.createElement('div');
                 fb.className = 'tl-ed-card-fb';
