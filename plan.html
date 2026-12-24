@@ -7154,7 +7154,9 @@ html[data-theme="light"] .tl-modal {
             }
             card.title = tip;
 
-            const tlLocalPoster = item.id ? (spGetBridgeBase() + '/poster/' + item.id + '?_t=' + spPosterBust) : '';
+            const edMeta = (typeof tlFindAnimeMeta === 'function') ? tlFindAnimeMeta(item) : null;
+            const edSpId = (item && item.spId != null) ? item.spId : ((item && item.id != null) ? item.id : (edMeta && edMeta.id != null ? edMeta.id : null));
+            const tlLocalPoster = (edSpId != null) ? (spGetBridgeBase() + '/poster/' + edSpId + '?_t=' + spPosterBust) : '';
             if (tlLocalPoster || item.posterUrl) {
               const img = document.createElement('img');
               img.src = tlLocalPoster || item.posterUrl;
@@ -7677,30 +7679,68 @@ html[data-theme="light"] .tl-modal {
         return null;
       }
 
-      function tlLoadImgSafe(url) {
+      async function tlLoadImgSafe(url) {
+        if (!url) return null;
+        const sUrl = String(url).trim();
+        const isData = sUrl.startsWith('data:') || sUrl.startsWith('blob:');
+        // For local bridge (127.0.0.1 / localhost), fetch as Blob with no-store so Chrome never
+        // serves a poisoned non-CORS cached entry from normal <img> tags.
+        if (!isData && /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//i.test(sUrl)) {
+          try {
+            const sep = sUrl.includes('?') ? '&' : '?';
+            const resp = await fetch(sUrl + sep + '_cors=1', { mode: 'cors', cache: 'no-store' });
+            if (resp && resp.ok) {
+              const blob = await resp.blob();
+              if (blob && blob.size > 0) {
+                const objUrl = URL.createObjectURL(blob);
+                const img = await new Promise(resolve => {
+                  const im = new Image();
+                  let done = false;
+                  const finish = (v) => { if (!done) { done = true; URL.revokeObjectURL(objUrl); resolve(v); } };
+                  const timer = setTimeout(() => finish(null), 12000);
+                  im.onload = () => { clearTimeout(timer); finish(im); };
+                  im.onerror = () => { clearTimeout(timer); finish(null); };
+                  im.src = objUrl;
+                });
+                if (img && img.naturalWidth > 0) return img;
+              }
+            }
+          } catch (_) {}
+          return null;
+        }
         return new Promise(resolve => {
-          if (!url) return resolve(null);
           const im = new Image();
-          if (!String(url).startsWith('data:')) {
+          let srcUrl = sUrl;
+          if (!isData) {
             im.crossOrigin = 'anonymous';
             im.referrerPolicy = 'no-referrer';
+            const sep = sUrl.includes('?') ? '&' : '?';
+            srcUrl = sUrl + sep + '_cors=1';
           }
           let done = false;
           const finish = (val) => { if (!done) { done = true; resolve(val); } };
           const timer = setTimeout(() => finish(null), 12000);
           im.onload = () => { clearTimeout(timer); finish(im); };
           im.onerror = () => { clearTimeout(timer); finish(null); };
-          im.src = url;
+          im.src = srcUrl;
         });
       }
 
       async function tlLoadBestPosterForExport(item, meta) {
         const candidates = [];
-        const spId = (item && item.spId != null) ? item.spId : (meta && meta.id != null ? meta.id : null);
-        if (spId != null && typeof spGetBridgeBase === 'function' && spBridgeOnline) {
-          candidates.push(spGetBridgeBase() + '/poster/' + spId + '?_t=' + (typeof spPosterBust !== 'undefined' ? spPosterBust : Date.now()));
+        const spId = (item && item.spId != null)
+          ? item.spId
+          : ((item && item.id != null) ? item.id : (meta && meta.id != null ? meta.id : null));
+        const bridgeBase = (typeof spGetBridgeBase === 'function') ? spGetBridgeBase() : 'http://127.0.0.1:8766';
+        if (spId != null) {
+          candidates.push(bridgeBase + '/poster/' + spId + '?_t=' + (typeof spPosterBust !== 'undefined' ? spPosterBust : Date.now()));
         }
-        if (item && item.localPosterUrl) candidates.push(item.localPosterUrl);
+        if (item && item.localPosterUrl) {
+          // Normalize saved localPosterUrl to current bridge port first, then raw URL
+          const normLocal = String(item.localPosterUrl).replace(/^https?:\/\/(127\.0\.0\.1|localhost):\d+/i, bridgeBase);
+          candidates.push(normLocal);
+          if (normLocal !== item.localPosterUrl) candidates.push(item.localPosterUrl);
+        }
         if (item && item.posterUrl) candidates.push(item.posterUrl);
         if (meta && meta.posterUrl && meta.posterUrl !== (item && item.posterUrl)) candidates.push(meta.posterUrl);
         if (spId != null && typeof spPosterCache !== 'undefined' && spPosterCache[spId] && spPosterCache[spId].url) {
@@ -8152,7 +8192,7 @@ html[data-theme="light"] .tl-modal {
           spToast('Полотно тир-листа (' + canvas.width + '×' + canvas.height + ', ' + mb + ' МБ) сохранено');
         } catch (err) {
           console.error('tlExportPosterSheet error:', err);
-          spToast('Ошибка экспорта полотна (проверь, запущен ли локальный мост постеров)');
+          spToast('Ошибка экспорта полотна: ' + (err && err.message ? err.message : 'проверь локальный мост постеров'));
         } finally {
           tlPosterExportBusy = false;
           if (triggerBtn) triggerBtn.textContent = origLabel;
