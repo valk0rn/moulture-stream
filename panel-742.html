@@ -988,12 +988,12 @@
             </div>
           </div>
           <div class="an-conn-hint">Автосбор и выгрузка текстового файла на Google Диск выполняются по расписанию каждый понедельник. Данные Boosty подхватываются автоматически при загрузке stat-subscriptions.csv в «Титрах» или кнопкой выше (без имен и email).</div>
-          <div class="an-x-box">
-            <div class="an-x-head">
-              <span>X (@otakuru) — вкладка «Обзор» за 7 дней</span>
-              <a class="an-conn-hint" href="https://x.com/i/account_analytics" target="_blank" rel="noopener" style="text-decoration:underline;">Открыть Аналитику X (Обзор · 7D) ↗</a>
-            </div>
-            <div class="an-x-grid">
+          <details class="an-x-box" id="anXManualDetails">
+            <summary class="an-x-head" style="cursor:pointer; user-select:none; margin-bottom:0;">
+              <span>Ручной ввод X (@otakuru) — запасной вариант (автосбор через X API включён)</span>
+              <a class="an-conn-hint" href="https://x.com/i/account_analytics" target="_blank" rel="noopener" style="text-decoration:underline;" onclick="event.stopPropagation()">Открыть Аналитику X (Обзор · 7D) ↗</a>
+            </summary>
+            <div class="an-x-grid" style="margin-top:10px;">
               <div class="an-x-field">
                 <label for="anXSubs">Читатели</label>
                 <input id="anXSubs" type="text" placeholder="напр. 3,3 тыс." autocomplete="off" />
@@ -1012,7 +1012,7 @@
               </div>
               <button id="anSaveXBtn" type="button" class="btn btn-primary btn-sm">Сохранить X</button>
             </div>
-          </div>
+          </details>
         </div>
 
         <details id="anConnDetails" class="an-conn-bar" open>
