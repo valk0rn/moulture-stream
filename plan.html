@@ -6375,17 +6375,31 @@ html[data-theme="light"] .tl-modal {
       // Independent continuous background drift on the mini/fullscreen OBS preview
       (function startSpBgDrift() {
         if (!spObsBgCanvas) return;
-        const blobs = Array.from(spObsBgCanvas.querySelectorAll('.sp-obs-blob')).map((el, i) => ({
-          el,
-          fx1: [0.16, 0.13, 0.11, 0.145, 0.19][i],
-          fx2: [0.073, 0.089, 0.067, 0.053, 0.081][i],
-          fy1: [0.125, 0.175, 0.14, 0.105, 0.155][i],
-          fy2: [0.061, 0.047, 0.083, 0.071, 0.059][i],
-          fs:  [0.11, 0.095, 0.13, 0.085, 0.145][i],
-          px:  [0.2, 1.9, 3.5, 5.1, 2.7][i],
-          py:  [1.1, 4.2, 0.6, 2.9, 5.4][i],
-          ps:  [0.5, 2.3, 4.1, 1.7, 3.3][i]
-        }));
+        const organicRadii = [
+          '43% 57% 64% 36% / 58% 39% 61% 42%',
+          '61% 39% 46% 54% / 41% 63% 37% 59%',
+          '38% 62% 55% 45% / 64% 44% 56% 36%',
+          '56% 44% 37% 63% / 47% 59% 41% 53%',
+          '48% 52% 67% 33% / 36% 54% 46% 64%'
+        ];
+        const randPhase = () => Math.random() * Math.PI * 2;
+        const blobs = Array.from(spObsBgCanvas.querySelectorAll('.sp-obs-blob')).map((el, i) => {
+          el.style.borderRadius = organicRadii[i % organicRadii.length];
+          return {
+            el,
+            fx1: [0.16, 0.13, 0.11, 0.145, 0.19][i],
+            fx2: [0.073, 0.089, 0.067, 0.053, 0.081][i],
+            fy1: [0.125, 0.175, 0.14, 0.105, 0.155][i],
+            fy2: [0.061, 0.047, 0.083, 0.071, 0.059][i],
+            fs1: [0.115, 0.098, 0.135, 0.088, 0.15][i],
+            fs2: [0.064, 0.079, 0.058, 0.072, 0.083][i],
+            fr:  [0.095, -0.078, 0.066, -0.105, 0.084][i],
+            px:  [0.2, 1.9, 3.5, 5.1, 2.7][i] + randPhase(),
+            py:  [1.1, 4.2, 0.6, 2.9, 5.4][i] + randPhase(),
+            ps:  [0.5, 2.3, 4.1, 1.7, 3.3][i] + randPhase(),
+            pr:  randPhase()
+          };
+        });
         let startTs = 0;
         let lastFrameTs = 0;
         let cachedW = 0, cachedH = 0, cachedSizes = [];
@@ -6401,7 +6415,7 @@ html[data-theme="light"] .tl-modal {
             if (ts - lastFrameTs >= 50) { // 20 FPS, zero forced reflows per frame
               lastFrameTs = ts;
               if (!cachedW) measurePreviewSizes();
-              const t = (ts - startTs) / 1000;
+              const t = ((ts - startTs) / 1000) * 1.10; // +10% speed
               for (let i = 0; i < blobs.length; i++) {
                 const b = blobs[i];
                 const sz = cachedSizes[i] || [cachedW * 0.6, cachedH];
@@ -6409,9 +6423,10 @@ html[data-theme="light"] .tl-modal {
                 const ny = 0.60 * Math.cos(t * b.fy1 + b.py) + 0.40 * Math.sin(t * b.fy2 + b.py * 1.4);
                 const tx = cachedW * (0.5 + nx * 0.48) - sz[0] / 2;
                 const ty = cachedH * (0.5 + ny * 0.50) - sz[1] / 2;
-                const sx = 1 + 0.18 * Math.sin(t * b.fs + b.ps);
-                const sy = 1 + 0.16 * Math.cos(t * b.fs * 0.87 + b.ps + 1.2);
-                b.el.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0) scale(' + sx.toFixed(3) + ',' + sy.toFixed(3) + ')';
+                const sx = 1.02 + 0.20 * Math.sin(t * b.fs1 + b.ps) + 0.10 * Math.cos(t * b.fs2 + b.pr);
+                const sy = 1.00 + 0.19 * Math.cos(t * b.fs1 * 0.83 + b.ps + 1.4) + 0.09 * Math.sin(t * b.fs2 * 1.17 + b.px);
+                const rot = (28 * Math.sin(t * b.fr + b.pr) + 14 * Math.cos(t * b.fr * 0.63 + b.ps)).toFixed(1);
+                b.el.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0) rotate(' + rot + 'deg) scale(' + sx.toFixed(3) + ',' + sy.toFixed(3) + ')';
               }
             }
           }
