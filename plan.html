@@ -4960,7 +4960,61 @@ html[data-theme="light"] .tl-modal {
     })();
   </script>
 
-  <script>
+  
+<!-- Универсальный редактор тир-листа -->
+  <div id="tlEditorModal" class="tl-modal-backdrop sp-hidden" role="dialog" aria-modal="true" aria-label="Редактор тир-листа">
+    <div class="tl-modal">
+      <div class="tl-modal-head">
+        <div class="tl-modal-head-left">
+          <h3>Редактор тир-листа</h3>
+          <select id="tlListSelect" class="tl-select" aria-label="Выбор тир-листа"></select>
+          <button type="button" class="btn btn-ghost" id="tlBtnNewList">+ Новый список</button>
+          <button type="button" class="btn btn-ghost" id="tlBtnRenameList">Переименовать</button>
+          <button type="button" class="btn btn-ghost" id="tlBtnClearList">Очистить</button>
+          <button type="button" class="btn btn-ghost" id="tlBtnDeleteList">Удалить</button>
+        </div>
+        <button type="button" class="btn" id="tlBtnCloseEditor">Закрыть</button>
+      </div>
+
+      <div class="tl-modal-body">
+        <div class="tl-obs-settings">
+          <div class="tl-toolbar-group">
+            <label class="tl-check-label"><input type="checkbox" id="tlChkShowHeader" checked /> Заголовок в OBS</label>
+            <input type="text" id="tlInputObsTitle" class="tl-input" placeholder="Заголовок на экране 16:9" style="width:240px;" />
+            <label class="tl-check-label"><input type="checkbox" id="tlChkShowLabels" /> Подписи на постерах</label>
+          </div>
+          <div class="tl-toolbar-group">
+            <button type="button" class="btn btn-ghost" id="tlBtnCopyObsUrl">Ссылка для OBS</button>
+            <button type="button" class="btn btn-ghost" id="tlBtnPreviewObs">Открыть 16:9 ↗</button>
+            <button type="button" class="btn btn-ghost" id="tlBtnCopyText">Копировать текст</button>
+            <button type="button" class="btn btn-ghost" id="tlBtnExportTxt">Скачать TXT</button>
+            <button type="button" class="btn btn-ghost" id="tlBtnExportPng">PNG (16:9)</button>
+            <button type="button" class="btn btn-primary" id="tlBtnExportPosterJpg" title="Большое полотно (10 в ряд, полные постеры + русские и ромадзи названия) в JPEG">Полотно JPG</button>
+            <button type="button" class="btn btn-ghost" id="tlBtnExportPosterPng" title="Большое полотно (10 в ряд, полные постеры + русские и ромадзи названия) в PNG без потерь">Полотно PNG</button>
+          </div>
+        </div>
+
+        <div class="tl-board-ed" id="tlEditorBoard"></div>
+
+        <div class="tl-toolbar">
+          <button type="button" class="btn btn-ghost" id="tlBtnAddTier">+ Добавить ряд</button>
+          <span class="sp-meta">Перетаскивайте карточки между рядами или меняйте порядок внутри ряда</span>
+        </div>
+
+        <div class="tl-custom-box">
+          <strong style="font-size:0.84rem;">Добавить свой элемент:</strong>
+          <input type="text" id="tlCustomTitle" class="tl-input" placeholder="Название элемента" style="flex:1 1 180px;" />
+          <input type="text" id="tlCustomUrl" class="tl-input" placeholder="Ссылка на картинку (или выберите файл)" style="flex:1 1 220px;" />
+          <input type="file" id="tlCustomFile" accept="image/*" style="display:none;" />
+          <button type="button" class="btn btn-ghost" id="tlBtnPickFile">Файл…</button>
+          <select id="tlCustomTierSelect" class="tl-select" aria-label="Ряд для элемента"></select>
+          <button type="button" class="btn btn-primary" id="tlBtnAddCustom">+ Добавить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
     (function () {
       'use strict';
 
@@ -8123,58 +8177,5 @@ html[data-theme="light"] .tl-modal {
 
     })();
   </script>
-  <!-- Универсальный редактор тир-листа -->
-  <div id="tlEditorModal" class="tl-modal-backdrop sp-hidden" role="dialog" aria-modal="true" aria-label="Редактор тир-листа">
-    <div class="tl-modal">
-      <div class="tl-modal-head">
-        <div class="tl-modal-head-left">
-          <h3>Редактор тир-листа</h3>
-          <select id="tlListSelect" class="tl-select" aria-label="Выбор тир-листа"></select>
-          <button type="button" class="btn btn-ghost" id="tlBtnNewList">+ Новый список</button>
-          <button type="button" class="btn btn-ghost" id="tlBtnRenameList">Переименовать</button>
-          <button type="button" class="btn btn-ghost" id="tlBtnClearList">Очистить</button>
-          <button type="button" class="btn btn-ghost" id="tlBtnDeleteList">Удалить</button>
-        </div>
-        <button type="button" class="btn" id="tlBtnCloseEditor">Закрыть</button>
-      </div>
-
-      <div class="tl-modal-body">
-        <div class="tl-obs-settings">
-          <div class="tl-toolbar-group">
-            <label class="tl-check-label"><input type="checkbox" id="tlChkShowHeader" checked /> Заголовок в OBS</label>
-            <input type="text" id="tlInputObsTitle" class="tl-input" placeholder="Заголовок на экране 16:9" style="width:240px;" />
-            <label class="tl-check-label"><input type="checkbox" id="tlChkShowLabels" /> Подписи на постерах</label>
-          </div>
-          <div class="tl-toolbar-group">
-            <button type="button" class="btn btn-ghost" id="tlBtnCopyObsUrl">Ссылка для OBS</button>
-            <button type="button" class="btn btn-ghost" id="tlBtnPreviewObs">Открыть 16:9 ↗</button>
-            <button type="button" class="btn btn-ghost" id="tlBtnCopyText">Копировать текст</button>
-            <button type="button" class="btn btn-ghost" id="tlBtnExportTxt">Скачать TXT</button>
-            <button type="button" class="btn btn-ghost" id="tlBtnExportPng">PNG (16:9)</button>
-            <button type="button" class="btn btn-primary" id="tlBtnExportPosterJpg" title="Большое полотно (10 в ряд, полные постеры + русские и ромадзи названия) в JPEG">Полотно JPG</button>
-            <button type="button" class="btn btn-ghost" id="tlBtnExportPosterPng" title="Большое полотно (10 в ряд, полные постеры + русские и ромадзи названия) в PNG без потерь">Полотно PNG</button>
-          </div>
-        </div>
-
-        <div class="tl-board-ed" id="tlEditorBoard"></div>
-
-        <div class="tl-toolbar">
-          <button type="button" class="btn btn-ghost" id="tlBtnAddTier">+ Добавить ряд</button>
-          <span class="sp-meta">Перетаскивайте карточки между рядами или меняйте порядок внутри ряда</span>
-        </div>
-
-        <div class="tl-custom-box">
-          <strong style="font-size:0.84rem;">Добавить свой элемент:</strong>
-          <input type="text" id="tlCustomTitle" class="tl-input" placeholder="Название элемента" style="flex:1 1 180px;" />
-          <input type="text" id="tlCustomUrl" class="tl-input" placeholder="Ссылка на картинку (или выберите файл)" style="flex:1 1 220px;" />
-          <input type="file" id="tlCustomFile" accept="image/*" style="display:none;" />
-          <button type="button" class="btn btn-ghost" id="tlBtnPickFile">Файл…</button>
-          <select id="tlCustomTierSelect" class="tl-select" aria-label="Ряд для элемента"></select>
-          <button type="button" class="btn btn-primary" id="tlBtnAddCustom">+ Добавить</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
 </body>
 </html>
