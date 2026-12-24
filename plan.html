@@ -725,6 +725,7 @@ html[data-theme="light"] .tl-modal {
                   <button type="button" class="tl-mode-btn" id="tlModeSoloBtn">1 голос</button>
                 </div>
                 <button type="button" class="btn btn-ghost" id="tlBtnQuickExportTxt" title="Выгрузить текстовый список всех уровней (.txt)">Скачать TXT</button>
+                <button type="button" class="btn btn-ghost" id="tlBtnQuickExportPosterJpg" title="Скачать большое полотно тир-листа (10 в ряд, с названиями) в JPEG для соцсетей и Boosty">Полотно JPG</button>
                 <button type="button" class="btn btn-ghost" id="tlBtnOpenEditor">Редактор</button>
               </div>
             </div>
@@ -6607,6 +6608,7 @@ html[data-theme="light"] .tl-modal {
           key: 'sp_' + item.id,
           spId: item.id,
           title: ruTitle,
+          romaji: (item.romaji && item.romaji !== '—') ? item.romaji : '',
           posterUrl: posterUrl
         };
       }
@@ -7478,6 +7480,587 @@ html[data-theme="light"] .tl-modal {
 
       document.getElementById('tlBtnExportPng').addEventListener('click', tlExportPng);
 
+      // Large high-res Tier List Poster Sheet (4K width, 10 cards/row, full posters, RU + Romaji in Story font)
+      let tlPosterExportBusy = false;
+
+      function tlPluralTitles(n) {
+        const mod10 = n % 10;
+        const mod100 = n % 100;
+        if (mod10 === 1 && mod100 !== 11) return n + ' тайтл';
+        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return n + ' тайтла';
+        return n + ' тайтлов';
+      }
+
+      function tlWrapLines(ctx, text, maxWidth, maxLines) {
+        const clean = String(text || '').replace(/\s+/g, ' ').trim();
+        if (!clean) return [];
+        const words = clean.split(' ');
+        const lines = [];
+        let cur = '';
+        for (let i = 0; i < words.length; i++) {
+          let w = words[i];
+          const test = cur ? (cur + ' ' + w) : w;
+          if (ctx.measureText(test).width <= maxWidth) {
+            cur = test;
+          } else {
+            if (cur) {
+              lines.push(cur);
+              if (lines.length >= maxLines) {
+                // Truncate last line with ellipsis
+                let last = lines[maxLines - 1];
+                while (last.length > 1 && ctx.measureText(last + '…').width > maxWidth) {
+                  last = last.slice(0, -1).trimEnd();
+                }
+                lines[maxLines - 1] = last + '…';
+                return lines;
+              }
+              cur = w;
+            } else {
+              // Single long word wider than maxWidth
+              let part = w;
+              while (part.length > 1 && ctx.measureText(part + '…').width > maxWidth) {
+                part = part.slice(0, -1);
+              }
+              lines.push(part + '…');
+              if (lines.length >= maxLines) return lines;
+              cur = '';
+            }
+          }
+        }
+        if (cur) {
+          if (lines.length < maxLines) {
+            if (ctx.measureText(cur).width > maxWidth) {
+              while (cur.length > 1 && ctx.measureText(cur + '…').width > maxWidth) {
+                cur = cur.slice(0, -1).trimEnd();
+              }
+              cur += '…';
+            }
+            lines.push(cur);
+          } else {
+            let last = lines[maxLines - 1];
+            while (last.length > 1 && ctx.measureText(last + '…').width > maxWidth) {
+              last = last.slice(0, -1).trimEnd();
+            }
+            lines[maxLines - 1] = last + '…';
+          }
+        }
+        return lines;
+      }
+
+      function tlDrawRoundedRect(ctx, x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.lineTo(x + w - rr, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+        ctx.lineTo(x + w, y + h - rr);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+        ctx.lineTo(x + rr, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+        ctx.lineTo(x, y + rr);
+        ctx.quadraticCurveTo(x, y, x + rr, y);
+        ctx.closePath();
+      }
+
+      function tlFindAnimeMeta(item) {
+        if (!item || !Array.isArray(SP_ANIME_DATA) || !SP_ANIME_DATA.length) return null;
+        if (item.spId != null) {
+          const byId = SP_ANIME_DATA.find(a => String(a.id) === String(item.spId));
+          if (byId) return byId;
+        }
+        if (item.key && String(item.key).startsWith('sp_')) {
+          const kid = String(item.key).slice(3);
+          const byKey = SP_ANIME_DATA.find(a => String(a.id) === kid);
+          if (byKey) return byKey;
+        }
+        const t = String(item.title || '').trim().toLowerCase();
+        if (t) {
+          const byTitle = SP_ANIME_DATA.find(a =>
+            String(a.ru || '').trim().toLowerCase() === t ||
+            String(a.en || '').trim().toLowerCase() === t ||
+            String(a.romaji || '').trim().toLowerCase() === t
+          );
+          if (byTitle) return byTitle;
+        }
+        return null;
+      }
+
+      function tlLoadImgSafe(url) {
+        return new Promise(resolve => {
+          if (!url) return resolve(null);
+          const im = new Image();
+          if (!String(url).startsWith('data:')) {
+            im.crossOrigin = 'anonymous';
+            im.referrerPolicy = 'no-referrer';
+          }
+          let done = false;
+          const finish = (val) => { if (!done) { done = true; resolve(val); } };
+          const timer = setTimeout(() => finish(null), 12000);
+          im.onload = () => { clearTimeout(timer); finish(im); };
+          im.onerror = () => { clearTimeout(timer); finish(null); };
+          im.src = url;
+        });
+      }
+
+      async function tlLoadBestPosterForExport(item, meta) {
+        const candidates = [];
+        const spId = (item && item.spId != null) ? item.spId : (meta && meta.id != null ? meta.id : null);
+        if (spId != null && typeof spGetBridgeBase === 'function' && spBridgeOnline) {
+          candidates.push(spGetBridgeBase() + '/poster/' + spId + '?_t=' + (typeof spPosterBust !== 'undefined' ? spPosterBust : Date.now()));
+        }
+        if (item && item.localPosterUrl) candidates.push(item.localPosterUrl);
+        if (item && item.posterUrl) candidates.push(item.posterUrl);
+        if (meta && meta.posterUrl && meta.posterUrl !== (item && item.posterUrl)) candidates.push(meta.posterUrl);
+        if (spId != null && typeof spPosterCache !== 'undefined' && spPosterCache[spId] && spPosterCache[spId].url) {
+          candidates.push(spPosterCache[spId].url);
+        }
+        const seen = new Set();
+        for (let i = 0; i < candidates.length; i++) {
+          const u = String(candidates[i] || '').trim();
+          if (!u || seen.has(u)) continue;
+          seen.add(u);
+          const im = await tlLoadImgSafe(u);
+          if (im && im.naturalWidth > 0 && im.naturalHeight > 0) return im;
+        }
+        return null;
+      }
+
+      async function tlExportPosterSheet(format, triggerBtn) {
+        if (tlPosterExportBusy) return;
+        tlPosterExportBusy = true;
+        const fmt = (format === 'png') ? 'png' : 'jpeg';
+        const origLabel = triggerBtn ? triggerBtn.textContent : '';
+        const setBtnText = (txt) => { if (triggerBtn) triggerBtn.textContent = txt; };
+
+        try {
+          setBtnText('Шрифты…');
+          try {
+            await Promise.all([
+              document.fonts ? document.fonts.ready : Promise.resolve(),
+              document.fonts ? document.fonts.load('700 54px "Pilar Regular"') : Promise.resolve(),
+              document.fonts ? document.fonts.load('700 20px "Story"') : Promise.resolve(),
+              document.fonts ? document.fonts.load('400 15px "Story"') : Promise.resolve()
+            ]);
+          } catch (_) {}
+
+          const list = tlGetActiveList();
+          const tiers = Array.isArray(list.tiers) ? list.tiers : [];
+          const allEntries = [];
+          tiers.forEach((tier, ti) => {
+            const items = Array.isArray(tier.items) ? tier.items : [];
+            items.forEach((item, ii) => {
+              const meta = tlFindAnimeMeta(item);
+              const ruRaw = meta && meta.ru && meta.ru !== '—' ? meta.ru : '';
+              const romajiRaw = (meta && meta.romaji && meta.romaji !== '—') ? meta.romaji : (item.romaji || '');
+              const enRaw = (meta && meta.en && meta.en !== '—') ? meta.en : '';
+              const ruTitle = ruRaw || item.title || enRaw || romajiRaw || 'Без названия';
+              const subTitle = (romajiRaw && romajiRaw.trim().toLowerCase() !== ruTitle.trim().toLowerCase()) ? romajiRaw : '';
+              allEntries.push({ ti, ii, item, meta, ruTitle, subTitle, img: null, isMock: false });
+            });
+          });
+
+          // If tier list is still empty, generate realistic placeholder test sheet to preview layout & scale
+          const isMockPreview = (allEntries.length === 0 && tiers.length > 0);
+          const mockCountsPerTier = [];
+          if (isMockPreview) {
+            const MOCK_SAMPLES = [
+              { ru: 'Хираясуми', romaji: 'Hirayasumi' },
+              { ru: 'Сказание об Аканэ 2', romaji: 'Akane-banashi Season 2' },
+              { ru: 'Болтливый самоцвет и шайка призрачных воров', romaji: 'Oshaberi Jewelry to Kaitou no Mure' },
+              { ru: 'Вехи истории', romaji: 'Historie' },
+              { ru: 'Наводнившие мир зомби не нападают только на меня', romaji: 'Zombie no Afureta Sekai de Ore dake ga Osowarenai' },
+              { ru: 'Эльф-реинкарнатор, достигший вершин магии, стал живой легендой благодаря своей долгой жизни', romaji: 'Majutsu wo Kiwamete Tabi ni Deta Tensei Elf' },
+              { ru: 'Кагурабати', romaji: 'Kagurabachi' },
+              { ru: 'Монолог фармацевта: Сокровище покойной наложницы', romaji: 'Kusuriya no Hitorigoto Movie: Bouhi no Hihou' },
+              { ru: 'Реинкарнация в игровом мире «Жизнь в подземелье»: Геймер проходит «Руководство по трудоустройству в подземельях» с самого начала', romaji: 'Game Sekai Tensei: Dan-Katsu — Gamer wa Dungeon Shuukatsu no Susume wo Hajime kara Play Suru' },
+              { ru: 'Волчица и пряности: Торговец встречает мудрую волчицу 2', romaji: 'Ookami to Koushinryou: Merchant Meets the Wise Wolf Season 2' },
+              { ru: 'Кольцо духов', romaji: 'Spirit Circle' },
+              { ru: 'Парень, которым она увлечена, на самом деле не парень', romaji: 'Ki ni Natteru Hito ga Otoko Janakatta' }
+            ];
+            const targetTotal = (Array.isArray(SP_ANIME_DATA) && SP_ANIME_DATA.length >= 20) ? SP_ANIME_DATA.length : 107;
+            const weights = tiers.length === 5
+              ? [0.09, 0.22, 0.34, 0.22, 0.13]
+              : tiers.map(() => 1 / tiers.length);
+            let allocated = 0;
+            for (let ti = 0; ti < tiers.length; ti++) {
+              const c = (ti === tiers.length - 1)
+                ? Math.max(1, targetTotal - allocated)
+                : Math.max(1, Math.round(targetTotal * weights[ti]));
+              mockCountsPerTier.push(c);
+              allocated += c;
+            }
+            let seq = 0;
+            for (let ti = 0; ti < tiers.length; ti++) {
+              const cnt = mockCountsPerTier[ti];
+              for (let ii = 0; ii < cnt; ii++) {
+                const sample = MOCK_SAMPLES[seq % MOCK_SAMPLES.length];
+                seq++;
+                allEntries.push({
+                  ti,
+                  ii,
+                  item: null,
+                  meta: null,
+                  ruTitle: sample.ru,
+                  subTitle: sample.romaji,
+                  img: null,
+                  isMock: true,
+                  mockNum: seq
+                });
+              }
+            }
+          }
+
+          // Load Moulture logo from admin header
+          const logoEl = document.querySelector('.brand-mark img');
+          const logoImg = logoEl && logoEl.src ? await tlLoadImgSafe(logoEl.src) : null;
+
+          // Load posters in parallel batches of 8
+          let loadedCount = 0;
+          const totalItems = allEntries.length;
+          const CONC = 8;
+          let cursor = 0;
+          async function worker() {
+            while (cursor < allEntries.length) {
+              const idx = cursor++;
+              const entry = allEntries[idx];
+              entry.img = entry.isMock ? null : await tlLoadBestPosterForExport(entry.item, entry.meta);
+              loadedCount++;
+              setBtnText('Рендер ' + loadedCount + '/' + totalItems);
+            }
+          }
+          if (totalItems > 0) {
+            const workers = [];
+            for (let w = 0; w < Math.min(CONC, totalItems); w++) workers.push(worker());
+            await Promise.all(workers);
+          }
+
+          // Map images back by (ti, ii)
+          const entryMap = new Map();
+          allEntries.forEach(e => entryMap.set(e.ti + '_' + e.ii, e));
+
+          // Layout constants (4K width, 10 cards per row, full uncropped posters)
+          const COLS = 10;
+          const W = 3840;
+          const padX = 64;
+          const padY = 56;
+          const headerH = 112;
+          const headerGap = 36;
+          const labelW = 310;
+          const tierGap = 24;
+          const shelfPadX = 24;
+          const shelfPadY = 24;
+          const colGap = 20;
+          const rowGapInner = 24;
+
+          const shelfW = W - padX * 2 - labelW;
+          const cardW = Math.floor((shelfW - shelfPadX * 2 - (COLS - 1) * colGap) / COLS); // ~317px
+          const posterW = cardW;
+          const posterH = Math.round(posterW * 1.414); // Full anime poster ratio (~2:2.83)
+          const textTopGap = 12;
+          const textBlockH = 148; // 3 lines RU + 2 lines Romaji
+          const cardH = posterH + textTopGap + textBlockH;
+          const emptyTierH = 220;
+
+          // Compute tier heights
+          const tierHeights = tiers.map((tier, ti) => {
+            const cnt = isMockPreview ? (mockCountsPerTier[ti] || 0) : (Array.isArray(tier.items) ? tier.items.length : 0);
+            if (cnt === 0) return emptyTierH;
+            const rows = Math.ceil(cnt / COLS);
+            return shelfPadY * 2 + rows * cardH + (rows - 1) * rowGapInner;
+          });
+
+          const contentH = tierHeights.reduce((a, b) => a + b, 0) + Math.max(0, tiers.length - 1) * tierGap;
+          const rawH = padY + headerH + headerGap + contentH + padY;
+
+          // Guard against browser max canvas height (16384px in Chromium)
+          const MAX_CANVAS_H = 15600;
+          const scale = rawH > MAX_CANVAS_H ? (MAX_CANVAS_H / rawH) : 1;
+
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(W * scale);
+          canvas.height = Math.round(rawH * scale);
+          const ctx = canvas.getContext('2d');
+          if (scale !== 1) ctx.scale(scale, scale);
+
+          // 1. Background gradient (matches season-obs & tierlist-obs)
+          const g = ctx.createLinearGradient(0, 0, W, rawH);
+          g.addColorStop(0, spBgCustom ? spBgColor1 : '#271a5c');
+          g.addColorStop(0.52, '#4b146e');
+          g.addColorStop(1, spBgCustom ? spBgColor2 : '#5d063c');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, W, rawH);
+
+          // Subtle dark vignette overlay for crisp contrast
+          ctx.fillStyle = 'rgba(10, 7, 26, 0.44)';
+          ctx.fillRect(0, 0, W, rawH);
+
+          // 2. Top Header: Moulture Admin Logo + "Итоги превью сезона Зима 2027" in Pilar Regular (not ALL CAPS)
+          const headerMidY = padY + headerH / 2;
+          let titleStartX = padX;
+          if (logoImg && logoImg.naturalWidth > 0) {
+            const logoH = 56;
+            const logoW = Math.round(logoH * (logoImg.naturalWidth / logoImg.naturalHeight));
+            ctx.save();
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+            ctx.shadowBlur = 16;
+            ctx.shadowOffsetY = 4;
+            ctx.drawImage(logoImg, padX, headerMidY - logoH / 2, logoW, logoH);
+            ctx.restore();
+
+            // Vertical divider
+            const divX = padX + logoW + 36;
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+            ctx.fillRect(divX, headerMidY - 28, 3, 56);
+            titleStartX = divX + 36;
+          }
+
+          const seasonLabel = String(spSeasonName || 'Зима 2027').trim();
+          const isSeasonList = !list.name || /превью\s+сезона/i.test(list.name) || /тир-лист/i.test(list.title || '');
+          const headerTitle = isSeasonList
+            ? ('Итоги превью сезона ' + seasonLabel)
+            : (list.title || list.name || ('Итоги превью сезона ' + seasonLabel));
+
+          ctx.save();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '400 54px "Pilar Regular", "Story", sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+          ctx.shadowBlur = 18;
+          ctx.shadowOffsetY = 4;
+          ctx.fillText(headerTitle, titleStartX, headerMidY + 3);
+          ctx.restore();
+
+          // Right side total counter in Story font
+          ctx.save();
+          ctx.fillStyle = '#d8c8ff';
+          ctx.font = '700 28px "Story", sans-serif';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText((isMockPreview ? 'Тестовый макет · ' : '') + tlPluralTitles(totalItems), W - padX, headerMidY + 2);
+          ctx.restore();
+
+          // Subtle header bottom hairline
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+          ctx.fillRect(padX, padY + headerH + 8, W - padX * 2, 2);
+
+          // 3. Draw each tier row
+          let curY = padY + headerH + headerGap;
+          for (let ti = 0; ti < tiers.length; ti++) {
+            const tier = tiers[ti];
+            const items = Array.isArray(tier.items) ? tier.items : [];
+            const tierCount = isMockPreview ? (mockCountsPerTier[ti] || 0) : items.length;
+            const rowH = tierHeights[ti];
+            const tierColor = tier.color || '#5b4bff';
+            const tierFg = tlContrastFg(tierColor);
+
+            // Row container (sharp corners + shadow, matching tierlist-obs.html)
+            ctx.save();
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.34)';
+            ctx.shadowBlur = 32;
+            ctx.shadowOffsetY = 10;
+            ctx.fillStyle = 'rgba(12, 9, 28, 0.68)';
+            ctx.fillRect(padX, curY, W - padX * 2, rowH);
+            ctx.restore();
+
+            // Left tier banner (exact OBS colors & Pilar Regular font)
+            ctx.fillStyle = tierColor;
+            ctx.fillRect(padX, curY, labelW, rowH);
+
+            // Subtle inner highlight on left banner
+            const lg = ctx.createLinearGradient(padX, curY, padX + labelW, curY);
+            lg.addColorStop(0, 'rgba(255, 255, 255, 0.10)');
+            lg.addColorStop(1, 'rgba(0, 0, 0, 0.12)');
+            ctx.fillStyle = lg;
+            ctx.fillRect(padX, curY, labelW, rowH);
+
+            // Tier label text (centered vertically in banner)
+            ctx.save();
+            ctx.fillStyle = tierFg;
+            ctx.font = '400 46px "Pilar Regular", "Story", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.shadowColor = tierFg === '#ffffff' ? 'rgba(0, 0, 0, 0.28)' : 'rgba(255, 255, 255, 0.22)';
+            ctx.shadowBlur = 8;
+            ctx.shadowOffsetY = 2;
+            const labelLines = tlWrapLines(ctx, tier.label || '', labelW - 36, 3);
+            const labelLH = 54;
+            const labelBlockH = labelLines.length * labelLH;
+            const labelStartY = curY + rowH / 2 - labelBlockH / 2 - 14 + labelLH / 2;
+            labelLines.forEach((ln, li) => {
+              ctx.fillText(ln, padX + labelW / 2, labelStartY + li * labelLH);
+            });
+
+            // Count under tier name (matching tierlist-obs.html .tl-row-count)
+            ctx.shadowBlur = 0;
+            ctx.shadowOffsetY = 0;
+            ctx.globalAlpha = 0.82;
+            ctx.font = '700 24px "Story", sans-serif';
+            ctx.fillText(String(tierCount), padX + labelW / 2, labelStartY + (labelLines.length - 1) * labelLH + 42);
+            ctx.restore();
+
+            // Cards inside tier (10 per row)
+            if (tierCount === 0) {
+              ctx.save();
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+              ctx.font = '400 24px "Story", sans-serif';
+              ctx.textAlign = 'left';
+              ctx.textBaseline = 'middle';
+              ctx.fillText('Пусто', padX + labelW + shelfPadX + 12, curY + rowH / 2);
+              ctx.restore();
+            } else {
+              for (let ii = 0; ii < tierCount; ii++) {
+                const entry = entryMap.get(ti + '_' + ii);
+                const col = ii % COLS;
+                const row = Math.floor(ii / COLS);
+                const cx = padX + labelW + shelfPadX + col * (cardW + colGap);
+                const cy = curY + shelfPadY + row * (cardH + rowGapInner);
+
+                // Poster frame (full poster, NO crop — contain inside 317x448)
+                ctx.save();
+                tlDrawRoundedRect(ctx, cx, cy, posterW, posterH, 10);
+                ctx.fillStyle = '#120c24';
+                ctx.fill();
+                ctx.clip();
+
+                if (entry && entry.img) {
+                  const iw = entry.img.naturalWidth;
+                  const ih = entry.img.naturalHeight;
+                  const ratio = Math.min(posterW / iw, posterH / ih);
+                  const dw = Math.round(iw * ratio);
+                  const dh = Math.round(ih * ratio);
+                  const dx = cx + Math.round((posterW - dw) / 2);
+                  const dy = cy + Math.round((posterH - dh) / 2);
+                  ctx.drawImage(entry.img, dx, dy, dw, dh);
+                } else if (entry && entry.isMock) {
+                  // Clean placeholder frame for test preview before titles are ranked
+                  ctx.fillStyle = '#181426';
+                  ctx.fillRect(cx, cy, posterW, posterH);
+                  // Subtle inner dashed frame + faint cross lines
+                  ctx.strokeStyle = 'rgba(130, 118, 160, 0.18)';
+                  ctx.lineWidth = 1.5;
+                  ctx.beginPath();
+                  ctx.moveTo(cx + 14, cy + 14);
+                  ctx.lineTo(cx + posterW - 14, cy + posterH - 14);
+                  ctx.moveTo(cx + posterW - 14, cy + 14);
+                  ctx.lineTo(cx + 14, cy + posterH - 14);
+                  ctx.stroke();
+                  ctx.setLineDash([8, 8]);
+                  ctx.strokeStyle = 'rgba(130, 118, 160, 0.28)';
+                  ctx.strokeRect(cx + 14, cy + 14, posterW - 28, posterH - 28);
+                  ctx.setLineDash([]);
+                  ctx.fillStyle = 'rgba(176, 164, 206, 0.48)';
+                  ctx.font = '700 28px "Story", sans-serif';
+                  ctx.textAlign = 'center';
+                  ctx.textBaseline = 'middle';
+                  ctx.fillText('#' + String(entry.mockNum).padStart(2, '0'), cx + posterW / 2, cy + posterH / 2 - 14);
+                  ctx.fillStyle = 'rgba(176, 164, 206, 0.34)';
+                  ctx.font = '400 16px "Story", sans-serif';
+                  ctx.fillText('Постер 2:3', cx + posterW / 2, cy + posterH / 2 + 18);
+                } else {
+                  ctx.fillStyle = '#251a4a';
+                  ctx.fillRect(cx, cy, posterW, posterH);
+                  ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+                  ctx.font = '700 20px "Story", sans-serif';
+                  ctx.textAlign = 'center';
+                  ctx.textBaseline = 'middle';
+                  ctx.fillText('Нет постера', cx + posterW / 2, cy + posterH / 2);
+                }
+                ctx.restore();
+
+                // Thin muted dark-lavender-gray border around every poster
+                ctx.save();
+                tlDrawRoundedRect(ctx, cx + 1, cy + 1, posterW - 2, posterH - 2, 10);
+                ctx.strokeStyle = '#524a63';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.restore();
+
+                // Titles under poster in Story font
+                const textX = cx + 2;
+                let textY = cy + posterH + textTopGap;
+                const textMaxW = posterW - 4;
+
+                // Russian title (white, Story, auto-fit 20px -> 17px for long titles, max 3 lines)
+                ctx.save();
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                let ruFontSize = 20;
+                ctx.font = '700 ' + ruFontSize + 'px "Story", sans-serif';
+                let ruLines = tlWrapLines(ctx, entry ? entry.ruTitle : '', textMaxW, 3);
+                if (ruLines.length === 3 && ruLines[2].endsWith('…')) {
+                  ruFontSize = 17;
+                  ctx.font = '700 ' + ruFontSize + 'px "Story", sans-serif';
+                  ruLines = tlWrapLines(ctx, entry ? entry.ruTitle : '', textMaxW, 3);
+                }
+                const ruLH = Math.round(ruFontSize * 1.24);
+                ctx.fillStyle = '#ffffff';
+                ruLines.forEach((ln, li) => {
+                  ctx.fillText(ln, textX, textY + li * ruLH);
+                });
+                textY += ruLines.length * ruLH + 6;
+
+                // Romaji title (brand yellow, Story, 15px, max 2 lines)
+                if (entry && entry.subTitle) {
+                  const romSize = 15;
+                  const romLH = 19;
+                  ctx.font = '400 ' + romSize + 'px "Story", sans-serif';
+                  ctx.fillStyle = '#f4d35e';
+                  const romLines = tlWrapLines(ctx, entry.subTitle, textMaxW, 2);
+                  romLines.forEach((ln, li) => {
+                    ctx.fillText(ln, textX, textY + li * romLH);
+                  });
+                }
+                ctx.restore();
+              }
+            }
+
+            curY += rowH + tierGap;
+          }
+
+          setBtnText('Сохранение…');
+          const mime = (fmt === 'png') ? 'image/png' : 'image/jpeg';
+          const quality = (fmt === 'png') ? undefined : 0.92;
+          const ext = (fmt === 'png') ? 'png' : 'jpg';
+          const slug = String(spSeasonName || list.name || 'tierlist')
+            .toLowerCase()
+            .replace(/[^a-zа-яё0-9]+/gi, '-')
+            .replace(/^-+|-+$/g, '') || 'tierlist';
+
+          const blob = await new Promise((resolve, reject) => {
+            try {
+              canvas.toBlob(b => b ? resolve(b) : reject(new Error('toBlob returned null')), mime, quality);
+            } catch (e) {
+              reject(e);
+            }
+          });
+
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'moulture-tierlist-' + slug + '-full.' + ext;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          const mb = (blob.size / (1024 * 1024)).toFixed(1);
+          spToast('Полотно тир-листа (' + canvas.width + '×' + canvas.height + ', ' + mb + ' МБ) сохранено');
+        } catch (err) {
+          console.error('tlExportPosterSheet error:', err);
+          spToast('Ошибка экспорта полотна (проверь, запущен ли локальный мост постеров)');
+        } finally {
+          tlPosterExportBusy = false;
+          if (triggerBtn) triggerBtn.textContent = origLabel;
+        }
+      }
+
+      const btnQuickPosterJpg = document.getElementById('tlBtnQuickExportPosterJpg');
+      if (btnQuickPosterJpg) btnQuickPosterJpg.addEventListener('click', () => tlExportPosterSheet('jpeg', btnQuickPosterJpg));
+      const btnModalPosterJpg = document.getElementById('tlBtnExportPosterJpg');
+      if (btnModalPosterJpg) btnModalPosterJpg.addEventListener('click', () => tlExportPosterSheet('jpeg', btnModalPosterJpg));
+      const btnModalPosterPng = document.getElementById('tlBtnExportPosterPng');
+      if (btnModalPosterPng) btnModalPosterPng.addEventListener('click', () => tlExportPosterSheet('png', btnModalPosterPng));
+
       function tlBuildTextExport() {
         const list = tlGetActiveList();
         const total = list.tiers.reduce((s, t) => s + (Array.isArray(t.items) ? t.items.length : 0), 0);
@@ -7567,7 +8150,9 @@ html[data-theme="light"] .tl-modal {
             <button type="button" class="btn btn-ghost" id="tlBtnPreviewObs">Открыть 16:9 ↗</button>
             <button type="button" class="btn btn-ghost" id="tlBtnCopyText">Копировать текст</button>
             <button type="button" class="btn btn-ghost" id="tlBtnExportTxt">Скачать TXT</button>
-            <button type="button" class="btn btn-primary" id="tlBtnExportPng">Скачать PNG (16:9)</button>
+            <button type="button" class="btn btn-ghost" id="tlBtnExportPng">PNG (16:9)</button>
+            <button type="button" class="btn btn-primary" id="tlBtnExportPosterJpg" title="Большое полотно (10 в ряд, полные постеры + русские и ромадзи названия) в JPEG">Полотно JPG</button>
+            <button type="button" class="btn btn-ghost" id="tlBtnExportPosterPng" title="Большое полотно (10 в ряд, полные постеры + русские и ромадзи названия) в PNG без потерь">Полотно PNG</button>
           </div>
         </div>
 
