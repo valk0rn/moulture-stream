@@ -295,6 +295,7 @@ font-display: swap;
       let lastRenderSig = '';
       let lastBgSig = '';
       let knownCardKeys = new Set();
+      const cardNodeCache = new Map();
 
       // Animated Moulture blobs
       const blobs = Array.from(elBgCanvas.querySelectorAll('.obs-blob'));
@@ -509,48 +510,56 @@ font-display: swap;
             items.forEach(item => {
               const k = String(item.key || item.title || '');
               nextKeys.add(k);
-              const card = document.createElement('div');
-              card.className = 'tl-card';
-              if (knownCardKeys.has(k)) {
-                card.style.animation = 'none';
-              }
-
               const srcPrimary = item.localPosterUrl || item.posterUrl || '';
-              if (srcPrimary) {
-                const img = document.createElement('img');
-                img.alt = item.title || '';
-                img.referrerPolicy = 'no-referrer';
-                img.src = srcPrimary;
-                img.onerror = function() {
-                  if (item.localPosterUrl && item.posterUrl && this.src !== item.posterUrl) {
-                    this.src = item.posterUrl;
-                    return;
-                  }
-                  const driveId = extractDriveId(item.posterUrl || srcPrimary);
-                  if (driveId && !this.dataset.triedThumb) {
-                    this.dataset.triedThumb = '1';
-                    this.src = 'https://drive.google.com/thumbnail?id=' + driveId + '&sz=w800';
-                    return;
-                  }
-                  this.remove();
+              const cacheKey = k + '|' + srcPrimary + '|' + (showLabels ? (item.title || '') : '');
+              let card = cardNodeCache.get(cacheKey);
+              if (card) {
+                card.style.animation = 'none';
+              } else {
+                card = document.createElement('div');
+                card.className = 'tl-card';
+                if (knownCardKeys.has(k)) {
+                  card.style.animation = 'none';
+                }
+
+                if (srcPrimary) {
+                  const img = document.createElement('img');
+                  img.alt = item.title || '';
+                  img.referrerPolicy = 'no-referrer';
+                  img.decoding = 'async';
+                  img.src = srcPrimary;
+                  img.onerror = function() {
+                    if (item.localPosterUrl && item.posterUrl && this.src !== item.posterUrl) {
+                      this.src = item.posterUrl;
+                      return;
+                    }
+                    const driveId = extractDriveId(item.posterUrl || srcPrimary);
+                    if (driveId && !this.dataset.triedThumb) {
+                      this.dataset.triedThumb = '1';
+                      this.src = 'https://drive.google.com/thumbnail?id=' + driveId + '&sz=w800';
+                      return;
+                    }
+                    this.remove();
+                    const fb = document.createElement('div');
+                    fb.className = 'tl-card-fallback';
+                    fb.textContent = item.title || '—';
+                    card.insertBefore(fb, card.firstChild);
+                  };
+                  card.appendChild(img);
+                } else {
                   const fb = document.createElement('div');
                   fb.className = 'tl-card-fallback';
                   fb.textContent = item.title || '—';
-                  card.insertBefore(fb, card.firstChild);
-                };
-                card.appendChild(img);
-              } else {
-                const fb = document.createElement('div');
-                fb.className = 'tl-card-fallback';
-                fb.textContent = item.title || '—';
-                card.appendChild(fb);
-              }
+                  card.appendChild(fb);
+                }
 
-              if (showLabels && item.title) {
-                const cap = document.createElement('div');
-                cap.className = 'tl-card-caption';
-                cap.textContent = item.title;
-                card.appendChild(cap);
+                if (showLabels && item.title) {
+                  const cap = document.createElement('div');
+                  cap.className = 'tl-card-caption';
+                  cap.textContent = item.title;
+                  card.appendChild(cap);
+                }
+                cardNodeCache.set(cacheKey, card);
               }
 
               shelf.appendChild(card);
@@ -563,6 +572,12 @@ font-display: swap;
         });
 
         knownCardKeys = nextKeys;
+        if (cardNodeCache.size > 250) {
+          for (const ck of Array.from(cardNodeCache.keys())) {
+            const kPart = ck.split('|', 1)[0];
+            if (!nextKeys.has(kPart)) cardNodeCache.delete(ck);
+          }
+        }
       }
 
       function readLocalFallback() {
@@ -619,7 +634,7 @@ font-display: swap;
       }
       async function pollLoop() {
         await pollBridge();
-        setTimeout(pollLoop, 450);
+        setTimeout(pollLoop, 150);
       }
       pollLoop();
     })();

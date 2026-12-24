@@ -695,8 +695,25 @@ font-display: swap;
           if (!isNaN(newIdx)) lastCardIdx = newIdx;
           renderCardAnimated(data.item, dir, shouldFlip);
         }
+        if (Array.isArray(data.nextPosterUrls) && data.nextPosterUrls.length) {
+          warmPreloadPosters(data.nextPosterUrls);
+        }
         hasRenderedOnce = true;
         hideDiag();
+      }
+
+      const warmedPosters = new Set();
+      function warmPreloadPosters(urls) {
+        for (let i = 0; i < urls.length; i++) {
+          const u = String(urls[i] || '').trim();
+          if (!u || warmedPosters.has(u)) continue;
+          if (warmedPosters.size > 40) warmedPosters.clear();
+          warmedPosters.add(u);
+          const im = new Image();
+          im.referrerPolicy = 'no-referrer';
+          im.decoding = 'async';
+          im.src = u;
+        }
       }
 
       let pollInFlight = false;
@@ -783,7 +800,7 @@ font-display: swap;
       async function pollLoop() {
         usingLocalBridge = false;
         await poll();
-        setTimeout(pollLoop, usingLocalBridge ? 350 : 1400);
+        setTimeout(pollLoop, usingLocalBridge ? 150 : 1200);
       }
       try {
         const tlBc = new BroadcastChannel('moulture_tierlist_v1');
