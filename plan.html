@@ -598,7 +598,10 @@ html[data-theme="light"] .tl-modal {
             </div>
           </div>
           <div class="plan-block-body">
-            <textarea id="numberedStreamDescInput" class="plan-textarea" data-block-input="stream_description_short" rows="1" placeholder="Пара строчек — о чём сегодня эфир (подставится в начало описания для YouTube, VK, Дзена и Rutube)…" style="color:var(--text); background:transparent; outline:none; min-height:52px; resize:none; overflow:hidden; -webkit-text-fill-color:var(--text); caret-color:var(--text);"></textarea>
+            <div class="plan-editor-wrap">
+              <div class="plan-editor-backdrop" aria-hidden="true"></div>
+              <textarea id="numberedStreamDescInput" class="plan-textarea" rows="1" data-block-input="stream_description_short" placeholder="Пара строчек — о чём сегодня эфир (подставится в начало описания для YouTube, VK, Дзена и Rutube)…"></textarea>
+            </div>
             <div class="stream-desc-actions" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; padding-top:12px; border-top:1px solid rgba(199,210,254,0.10);">
               <button type="button" class="btn btn-primary" id="btnCopyDescYoutube" data-desc-platform="youtube">Описание для YouTube</button>
               <button type="button" class="btn" id="btnCopyDescVk" data-desc-platform="vk">Описание для VK</button>
