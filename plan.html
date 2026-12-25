@@ -588,6 +588,23 @@ html[data-theme="light"] .tl-modal {
       <div id="numberedBlocks" class="blocks-list"></div>
       <hr class="plan-blocks-divider" />
       <div id="numberedAnnounceBlocks" class="blocks-list"></div>
+
+      <section class="block-card stream-desc-card" id="numberedStreamDescCard" style="margin-top:18px;">
+        <div class="block-header" style="cursor:default;">
+          <div class="block-title-wrap">
+            <span class="block-title">Описание к эфиру</span>
+            <span class="block-meta" style="margin-left:8px; opacity:0.75; font-size:0.8rem;">подставится первой строкой вместо «[коротко о стриме]»</span>
+          </div>
+        </div>
+        <div class="block-body" style="display:block; padding-top:10px;">
+          <textarea id="numberedStreamDescInput" class="plan-textarea" data-block-input="stream_description_short" rows="3" placeholder="Пара строчек — о чём сегодня эфир (подставится в начало описания для YouTube, VK, Дзена и Rutube)…" style="width:100%; min-height:76px; resize:vertical;"></textarea>
+          <div class="stream-desc-actions" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+            <button type="button" class="btn btn-primary" id="btnCopyDescYoutube" data-desc-platform="youtube">Описание для YouTube</button>
+            <button type="button" class="btn" id="btnCopyDescVk" data-desc-platform="vk">Описание для VK</button>
+            <button type="button" class="btn" id="btnCopyDescDzenRutube" data-desc-platform="dzen_rutube">Описание для Дзена и Rutube</button>
+          </div>
+        </div>
+      </section>
     </section>
 
     <!-- Tab 2: Игрострим -->
@@ -4065,6 +4082,11 @@ html[data-theme="light"] .tl-modal {
           annContainer.innerHTML = ANNOUNCE_BLOCKS.map(b => renderBlockCardHtml(b, ep, false, b.title)).join('');
           annContainer.querySelectorAll('.plan-textarea').forEach(autoResizeTextarea);
         }
+        const descInp = document.getElementById('numberedStreamDescInput');
+        if (descInp) {
+          descInp.value = String((ep.texts && ep.texts.stream_description_short) || '');
+          autoResizeTextarea(descInp);
+        }
         updateAddNewsButtonState(ep);
         updateBlocksStats();
       }
@@ -4894,6 +4916,69 @@ html[data-theme="light"] .tl-modal {
       document.getElementById('saveEpisodeBtn').addEventListener('click', () => {
         saveCurrentPlan(false);
       });
+
+
+      // === Описание к эфиру: копирование шаблонов для YouTube, VK, Дзена и Rutube ===
+      (function initStreamDescCopy() {
+        const STREAM_DESC_TEMPLATES = {
+  "youtube": "[коротко о стриме]\n\n🍩 Задать вопрос в эфир (читаем и отвечаем на стриме):\n• DonatePay — https://donatepay.ru/don/moulture\n• Телеграм (Tribute) — https://web.tribute.tg/l/Gt\n• DonationAlerts — https://www.donationalerts.com/r/moulture\n\n🎫 Сразу после эфира смотрим со спонсорами отборное жанровое аниме в «Грайндхаусе тетушки Мисато»: https://boosty.to/moulture\n\nСвежие японские трейлеры с русскими субтитрами — в нашем телеграме: https://t.me/moulture\n\nСбор на новую экспедицию в Японию (имя каждого спонсора — в титрах):\n• Boosty — https://boosty.to/moulture/single-payment/donation/595295\n• Телеграм — https://t.me/tribute/app?startapp=gJV\n• Посмотреть 12 часов прошлых японских видеодневников: https://www.youtube.com/playlist?list=PL2dRZEDFsZ6ckrK5IXqVToc3BsV9bXZ-F\n\nСпонсорство и закрытые марафоны трейлеров:\n• Boosty (от 100 ₽/мес) — https://boosty.to/moulture\n• Patreon (от $3/мес) — https://www.patreon.com/moulture\n• VK Donut (от 100 ₽/мес) — https://vk.com/donut/moulture\n\nПлощадки «Мультура»:\n«Мультур Игры» — https://www.youtube.com/@MoultureGames\nСайт — https://moulture.ru | VK — https://vk.com/moulture | Twitch — https://www.twitch.tv/moulture\nПодарить криптовалюту — https://moulture.ru/e/ru/links\n\nЗаставки: Иван Евдокимов («Игрология») https://www.youtube.com/ИГРОЛОГИЯ2017 | Музыка: PinWizz https://vk.com/pinwizzz",
+  "vk": "[коротко о стриме]\n\n🍩 Задать вопрос в эфир (читаем и отвечаем на стриме):\n• DonatePay — https://donatepay.ru/don/moulture\n• Телеграм (Tribute) — https://web.tribute.tg/l/Gt\n• DonationAlerts — https://www.donationalerts.com/r/moulture\n\n🎫 Сразу после эфира смотрим со спонсорами отборное жанровое аниме в «Грайндхаусе тетушки Мисато»: https://boosty.to/moulture\n\nСвежие японские трейлеры с русскими субтитрами — в нашем телеграме: https://t.me/moulture\n\nСбор на новую экспедицию в Японию (имя каждого спонсора — в титрах):\n• Boosty — https://boosty.to/moulture/single-payment/donation/595295\n• Телеграм — https://t.me/tribute/app?startapp=gJV\n• Посмотреть 12 часов прошлых японских видеодневников: https://vkvideo.ru/playlist/-25774238_14\n\nСпонсорство и закрытые марафоны трейлеров:\n• Boosty (от 100 ₽/мес) — https://boosty.to/moulture\n• VK Donut (от 100 ₽/мес) — https://vk.com/donut/moulture\n• Patreon (от $3/мес) — https://www.patreon.com/moulture\n\nПлощадки «Мультура»:\n«Мультур Игры» — https://www.youtube.com/@MoultureGames\nСайт — https://moulture.ru | VK — https://vk.com/moulture | Twitch — https://www.twitch.tv/moulture\nПодарить криптовалюту — https://moulture.ru/e/ru/links\n\nЗаставки: Иван Евдокимов («Игрология») https://www.youtube.com/ИГРОЛОГИЯ2017 | Музыка: PinWizz https://vk.com/pinwizzz",
+  "dzen_rutube": "[коротко о стриме]\n\n🍩 Задать вопрос в эфир (читаем и отвечаем на стриме):\n• DonatePay — https://donatepay.ru/don/moulture\n• Телеграм (Tribute) — https://web.tribute.tg/l/Gt\n• DonationAlerts — https://www.donationalerts.com/r/moulture\n\n🎫 Сразу после эфира смотрим со спонсорами отборное жанровое аниме в «Грайндхаусе тетушки Мисато»: https://boosty.to/moulture\n\nСвежие японские трейлеры с русскими субтитрами — в нашем телеграме: https://t.me/moulture\n\nСбор на новую экспедицию в Японию (имя каждого спонсора — в титрах):\n• Boosty — https://boosty.to/moulture/single-payment/donation/595295\n• Телеграм — https://t.me/tribute/app?startapp=gJV\n• Посмотреть 12 часов прошлых японских видеодневников:\nНа YouTube https://www.youtube.com/playlist?list=PL2dRZEDFsZ6ckrK5IXqVToc3BsV9bXZ-F\nВ VK https://vkvideo.ru/playlist/-25774238_14\n\nСпонсорство и закрытые марафоны трейлеров:\n• Boosty (от 100 ₽/мес) — https://boosty.to/moulture\n• VK Donut (от 100 ₽/мес) — https://vk.com/donut/moulture\n• Patreon (от $3/мес) — https://www.patreon.com/moulture\n\nПлощадки «Мультура»:\n«Мультур Игры» — https://www.youtube.com/@MoultureGames\nСайт — https://moulture.ru | VK — https://vk.com/moulture | Twitch — https://www.twitch.tv/moulture\nПодарить криптовалюту — https://moulture.ru/e/ru/links\n\nЗаставки: Иван Евдокимов («Игрология») https://www.youtube.com/ИГРОЛОГИЯ2017 | Музыка: PinWizz https://vk.com/pinwizzz"
+};
+        const PLATFORM_LABELS = {
+          youtube: 'YouTube',
+          vk: 'VK',
+          dzen_rutube: 'Дзена и Rutube'
+        };
+
+        function buildStreamDescription(platformKey) {
+          const tpl = STREAM_DESC_TEMPLATES[platformKey] || '';
+          const inp = document.getElementById('numberedStreamDescInput');
+          const shortText = inp ? inp.value.trim() : '';
+          if (shortText) {
+            return tpl.replace('[коротко о стриме]', shortText);
+          }
+          return tpl.replace(/^\[коротко о стриме\]\n*/, '');
+        }
+
+        async function copyDescText(text) {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            try {
+              await navigator.clipboard.writeText(text);
+              return true;
+            } catch (_) {}
+          }
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          let ok = false;
+          try { ok = document.execCommand('copy'); } catch (_) {}
+          document.body.removeChild(ta);
+          return ok;
+        }
+
+        document.querySelectorAll('#numberedStreamDescCard [data-desc-platform]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const key = btn.getAttribute('data-desc-platform');
+            const fullText = buildStreamDescription(key);
+            const ok = await copyDescText(fullText);
+            const label = PLATFORM_LABELS[key] || key;
+            if (ok) {
+              const orig = btn.dataset.origLabel || btn.textContent;
+              btn.dataset.origLabel = orig;
+              btn.textContent = '✓ Скопировано (' + label + ')';
+              clearTimeout(btn._copyResetTimer);
+              btn._copyResetTimer = setTimeout(() => { btn.textContent = orig; }, 1600);
+              if (typeof showToast === 'function') showToast('Описание для ' + label + ' скопировано в буфер');
+            } else {
+              if (typeof showToast === 'function') showToast('Не удалось скопировать описание');
+            }
+          });
+        });
+      })();
 
       document.getElementById('clearEpisodeBtn').addEventListener('click', () => {
         openConfirm(
