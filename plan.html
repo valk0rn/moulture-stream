@@ -631,7 +631,7 @@ html[data-theme="light"] .tl-modal {
           <span class="sp-topbar-sep" aria-hidden="true">·</span>
           <span class="sp-meta" id="spSeasonLabel">Сезон: Зима 2027 (встроенный кэш)</span>
         </div>
-        <div class="sp-topbar-right">
+        <div class="sp-topbar-right" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <details class="sp-connect-details" id="spConnectDetails">
             <summary class="sp-connect-summary">Таблица сезона</summary>
             <div class="sp-connect-drawer">
@@ -639,6 +639,7 @@ html[data-theme="light"] .tl-modal {
               <button type="button" class="btn btn-primary" id="spBtnConnectSeason">Подключить сезон</button>
             </div>
           </details>
+          <button type="button" class="btn btn-danger-soft" id="spBtnResetSeason" title="Очистить прогресс, тир-лист, кэш постеров и отключить текущую таблицу для старта нового сезона">Очистить сезон</button>
         </div>
       </div>
 
@@ -891,6 +892,29 @@ html[data-theme="light"] .tl-modal {
                 <button type="button" class="btn" id="spBtnSaveTrailerUrl" style="flex:1;">Сохранить в таблицу</button>
                 <a id="spBtnSearchYtFallback" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Поиск PV ↗</a>
               </div>
+            </div>
+          </details>
+
+          <details class="sp-accordion" id="spBackupDetails">
+            <summary>Архив / бэкап сезона на диск</summary>
+            <div class="sp-accordion-body">
+              <div class="sp-meta">Сохранит ролики, .ass-субтитры, постеры, тир-лист (JSON + TXT) и таблицу сезона (JSON + CSV) на выбранный диск.</div>
+              <div class="sp-controls-group">
+                <input id="spBackupDirInput" class="sp-input" type="text" placeholder="Папка архива (например, E:\Архив Мультура)" style="flex:1;" autocomplete="off" />
+                <button type="button" class="btn btn-ghost" id="spBtnPickBackupDir" title="Выбрать папку в Проводнике Windows">Обзор…</button>
+              </div>
+              <label style="display:flex; align-items:center; gap:7px; font-size:0.78rem; color:var(--text-secondary); cursor:pointer;">
+                <input type="checkbox" id="spBackupChkZip" checked />
+                <span>В один .zip-архив (быстро, без пережатия видео)</span>
+              </label>
+              <div class="sp-controls-group">
+                <button type="button" class="btn btn-primary" id="spBtnStartBackup" style="flex:1;">Сделать бэкап сезона</button>
+                <button type="button" class="btn btn-ghost sp-hidden" id="spBtnOpenBackupDir">Открыть папку</button>
+              </div>
+              <div class="sp-progress-track sp-hidden" id="spBackupProgressWrap">
+                <div id="spBackupProgressBar" class="sp-progress-fill" style="width:0%;"></div>
+              </div>
+              <div id="spBackupStatus" class="sp-meta">Требуется запущенный локальный мост (run_trailer_bridge.bat).</div>
             </div>
           </details>
 
@@ -5174,8 +5198,8 @@ html[data-theme="light"] .tl-modal {
           const res = await fetch(cleanUrl + sep + 'action=list&_t=' + Date.now(), { method: 'GET', redirect: 'follow' });
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const data = await res.json();
-          if (!data || !data.ok || !Array.isArray(data.items) || !data.items.length) {
-            throw new Error((data && data.error) || 'Пустой список');
+          if (!data || !data.ok || !Array.isArray(data.items)) {
+            throw new Error((data && data.error) || 'Некорректный ответ таблицы');
           }
           spApiUrl = cleanUrl;
           try { localStorage.setItem(SP_API_STORAGE_KEY, spApiUrl); } catch (_) {}
@@ -5210,7 +5234,11 @@ html[data-theme="light"] .tl-modal {
           document.getElementById('spSeasonLabel').textContent = 'Сезон: ' + spSeasonName + ' (подключена Google Таблица)';
           document.getElementById('spQueueHeading').textContent = 'Очередь · ' + spSeasonName;
           document.getElementById('spStandbySeasonSub').textContent = 'Мультур · ' + spSeasonName + ' · Заставка паузы';
-          spSelectItem(spLiveObsIdx, false);
+          if (SP_ANIME_DATA.length > 0) {
+            spSelectItem(spLiveObsIdx, false);
+          } else {
+            spRenderEmptySeasonUi('Сезон «' + spSeasonName + '» подключён (0 тайтлов — добавь их в таблице или редакторе)');
+          }
           spPushStateToLocalBridge();
           spUpdateBatchStats();
           const connDetails = document.getElementById('spConnectDetails');
@@ -5751,13 +5779,19 @@ html[data-theme="light"] .tl-modal {
         document.body.removeChild(ta);
       }
 
-      document.getElementById('spBtnConnectSeason').addEventListener('click', () => {
+      document.getElementById('spBtnConnectSeason').addEventListener('click', async () => {
         const url = document.getElementById('spApiUrlInput').value.trim();
         if (!url) return spToast('Вставьте URL веб-приложения Apps Script');
+        if (spApiUrl && spApiUrl !== url) {
+          const dropOld = confirm('Подключается новая таблица сезона.\n\nОчистить прогресс показанных, кэш постеров и тир-лист от прошлого сезона?');
+          if (dropOld && typeof spClearLocalSeasonData === 'function') {
+            await spClearLocalSeasonData({ keepApiUrl: true, silent: true });
+          }
+        }
         spLoadFromApi(url, false);
       });
-      document.getElementById('spBtnPrev').addEventListener('click', () => spSelectItem((spCurrentIdx - 1 + SP_ANIME_DATA.length) % SP_ANIME_DATA.length, true));
-      document.getElementById('spBtnNext').addEventListener('click', () => spSelectItem((spCurrentIdx + 1) % SP_ANIME_DATA.length, true));
+      document.getElementById('spBtnPrev').addEventListener('click', () => { if (!SP_ANIME_DATA.length) return; spSelectItem((spCurrentIdx - 1 + SP_ANIME_DATA.length) % SP_ANIME_DATA.length, true); });
+      document.getElementById('spBtnNext').addEventListener('click', () => { if (!SP_ANIME_DATA.length) return; spSelectItem((spCurrentIdx + 1) % SP_ANIME_DATA.length, true); });
       const elBtnPushObs = document.getElementById('spBtnPushObs');
       if (elBtnPushObs) elBtnPushObs.addEventListener('click', () => {
         spLiveObsIdx = spCurrentIdx;
@@ -8289,6 +8323,302 @@ html[data-theme="light"] .tl-modal {
       document.getElementById('tlBtnQuickExportTxt').addEventListener('click', tlDownloadTxt);
       document.getElementById('tlBtnExportTxt').addEventListener('click', tlDownloadTxt);
       document.getElementById('tlBtnCopyText').addEventListener('click', tlCopyText);
+
+
+      // --- Сброс сезона, пустое состояние и бэкап сезона на диск ---
+      function spRenderEmptySeasonUi(statusText) {
+        const msg = statusText || 'Сезон очищен — подключи новую таблицу сезона';
+        const elJp = document.getElementById('spObsJp');
+        const elRom = document.getElementById('spObsRomaji');
+        const elEn = document.getElementById('spObsEn');
+        const elRu = document.getElementById('spObsRu');
+        const elSub = document.getElementById('spObsSubtag');
+        const elDate = document.getElementById('spObsDate');
+        if (elJp) elJp.textContent = '';
+        if (elRom) elRom.textContent = '';
+        if (elEn) { elEn.textContent = ''; elEn.classList.add('sp-hidden'); }
+        if (elRu) elRu.textContent = spSeasonName || 'Новый сезон';
+        if (elSub) elSub.textContent = 'Подключите таблицу сезона';
+        if (elDate) elDate.textContent = '';
+        const posterImg = document.getElementById('spObsPoster');
+        if (posterImg) { posterImg.style.opacity = '0'; posterImg.removeAttribute('src'); }
+        const elCounter = document.getElementById('spCardCounterText');
+        if (elCounter) elCounter.textContent = '0 тайтлов';
+        const elSideRu = document.getElementById('spSideTitleRu');
+        const elSideEn = document.getElementById('spSideTitleEn');
+        if (elSideRu) elSideRu.textContent = msg;
+        if (elSideEn) elSideEn.textContent = 'Вставь URL нового Apps Script в «Таблица сезона»';
+        const elTag = document.getElementById('spHostTag');
+        const elFmt = document.getElementById('spHostFormat');
+        const elStu = document.getElementById('spHostStudio');
+        const elSyn = document.getElementById('spHostSynopsis');
+        const elOpi = document.getElementById('spHostOpinion');
+        if (elTag) elTag.textContent = '—';
+        if (elFmt) elFmt.textContent = '—';
+        if (elStu) elStu.textContent = '—';
+        if (elSyn) elSyn.textContent = '';
+        if (elOpi) elOpi.textContent = '';
+        const badge = document.getElementById('spObsLiveStatus');
+        if (badge) { badge.className = 'sp-badge standby'; badge.textContent = '○ Сезон не загружен'; }
+        const doneEl = document.getElementById('spHeaderDoneCount');
+        if (doneEl) doneEl.textContent = 'Показано: 0 / 0';
+        spRenderQueue();
+        spUpdateBatchStats();
+        if (typeof tlSyncCurrentItemUi === 'function') tlSyncCurrentItemUi();
+      }
+
+      async function spClearLocalSeasonData(opts) {
+        const o = opts || {};
+        // 1. Прогресс показанных
+        spDoneSet.clear();
+        try { localStorage.removeItem('moulture_season_done_v1'); } catch (_) {}
+
+        // 2. Кэш постеров и папка Google Диска
+        Object.keys(spPosterCache).forEach(k => delete spPosterCache[k]);
+        try {
+          localStorage.removeItem('moulture_season_posters_v1');
+          localStorage.removeItem('moulture_season_drive_folder_v1');
+        } catch (_) {}
+        const elDrive = document.getElementById('spDriveFolderInput');
+        if (elDrive) elDrive.value = '';
+
+        // 3. Тир-лист -> чистый пустой список
+        try {
+          const freshList = tlMakeDefaultList('Превью сезона · Новый сезон');
+          tlStore = {
+            activeListId: freshList.id,
+            obsVisible: false,
+            bgColor1: tlStore && tlStore.bgColor1 ? tlStore.bgColor1 : '',
+            bgColor2: tlStore && tlStore.bgColor2 ? tlStore.bgColor2 : '',
+            lists: [freshList]
+          };
+          tlUndoStack = [];
+          tlSaveAndBroadcast();
+          if (typeof tlRenderAll === 'function') tlRenderAll();
+          if (typeof tlUpdateToggleObsButton === 'function') tlUpdateToggleObsButton();
+        } catch (_) {}
+
+        // 4. Отключаем текущую таблицу, если запрошен полный сброс
+        if (!o.keepApiUrl) {
+          spApiUrl = '';
+          spSeasonName = 'Новый сезон';
+          SP_ANIME_DATA = [];
+          spCurrentIdx = 0;
+          spLiveObsIdx = 0;
+          spLastVisualIdx = null;
+          spIsStandby = false;
+          try { localStorage.removeItem(SP_API_STORAGE_KEY); } catch (_) {}
+          const elApi = document.getElementById('spApiUrlInput');
+          if (elApi) elApi.value = '';
+          const elLbl = document.getElementById('spSeasonLabel');
+          if (elLbl) elLbl.textContent = 'Сезон: не подключён';
+          const elQHead = document.getElementById('spQueueHeading');
+          if (elQHead) elQHead.textContent = 'Очередь · Новый сезон';
+          spRenderEmptySeasonUi('Сезон очищен — подключи новую таблицу сезона');
+        }
+
+        // 5. Очищаем локальные кэши на trailer_bridge.py (если запущен)
+        try {
+          const bUrl = ((typeof spBridgeCfg !== 'undefined' && spBridgeCfg && spBridgeCfg.url)
+            ? spBridgeCfg.url : 'http://127.0.0.1:8766').replace(/\/+$/, '');
+          await fetch(bUrl + '/reset_season_cache', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: '{}'
+          });
+        } catch (_) {}
+
+        if (!o.silent) {
+          spToast('Данные превью сезона очищены. Вставь URL новой таблицы!');
+          const conn = document.getElementById('spConnectDetails');
+          if (conn) conn.open = true;
+          const elApi = document.getElementById('spApiUrlInput');
+          if (elApi) setTimeout(() => elApi.focus(), 60);
+        }
+      }
+
+      const spBtnResetSeason = document.getElementById('spBtnResetSeason');
+      if (spBtnResetSeason) {
+        spBtnResetSeason.addEventListener('click', async () => {
+          const msg =
+            'Очистить все локальные данные текущего превью сезона?\n\n' +
+            'Будут сброшены:\n' +
+            '• отметки «Показано»;\n' +
+            '• тир-лист (все расставленные тайтлы и оценки);\n' +
+            '• кэш постеров и привязка папки Google Диска;\n' +
+            '• подключение к текущей Google Таблице.\n\n' +
+            'Файлы на диске I: и сама Google Таблица НЕ удаляются.\n' +
+            'Совет: если сезон завершён, сначала сделай бэкап в блоке справа!';
+          if (!confirm(msg)) return;
+          await spClearLocalSeasonData({ keepApiUrl: false, silent: false });
+        });
+      }
+
+      // --- Бэкап сезона на внешний диск через локальный мост ---
+      let spBackupPollTimer = null;
+      let spLastBackupOutput = '';
+
+      function spGetBridgeBaseUrl() {
+        return ((typeof spBridgeCfg !== 'undefined' && spBridgeCfg && spBridgeCfg.url)
+          ? spBridgeCfg.url : 'http://127.0.0.1:8766').replace(/\/+$/, '');
+      }
+
+      function spFmtBytes(n) {
+        const b = Number(n) || 0;
+        if (b >= 1024 * 1024 * 1024) return (b / (1024 * 1024 * 1024)).toFixed(2) + ' ГБ';
+        if (b >= 1024 * 1024) return (b / (1024 * 1024)).toFixed(1) + ' МБ';
+        if (b >= 1024) return Math.round(b / 1024) + ' КБ';
+        return b + ' Б';
+      }
+
+      async function spLoadSavedBackupDir() {
+        const inp = document.getElementById('spBackupDirInput');
+        if (!inp || inp.value.trim()) return;
+        try {
+          const res = await fetch(spGetBridgeBaseUrl() + '/status?_t=' + Date.now(), { cache: 'no-store' });
+          const st = await res.json();
+          if (st && st.backup_dir && !inp.value.trim()) {
+            inp.value = st.backup_dir;
+          }
+        } catch (_) {}
+      }
+      spLoadSavedBackupDir();
+
+      const spBtnPickBackupDir = document.getElementById('spBtnPickBackupDir');
+      if (spBtnPickBackupDir) {
+        spBtnPickBackupDir.addEventListener('click', async () => {
+          const inp = document.getElementById('spBackupDirInput');
+          const stEl = document.getElementById('spBackupStatus');
+          spBtnPickBackupDir.disabled = true;
+          try {
+            const res = await fetch(spGetBridgeBaseUrl() + '/pick_backup_dir', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ initial_dir: inp ? inp.value.trim() : '' })
+            });
+            const data = await res.json();
+            if (data && data.ok && data.path) {
+              if (inp) inp.value = data.path;
+              if (stEl) stEl.textContent = 'Папка архива выбрана: ' + data.path;
+            } else if (!data || !data.cancelled) {
+              spToast('Не удалось открыть диалог выбора папки — введи путь вручную');
+            }
+          } catch (err) {
+            spToast('Локальный мост не запущен (run_trailer_bridge.bat)');
+          } finally {
+            spBtnPickBackupDir.disabled = false;
+          }
+        });
+      }
+
+      async function spPollBackupStatus() {
+        const bar = document.getElementById('spBackupProgressBar');
+        const wrap = document.getElementById('spBackupProgressWrap');
+        const stEl = document.getElementById('spBackupStatus');
+        const btnStart = document.getElementById('spBtnStartBackup');
+        const btnOpen = document.getElementById('spBtnOpenBackupDir');
+        try {
+          const res = await fetch(spGetBridgeBaseUrl() + '/backup_status?_t=' + Date.now(), { cache: 'no-store' });
+          const st = await res.json();
+          if (wrap) wrap.classList.remove('sp-hidden');
+          if (bar) bar.style.width = (st.percent || 0) + '%';
+          if (st.running) {
+            if (stEl) {
+              stEl.textContent =
+                'Копирование: ' + (st.copied_files || 0) + ' / ' + (st.total_files || 0) +
+                ' (' + spFmtBytes(st.copied_bytes) + ' / ' + spFmtBytes(st.total_bytes) + ') — ' +
+                (st.percent || 0) + '% · ' + (st.current_file || '');
+            }
+            spBackupPollTimer = setTimeout(spPollBackupStatus, 500);
+          } else if (st.done) {
+            if (btnStart) btnStart.disabled = false;
+            spLastBackupOutput = st.output_path || '';
+            if (btnOpen && spLastBackupOutput) btnOpen.classList.remove('sp-hidden');
+            const c = st.counts || {};
+            if (stEl) {
+              stEl.textContent =
+                'Готово (' + spFmtBytes(st.copied_bytes) + '): ' +
+                (c.videos || 0) + ' видео, ' + (c.subtitles || 0) + ' субт., ' +
+                (c.posters || 0) + ' пост., тир-лист и таблица → ' + spLastBackupOutput;
+            }
+            spToast('Бэкап сезона успешно сохранён на диск!');
+          } else if (st.error) {
+            if (btnStart) btnStart.disabled = false;
+            if (stEl) stEl.textContent = 'Ошибка бэкапа: ' + st.error;
+            spToast('Ошибка бэкапа: ' + st.error);
+          }
+        } catch (_) {
+          if (btnStart) btnStart.disabled = false;
+          if (stEl) stEl.textContent = 'Потеряна связь с локальным мостом.';
+        }
+      }
+
+      const spBtnStartBackup = document.getElementById('spBtnStartBackup');
+      if (spBtnStartBackup) {
+        spBtnStartBackup.addEventListener('click', async () => {
+          const inp = document.getElementById('spBackupDirInput');
+          const destDir = inp ? inp.value.trim() : '';
+          if (!destDir) {
+            spToast('Укажи папку на жёстком диске (или нажми «Обзор…»)');
+            if (inp) inp.focus();
+            return;
+          }
+          const chkZip = document.getElementById('spBackupChkZip');
+          const mode = (!chkZip || chkZip.checked) ? 'zip' : 'folder';
+          const stEl = document.getElementById('spBackupStatus');
+          const wrap = document.getElementById('spBackupProgressWrap');
+          const bar = document.getElementById('spBackupProgressBar');
+          const btnOpen = document.getElementById('spBtnOpenBackupDir');
+
+          spBtnStartBackup.disabled = true;
+          if (btnOpen) btnOpen.classList.add('sp-hidden');
+          if (wrap) wrap.classList.remove('sp-hidden');
+          if (bar) bar.style.width = '2%';
+          if (stEl) stEl.textContent = 'Запуск архивации сезона…';
+
+          try {
+            const payload = {
+              dest_dir: destDir,
+              season_name: spSeasonName || 'Сезон',
+              mode: mode,
+              api_url: spApiUrl || '',
+              tierlist_json: tlStore,
+              tierlist_txt: (typeof tlBuildTextExport === 'function') ? tlBuildTextExport() : '',
+              season_items: Array.isArray(SP_ANIME_DATA) ? SP_ANIME_DATA : [],
+              done_ids: Array.from(spDoneSet)
+            };
+            const res = await fetch(spGetBridgeBaseUrl() + '/backup_season', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (!data || !data.ok) {
+              throw new Error((data && data.error) || 'Не удалось запустить бэкап');
+            }
+            if (spBackupPollTimer) clearTimeout(spBackupPollTimer);
+            spPollBackupStatus();
+          } catch (err) {
+            spBtnStartBackup.disabled = false;
+            if (stEl) stEl.textContent = 'Ошибка: ' + (err.message || 'проверь, что запущен run_trailer_bridge.bat');
+            spToast('Ошибка запуска бэкапа: ' + (err.message || 'мост недоступен'));
+          }
+        });
+      }
+
+      const spBtnOpenBackupDir = document.getElementById('spBtnOpenBackupDir');
+      if (spBtnOpenBackupDir) {
+        spBtnOpenBackupDir.addEventListener('click', async () => {
+          if (!spLastBackupOutput) return;
+          try {
+            await fetch(spGetBridgeBaseUrl() + '/open_path', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ path: spLastBackupOutput })
+            });
+          } catch (_) {}
+        });
+      }
 
       // Initialize Tier List UI & sync
       tlUpdateToggleObsButton();
