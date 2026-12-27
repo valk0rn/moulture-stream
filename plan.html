@@ -609,6 +609,45 @@ html[data-theme="light"] .tl-modal {
             </div>
           </div>
         </article>
+
+        <article class="plan-block" id="numberedTimecodesCard" data-block-id="timecodes_post">
+          <div class="plan-block-head">
+            <div class="plan-block-left">
+              <span class="plan-block-title">Пост про тайм-коды</span>
+              <span class="plan-bait-badge" id="tcEpisodeBadge" style="opacity:0.85;">Эфир №—</span>
+            </div>
+            <div class="plan-block-right">
+              <label class="plan-block-check" id="tcPublishedWrap" data-block-check-wrap="1" title="Свяжется с пунктом чек-листа «Пост в соцсети о том, что добавили тайм-коды...»">
+                <span>Опубликовано</span>
+                <input type="checkbox" id="tcPublishedCheck" data-block-check="timecodes_post" />
+              </label>
+            </div>
+          </div>
+          <div class="plan-block-body">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:10px; padding-top:12px;">
+              <label style="display:flex; flex-direction:column; gap:4px; font-size:0.8rem; color:var(--muted);">
+                <span>YouTube</span>
+                <input type="url" id="tcUrlYoutube" class="sp-input" data-block-input="tc_url_youtube" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" />
+              </label>
+              <label style="display:flex; flex-direction:column; gap:4px; font-size:0.8rem; color:var(--muted);">
+                <span>VK Видео</span>
+                <input type="url" id="tcUrlVk" class="sp-input" data-block-input="tc_url_vk" placeholder="https://vkvideo.ru/video-..." autocomplete="off" />
+              </label>
+              <label style="display:flex; flex-direction:column; gap:4px; font-size:0.8rem; color:var(--muted);">
+                <span>Rutube</span>
+                <input type="url" id="tcUrlRutube" class="sp-input" data-block-input="tc_url_rutube" placeholder="https://rutube.ru/video/..." autocomplete="off" />
+              </label>
+              <label style="display:flex; flex-direction:column; gap:4px; font-size:0.8rem; color:var(--muted);">
+                <span>Дзен</span>
+                <input type="url" id="tcUrlDzen" class="sp-input" data-block-input="tc_url_dzen" placeholder="https://dzen.ru/video/watch/..." autocomplete="off" />
+              </label>
+            </div>
+            <div class="stream-desc-actions" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid rgba(199,210,254,0.10);">
+              <button type="button" class="btn btn-primary" id="btnCopyTcTgMaxVk" data-tc-format="tg_max_vk">Для TG, Max и канала в VK</button>
+              <button type="button" class="btn" id="btnCopyTcVkTwitter" data-tc-format="vk_twitter">Для страницы VK и твиттера</button>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -2900,6 +2939,7 @@ html[data-theme="light"] .tl-modal {
         announce_main: [/анонс\s+эфира\s+для\s+соцсетей/i],
         announce_donate_bait: [/сбор\s+вопросов|пост\s+про\s+донаты/i],
         announce_15m: [/анонс.*(?:скором\s+старте|за\s+15\s+мин)/i, /за\s+15\s+минут/i],
+        timecodes_post: [/пост\s+в\s+соцсет[яи].*тайм[\s-]*код/i, /добавили\s+тайм[\s-]*код/i, /тайм[\s-]*код.*соцсет/i, /пост.*тайм[\s-]*код/i],
         gs_greeting: [/короткий\s+абзац\s+об\s+игре/i, /абзац.*приветств/i],
         gs_summary: [/пересказ.*ранее\s+в\s+(?:игре|сериале)/i, /2[\s–-]+3[\s-]*минутный\s+пересказ/i, /краткое\s+содержание/i],
         gs_announce_main: [/анонс\s+за\s+день\s+до\s+(?:игро)?стрима/i, /анонс\s+(?:игро)?стрима|анонс\s+эфира/i],
@@ -4092,6 +4132,34 @@ html[data-theme="light"] .tl-modal {
           descInp.value = String((ep.texts && ep.texts.stream_description_short) || '');
           autoResizeTextarea(descInp);
         }
+        [
+          ['tcUrlYoutube', 'tc_url_youtube'],
+          ['tcUrlVk', 'tc_url_vk'],
+          ['tcUrlRutube', 'tc_url_rutube'],
+          ['tcUrlDzen', 'tc_url_dzen']
+        ].forEach(([elId, key]) => {
+          const el = document.getElementById(elId);
+          if (el) el.value = String((ep.texts && ep.texts[key]) || '');
+        });
+        const tcBadge = document.getElementById('tcEpisodeBadge');
+        if (tcBadge) {
+          const mainTask = state.upcoming && state.upcoming.main;
+          const epNum = mainTask ? extractEpisodeNumber(mainTask.title) : (state.episodeKey && state.episodeKey.startsWith('ep_') ? state.episodeKey.slice(3) : '');
+          tcBadge.textContent = epNum ? ('Эфир №' + epNum) : 'Эфир №—';
+        }
+        const tcChk = document.getElementById('tcPublishedCheck');
+        const tcWrap = document.getElementById('tcPublishedWrap');
+        if (tcChk) {
+          const linked = findLinkedChecklistItem('timecodes_post', ep);
+          const isChecked = linked ? Boolean(linked.done) : Boolean(ep.checked && ep.checked.timecodes_post);
+          if (linked && ep.checked) ep.checked.timecodes_post = isChecked;
+          tcChk.checked = isChecked;
+          if (tcWrap) {
+            tcWrap.title = linked
+              ? ('Связано с пунктом в Задачах: «' + linked.text + '»')
+              : 'Свяжется с пунктом чек-листа «Пост в соцсети о том, что добавили тайм-коды...»';
+          }
+        }
         updateAddNewsButtonState(ep);
         updateBlocksStats();
       }
@@ -4980,6 +5048,78 @@ html[data-theme="light"] .tl-modal {
               if (typeof showToast === 'function') showToast('Описание для ' + label + ' скопировано в буфер');
             } else {
               if (typeof showToast === 'function') showToast('Не удалось скопировать описание');
+            }
+          });
+        });
+      })();
+
+
+      // === Пост про тайм-коды: копирование шаблонов для TG/Max/VK и VK/Twitter ===
+      (function initTimecodesPostCopy() {
+        function getCurrentEpNumForTc() {
+          const mainTask = state.upcoming && state.upcoming.main;
+          const num = mainTask
+            ? extractEpisodeNumber(mainTask.title)
+            : (state.episodeKey && state.episodeKey.startsWith('ep_') ? state.episodeKey.slice(3) : '');
+          return String(num || '').trim() || 'ХХХ';
+        }
+
+        function buildTimecodesPost(fmt) {
+          const epNum = getCurrentEpNumForTc();
+          const platforms = [
+            { label: 'YouTube', url: (document.getElementById('tcUrlYoutube')?.value || '').trim() },
+            { label: 'VK Видео', url: (document.getElementById('tcUrlVk')?.value || '').trim() },
+            { label: 'Rutube', url: (document.getElementById('tcUrlRutube')?.value || '').trim() },
+            { label: 'Дзен', url: (document.getElementById('tcUrlDzen')?.value || '').trim() }
+          ];
+          const hasAny = platforms.some(p => p.url);
+          const active = hasAny ? platforms.filter(p => p.url) : platforms.map(p => ({ label: p.label, url: 'ЖЖЖ' }));
+          const header = 'Мы добавили тайм-коды к ' + epNum + '-му эфиру:';
+          if (fmt === 'vk_twitter') {
+            return header + '\n\n' + active.map(p => '▸ ' + p.label + ' ' + p.url).join('\n\n');
+          }
+          return header + '\n\n' + active.map(p => p.label + ' ' + p.url).join(' | ');
+        }
+
+        async function copyTcText(text) {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            try {
+              await navigator.clipboard.writeText(text);
+              return true;
+            } catch (_) {}
+          }
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          let ok = false;
+          try { ok = document.execCommand('copy'); } catch (_) {}
+          document.body.removeChild(ta);
+          return ok;
+        }
+
+        const LABELS = {
+          tg_max_vk: 'TG, Max и канала в VK',
+          vk_twitter: 'страницы VK и твиттера'
+        };
+
+        document.querySelectorAll('#numberedTimecodesCard [data-tc-format]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const fmt = btn.getAttribute('data-tc-format');
+            const fullText = buildTimecodesPost(fmt);
+            const ok = await copyTcText(fullText);
+            const lbl = LABELS[fmt] || fmt;
+            if (ok) {
+              const orig = btn.dataset.origLabel || btn.textContent;
+              btn.dataset.origLabel = orig;
+              btn.textContent = '✓ Скопировано';
+              clearTimeout(btn._copyResetTimer);
+              btn._copyResetTimer = setTimeout(() => { btn.textContent = orig; }, 1600);
+              if (typeof showToast === 'function') showToast('Пост про тайм-коды для ' + lbl + ' скопирован');
+            } else if (typeof showToast === 'function') {
+              showToast('Не удалось скопировать текст');
             }
           });
         });
