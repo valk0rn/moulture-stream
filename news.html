@@ -423,8 +423,8 @@
 
     label.field-label {
       display: block;
-      font-size: 12.5px;
-      font-weight: 700;
+      font-size: 13px;
+      font-weight: 400;
       color: var(--muted);
       margin-bottom: 6px;
     }
@@ -436,7 +436,8 @@
       border-radius: 9px;
       color: var(--text);
       font-size: 14px;
-      line-height: 1.48;
+      font-weight: 400;
+      line-height: 1.5;
       padding: 10px 12px;
       outline: none;
       transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease), background-color 160ms var(--ease);
@@ -946,7 +947,7 @@
           <div style="margin-top:14px;">
             <label class="field-label">Медиафайлы (фото до 12 шт. или видео .mp4 / .mov — загружаются на диск один раз)</label>
             <div id="dropzone" class="dropzone">
-              <div>Перетащи сюда фото или видео <b>.mp4</b> либо нажми для выбора файла</div>
+              <div>Перетащи сюда фото или видео .mp4 либо нажми для выбора файла</div>
               <div class="muted" style="margin-top:4px;">Telegram до 2 ГБ · X до 512 МБ · MAX до 250 МБ · ВК Видео</div>
               <input type="file" id="fileInput" multiple accept="image/*,video/mp4,video/quicktime,.mp4,.mov,.mkv,.webm" style="display:none;" />
             </div>
@@ -1061,30 +1062,66 @@
         navigator.clipboard.writeText(txt).then(() => showToast(label || 'Скопировано')).catch(() => showToast('Не удалось скопировать'));
       }
 
-      function htmlToPlainClient(raw, keepLinks) {
-        let s = String(raw || '').replace(/\r\n/g, '\n').replace(/<br\s*\/?>/gi, '\n');
-        s = s.replace(/<a\s+[^>]*href=["']([^"']+)["'][^>]*>(.*?)<\/a>/gi, (_, href, lbl) => {
-          const cleanLbl = lbl.replace(/<[^>]+>/g, '').trim();
-          if (!keepLinks) return cleanLbl;
-          return (!cleanLbl || cleanLbl === href) ? href : (cleanLbl + ' (' + href + ')');
-        });
-        s = s.replace(/<[^>]+>/g, '');
+      function stripTagsClient(s) {
         const ta = document.createElement('textarea');
-        ta.innerHTML = s;
-        return ta.value.replace(/\n{3,}/g, '\n\n').trim();
+        ta.innerHTML = String(s || '').replace(/<[^>]+>/g, '');
+        return ta.value;
+      }
+
+      function htmlToPlainClient(raw, opts) {
+        const keepLinks = opts && opts.keepLinks !== undefined ? opts.keepLinks : true;
+        const stripFooter = opts && opts.stripFooter !== undefined ? opts.stripFooter : true;
+        const dropLinkLines = opts && opts.dropLinkLines !== undefined ? opts.dropLinkLines : false;
+
+        let s = String(raw || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+        s = s.replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>\s*<p>/gi, '\n\n').replace(/<\/?p>/gi, '');
+
+        const anchorRe = /<a\s+[^>]*href=["']([^"']+)["'][^>]*>(.*?)<\/a>/gi;
+        const footerRe = /^\s*субтитры\s*:.*@moulture\b.*$/i;
+        const videoSrcRe = /^\s*(?:[-–—•▸►]\s*.*|.*(?:на\s+офиц\.?\s*канале|официальн\w*\s+канал\w*|видео\s+на\s+офиц|источник\s*:)).*$/i;
+
+        const outLines = [];
+        for (const rawLine of s.split('\n')) {
+          if (stripFooter && footerRe.test(stripTagsClient(rawLine).trim())) continue;
+
+          const urlsInLine = [];
+          const hasAnchor = /<a\s+[^>]*href=["'][^"']+["'][^>]*>.*?<\/a>/i.test(rawLine);
+          const replaced = rawLine.replace(anchorRe, (_, href, lbl) => {
+            const cleanHref = stripTagsClient(href).trim();
+            const cleanLbl = stripTagsClient(lbl).trim();
+            if (cleanHref && !urlsInLine.includes(cleanHref)) urlsInLine.push(cleanHref);
+            if (!cleanLbl) return keepLinks ? cleanHref : '';
+            return cleanLbl;
+          });
+
+          let cleanLine = stripTagsClient(replaced).replace(/\s+$/, '');
+          if (dropLinkLines && hasAnchor && videoSrcRe.test(cleanLine)) continue;
+
+          if (keepLinks && urlsInLine.length) {
+            const extra = urlsInLine.filter(u => !cleanLine.includes(u));
+            if (extra.length) {
+              if (cleanLine.endsWith(':')) cleanLine = cleanLine + ' ' + extra.join(' ');
+              else if (cleanLine) cleanLine = cleanLine + ': ' + extra.join(' ');
+              else cleanLine = extra.join(' ');
+            }
+          }
+          outLines.push(cleanLine);
+        }
+
+        return outLines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
       }
 
       function recomputeAutoTexts() {
         const base = $('baseText').value || '';
         const src = ($('sourceUrl').value || '').trim();
-        const plain = htmlToPlainClient(base, true);
-        const plainNoLinks = htmlToPlainClient(base, false);
+        const plain = htmlToPlainClient(base, { keepLinks: true, stripFooter: true, dropLinkLines: false });
+        const xPlain = htmlToPlainClient(base, { keepLinks: false, stripFooter: true, dropLinkLines: true });
 
         state.autoTexts.telegram = base.trim();
         state.autoTexts.vk_wall = (src && !plain.includes(src)) ? (plain + '\n\nИсточник: ' + src).trim() : plain;
         state.autoTexts.vk_channel = (src && !plain.includes(src)) ? (plain + '\n\n' + src).trim() : plain;
         state.autoTexts.max = (src && !plain.includes(src)) ? (plain + '\n\n' + src).trim() : plain;
-        state.autoTexts.x = plainNoLinks;
+        state.autoTexts.x = xPlain;
 
         renderPreviewEditor();
       }
