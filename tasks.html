@@ -3657,6 +3657,83 @@ html[data-theme="light"] #filterBar{border:1px solid rgba(17,10,56,0.20)}
           '</div>';
       }
 
+
+      const CAL_POST_STREAM_PATTERNS = [
+        /через\s+сутки\s+после\s+эфира/i,
+        /после\s+(?:эфира|стрима|обработки)/i,
+        /снять\s+закреп/i,
+        /тайм[\s-]*код/i,
+        /скачать\s+и\s+залить/i,
+        /добавить\s+темы\s+на\s+обложку/i,
+        /уже\s+состоявшийся\s+показ/i,
+        /обновить\s+сайт/i,
+        /шортс/i,
+        /внести\s+запись.*в\s+закреп/i
+      ];
+
+      function isCalPostStreamItem(item) {
+        const s = String((item && (item.text || item.title)) || '').trim();
+        if (!s) return false;
+        if (/во\s+время/i.test(s)) return false;
+        return CAL_POST_STREAM_PATTERNS.some(rx => rx.test(s));
+      }
+
+      function getTaskTrafficLight(t) {
+        const items = (t && Array.isArray(t.checklist)) ? t.checklist.filter(Boolean) : [];
+        if (items.length === 0) {
+          if (t && t.status === 'Готово') {
+            return { dotCls: 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]', label: 'Готово' };
+          }
+          if (t && t.status === 'В работе') {
+            return { dotCls: 'bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.75)]', label: 'В работе' };
+          }
+          return { dotCls: 'bg-rose-400 shadow-[0_0_6px_rgba(248,113,113,0.75)]', label: 'К выполнению' };
+        }
+
+        const preItems = items.filter(c => !isCalPostStreamItem(c));
+        const postItems = items.filter(c => isCalPostStreamItem(c));
+        const preTotal = preItems.length;
+        const preUndone = preItems.filter(c => !c.done).length;
+        const preDone = preTotal - preUndone;
+        const postTotal = postItems.length;
+        const postUndone = postItems.filter(c => !c.done).length;
+        const postDone = postTotal - postUndone;
+
+        if (preTotal > 0) {
+          if (preUndone === 0) {
+            if (postUndone > 0) {
+              return {
+                dotCls: 'bg-sky-400 shadow-[0_0_6px_rgba(56,189,248,0.85)]',
+                label: 'До эфира готово · пост-эфир ' + postDone + '/' + postTotal
+              };
+            }
+            return {
+              dotCls: 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]',
+              label: 'Всё закрыто (' + items.length + '/' + items.length + ')'
+            };
+          }
+          const ratio = preDone / preTotal;
+          if (preUndone <= 3 || ratio >= 0.5) {
+            return {
+              dotCls: 'bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.75)]',
+              label: 'До эфира: ' + preDone + '/' + preTotal
+            };
+          }
+          return {
+            dotCls: 'bg-rose-400 shadow-[0_0_6px_rgba(248,113,113,0.75)]',
+            label: 'До эфира: ' + preDone + '/' + preTotal
+          };
+        }
+
+        if (postUndone === 0) {
+          return { dotCls: 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]', label: 'Готово' };
+        }
+        return {
+          dotCls: 'bg-sky-400 shadow-[0_0_6px_rgba(56,189,248,0.85)]',
+          label: 'Пост-эфир: ' + postDone + '/' + postTotal
+        };
+      }
+
       function renderCalendarView() {
         const list = getFilteredTasks();
         const container = document.getElementById('viewContainer');
@@ -3850,9 +3927,10 @@ html[data-theme="light"] #filterBar{border:1px solid rgba(17,10,56,0.20)}
                   const calCls = (overdue
                     ? (isSel ? 'bg-[#23131a] border-[#6b3042] text-[#c7d2fe]' : 'bg-[#170e13] border-[#331a22] text-[#c7d2fe]/80 hover:border-[#4c2432]')
                     : ((isSel ? 'bg-slate-900 text-[#c7d2fe] ' : (isDone ? 'bg-slate-950/70 text-slate-400 line-through ' : 'bg-slate-950/85 text-[#c7d2fe]/80 ')) + getAuthorBorder(t, isSel))) + opacityCls;
+                  const tl = getTaskTrafficLight(t);
                   return (
-                    '<button type="button" data-cal-drag-task="' + esc(t.id) + '" data-select-task="' + esc(t.id) + '" title="' + esc(t.title + ' · ' + t.status + ' · ' + shortAuthor(t.assignee) + ' (можно перетащить на другой день)') + '" class="cal-drag-item w-full text-left px-1.5 py-1 rounded-md border text-[11px] leading-tight transition-colors flex items-start gap-1.5 ' + calCls + '">' +
-                      '<span class="w-1.5 h-1.5 rounded-full mt-1 shrink-0 ' + (isBlocked ? 'bg-rose-400 animate-pulse' : (overdue ? 'bg-rose-500/70' : cfg.dot)) + '"></span>' +
+                    '<button type="button" data-cal-drag-task="' + esc(t.id) + '" data-select-task="' + esc(t.id) + '" title="' + esc(t.title + ' · ' + tl.label + ' · ' + shortAuthor(t.assignee) + ' (можно перетащить на другой день)') + '" class="cal-drag-item w-full text-left px-1.5 py-1 rounded-md border text-[11px] leading-tight transition-colors flex items-start gap-1.5 ' + calCls + '">' +
+                      '<span class="w-1.5 h-1.5 rounded-full mt-1 shrink-0 ' + tl.dotCls + (isBlocked ? ' animate-pulse' : '') + '"></span>' +
                       '<span class="line-clamp-2 break-words">' + esc(compactTitle(t.title)) + '</span>' +
                     '</button>'
                   );
@@ -3919,12 +3997,13 @@ html[data-theme="light"] #filterBar{border:1px solid rgba(17,10,56,0.20)}
                 '<div class="flex flex-wrap gap-1.5">' +
                   datelessTasks.map(t => {
                     const cfg = TYPE_CONFIG[t.type] || TYPE_CONFIG.custom_event;
+                    const tl = getTaskTrafficLight(t);
                     const isSel = t.id === state.selectedTaskId;
                     const isOtherAuthor = t.assignee !== 'Оба' && getTaskAuthorKey(t) !== state.actor;
                     const opacityCls = (!isSel && isOtherAuthor) ? ' opacity-[0.15] blur-[0.75px] hover:opacity-100 hover:blur-none' : '';
                     return '<button type="button" data-cal-drag-task="' + esc(t.id) + '" data-select-task="' + esc(t.id) + '" title="Кликни или перетащи на день календаря" class="cal-drag-item px-2.5 py-1.5 rounded-lg border text-xs flex items-center gap-1.5 transition-colors ' +
                       (isSel ? 'bg-slate-800 text-[#c7d2fe] ' : 'bg-slate-900 text-[#c7d2fe]/80 ') + getAuthorBorder(t, isSel) + opacityCls +
-                      '"><span class="w-1.5 h-1.5 rounded-full ' + cfg.dot + '"></span><span>' + esc(compactTitle(t.title)) + '</span></button>';
+                      '"><span class="w-1.5 h-1.5 rounded-full ' + tl.dotCls + '"></span><span>' + esc(compactTitle(t.title)) + '</span></button>';
                   }).join('') +
                 '</div>' +
               '</div>'
