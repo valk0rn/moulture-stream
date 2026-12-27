@@ -71,7 +71,92 @@
 #analyticsSection .an-status-bar.ok{border:none;background:rgba(16,185,129,0.12)}
 #analyticsSection .an-status-bar.err{border:none;background:rgba(244,63,94,0.12)}
 #analyticsSection .an-cl-badge{border:none;background:var(--surface-subtle);font-variant-numeric:tabular-nums}
-</style>
+
+    /* === MOULTURE UNIFIED PIXEL-LOCKED HEADER & SCROLLBAR === */
+    html {
+      overflow-y: scroll !important;
+      scrollbar-gutter: stable !important;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(199, 210, 254, 0.28) #0b0a1f;
+    }
+    html[data-theme="light"] {
+      scrollbar-color: rgba(17, 10, 56, 0.34) #e8ecf5;
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #0b0a1f; }
+    ::-webkit-scrollbar-thumb { background: rgba(199, 210, 254, 0.22); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(199, 210, 254, 0.38); }
+    html[data-theme="light"]::-webkit-scrollbar-track { background: #e8ecf5; }
+    html[data-theme="light"]::-webkit-scrollbar-thumb { background: rgba(17, 10, 56, 0.28); }
+    html[data-theme="light"]::-webkit-scrollbar-thumb:hover { background: rgba(17, 10, 56, 0.48); }
+    .site-nav .nav-link::before {
+      content: attr(data-label);
+      display: block;
+      height: 0;
+      overflow: hidden;
+      visibility: hidden;
+      font-weight: 700;
+      pointer-events: none;
+      user-select: none;
+    }
+    @media (min-width: 1024px) {
+      .header-inner {
+        width: 100% !important;
+        max-width: 1220px !important;
+        margin: 0 auto !important;
+        height: 64px !important;
+        min-height: 64px !important;
+        padding: 0 20px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 12px !important;
+        flex-wrap: nowrap !important;
+        box-sizing: border-box !important;
+      }
+      .header-left {
+        display: flex !important;
+        align-items: center !important;
+        gap: 16px !important;
+        min-width: 0 !important;
+        flex-wrap: nowrap !important;
+        flex-shrink: 0 !important;
+      }
+      .brand-mark img, .brand-logo {
+        display: block !important;
+        height: 22px !important;
+        width: auto !important;
+      }
+      .site-nav {
+        display: flex !important;
+        align-items: center !important;
+        gap: 12px !important;
+        flex-wrap: nowrap !important;
+      }
+      .site-nav .nav-link {
+        display: inline-flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        height: 36px !important;
+        padding: 0 2px !important;
+        font-size: 14.4px !important;
+        line-height: 1.25 !important;
+        letter-spacing: -0.005em !important;
+        white-space: nowrap !important;
+        box-sizing: border-box !important;
+      }
+      .header-right {
+        display: flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        flex-wrap: nowrap !important;
+        flex-shrink: 0 !important;
+        height: 36px !important;
+      }
+    }
+
+  </style>
 </head>
 <body>
 
@@ -108,14 +193,14 @@
             <img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4NCjwhLS0gR2VuZXJhdG9yOiBBZG9iZSBJbGx1c3RyYXRvciAyNi4wLjMsIFNWRyBFeHBvcnQgUGx1Zy1JbiAuIFNWRyBWZXJzaW9uOiA2LjAwIEJ1aWxkIDApICAtLT4NCjxzdmcgdmVyc2lvbj0iMS4xIiBpZD0iTGF5ZXJfMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgeD0iMHB4IiB5PSIwcHgiDQoJIHZpZXdCb3g9IjAgMCAzODEuNzggNTEuMTEiIHN0eWxlPSJlbmFibGUtYmFja2dyb3VuZDpuZXcgMCAwIDM4MS43OCA1MS4xMTsiIHhtbDpzcGFjZT0icHJlc2VydmUiPg0KPHN0eWxlIHR5cGU9InRleHQvY3NzIj4NCgkuc3Qwe2ZpbGw6I0ZGRkZGRjt9DQo8L3N0eWxlPg0KPGc+DQoJPHBhdGggY2xhc3M9InN0MCIgZD0iTTI2LjIzLDM2LjYzbC01LjMyLDExLjJIMi42N0wyNC4wOSwzLjE1aDEuNDFsMTEuMjYsMTYuNzFMNDcuMjksMy4xNWgxLjQxbDIwLjc1LDQ0LjY4SDQ4LjYzbC01LjI2LTExLjI2DQoJCWwtNy45LDExLjg3aC0xLjI5TDI2LjIzLDM2LjYzeiIvPg0KCTxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik02OCwyNS44NkM2OCwxMy4zNyw3Ny42LDMuMTUsOTAuNzYsMy4xNWMxMy4xLDAsMjIuNzcsMTAuMjIsMjIuNzcsMjIuNzFjMCwxMi41NS05LjY3LDIyLjc3LTIyLjc3LDIyLjc3DQoJCUM3Ny42LDQ4LjYzLDY4LDM4LjQxLDY4LDI1Ljg2eiBNOTYuMDMsMjUuODZjMC0yLjg4LTEuOTYtNS4yNi01LjI2LTUuMjZjLTMuMzEsMC01LjI2LDIuMzktNS4yNiw1LjI2YzAsMi44OCwxLjk2LDUuMjYsNS4yNiw1LjI2DQoJCUM5NC4wNywzMS4xMiw5Ni4wMywyOC43NCw5Ni4wMywyNS44NnoiLz4NCgk8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMTE5LjA0LDMuNzZoMTYuNTJ2MjUuMjJjMCwzLjQ5LDEuMjksNC40NywzLjA2LDQuNDdjMS45NiwwLDIuODgtMC45OCwyLjg4LTQuNDdWMy43NmgxNy43NXYyMy42OQ0KCQljMCwxMy41My01Ljk0LDIwLjk5LTIwLjUsMjAuOTljLTEzLjQsMC0xOS43MS03LjIyLTE5LjcxLTIwLjk5VjMuNzZ6Ii8+DQoJPHBhdGggY2xhc3M9InN0MCIgZD0iTTE4My40MywzLjc2aDE3LjJsLTE2LjM0LDI5LjA3aDE2LjM0djE0Ljk5aC00MS45OUwxODMuNDMsMy43NnoiLz4NCgk8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMjAwLjg1LDMuNzZoNDUuNDF2MTVoLTEzLjgzdjI5LjA3aC0xNy43NVYxOC43NmgtMTMuODNWMy43NnoiLz4NCgk8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMjUyLjU1LDMuNzZoMTYuNTN2MjUuMjJjMCwzLjQ5LDEuMjksNC40NywzLjA2LDQuNDdjMS45NiwwLDIuODgtMC45OCwyLjg4LTQuNDdWMy43NmgxNy43NXYyMy42OQ0KCQljMCwxMy41My01Ljk0LDIwLjk5LTIwLjUsMjAuOTljLTEzLjQsMC0xOS43MS03LjIyLTE5LjcxLTIwLjk5VjMuNzZ6Ii8+DQoJPHBhdGggY2xhc3M9InN0MCIgZD0iTTMxNy40Nyw0Ny44M2gtMTcuNzVWMy43NmgxOS40NmMxNC42OSwwLDIxLjExLDYuNTUsMjEuMTEsMTYuMjJjMCwzLjkyLTEuNDEsNy4yOC0zLjkyLDkuOTFsNi4zLDE3LjkzaC0xOS42NQ0KCQlsLTUuNTctMTkuMTZWNDcuODN6IE0zMTcuOTYsMTguMTVoLTAuNDl2OWgwLjU1YzMsMCw0LjUzLTEuODQsNC41My00LjUzQzMyMi41NSwxOS45OCwzMjEuMDIsMTguMTUsMzE3Ljk2LDE4LjE1eiIvPg0KCTxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik0zNzgsMy43NnYxNWgtMTIuMzZ2MTQuMDhIMzc4djE0Ljk5aC0zMC4xMVYzLjc2SDM3OHogTTM2Ni42MSwyNS43NGMwLTIuNTcsMi4xNC00LjY1LDQuNjUtNC42NQ0KCQljMi42MywwLDQuNzEsMi4wOCw0LjcxLDQuNjVjMCwyLjYzLTIuMDgsNC43MS00LjcxLDQuNzFDMzY4Ljc1LDMwLjQ1LDM2Ni42MSwyOC4zNywzNjYuNjEsMjUuNzR6Ii8+DQo8L2c+DQo8L3N2Zz4NCg==" alt="MOULTURE" class="brand-logo" />
           </div>
           <nav class="site-nav" aria-label="Разделы сайта">
-            <a class="nav-link" href="tasks.html">Задачи</a>
-            <a class="nav-link" href="plan.html">Эфир</a>
-            <a class="nav-link" href="news.html">Новость</a>
-            <button type="button" class="nav-link" data-section="quiz">Викторина</button>
-            <button type="button" class="nav-link" data-section="gamequiz">Игроквиз</button>
-            <button type="button" class="nav-link" data-section="credits">Титры</button>
-            <button type="button" class="nav-link" data-section="finance">Финансы</button>
-            <button type="button" class="nav-link" data-section="analytics">Аналитика</button>
+            <a class="nav-link" href="tasks.html" data-label="Задачи">Задачи</a>
+            <a class="nav-link" href="plan.html" data-label="Эфир">Эфир</a>
+            <a class="nav-link" href="news.html" data-label="Новость">Новость</a>
+            <button type="button" class="nav-link" data-section="quiz" data-label="Викторина">Викторина</button>
+            <button type="button" class="nav-link" data-section="gamequiz" data-label="Игроквиз">Игроквиз</button>
+            <button type="button" class="nav-link" data-section="credits" data-label="Титры">Титры</button>
+            <button type="button" class="nav-link" data-section="finance" data-label="Финансы">Финансы</button>
+            <button type="button" class="nav-link" data-section="analytics" data-label="Аналитика">Аналитика</button>
           </nav>
         </div>
         <div class="header-right">
