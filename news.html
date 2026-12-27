@@ -1316,6 +1316,7 @@
           '</div>';
         }).join('');
 
+        const results = post.results || {};
         const bk = results.backup;
         if (bk) {
           const bkEx = bk.extra || {};
@@ -1327,6 +1328,18 @@
             (bkOk
               ? '<div class="muted" style="margin-top:4px;word-break:break-all;">' + esc(bkEx.folder || '') + (bkFiles ? '<br>Файлы: ' + esc(bkFiles) : '') + '</div>'
               : '<div class="res-err">' + esc(bk.error || bkEx.note || 'Не удалось сохранить бэкап') + '</div>') +
+          '</div>';
+        }
+        const ta = results.tasks_archive;
+        if (ta) {
+          const taEx = ta.extra || {};
+          const taOk = ta.status === 'ok';
+          box.innerHTML += '<div class="res-card">' +
+            '<div class="res-head"><span>Задачи → Архив</span>' +
+            '<span class="' + (taOk ? 'st-ok' : 'st-err') + '">' + (taOk ? 'В архиве ✓' : 'Ошибка синхронизации') + '</span></div>' +
+            (taOk
+              ? '<div class="muted" style="margin-top:4px;">' + esc(taEx.note || 'Задача «Новость» за сегодня перенесена в архив') + '</div>'
+              : '<div class="res-err">' + esc(ta.error || 'Не удалось перенести задачу в архив') + '</div>') +
           '</div>';
         }
       }
