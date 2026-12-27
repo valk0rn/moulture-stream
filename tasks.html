@@ -159,30 +159,47 @@ font-display: swap;
       margin: 0 auto;
       padding: 20px 20px 64px;
     }
-    @media (min-width: 901px) {
-      .admin-header-inner {
-        height: 64px;
-        min-height: 64px;
-        padding: 0 20px;
-        flex-wrap: nowrap;
-      }
-      .admin-header-left {
-        flex-wrap: nowrap;
-      }
-      .admin-site-nav {
-        flex-wrap: nowrap;
-      }
-      .admin-header-right {
-        flex-wrap: nowrap;
-        flex-shrink: 0;
-        height: 36px;
-      }
-    }
+    
     @media (max-width: 640px) {
       .admin-header-inner { padding: 12px 14px; gap: 12px; }
       .admin-header-left { gap: 14px; width: 100%; justify-content: space-between; }
       .admin-site-nav { gap: 14px; width: 100%; }
       .admin-nav-link { font-size: 0.8125rem; padding: 6px 0; }
+    @media (min-width: 1120px) {
+      .admin-header-inner {
+        height: 64px;
+        min-height: 64px;
+        padding: 0 20px;
+        gap: 12px;
+        flex-wrap: nowrap;
+      }
+      .admin-header-left {
+        gap: 16px;
+        flex-wrap: nowrap;
+        min-width: 0;
+      }
+      .admin-site-nav {
+        gap: 12px;
+        flex-wrap: nowrap;
+      }
+      .admin-nav-link {
+        font-size: 0.9rem;
+      }
+      .admin-header-right {
+        gap: 6px;
+        flex-wrap: nowrap;
+        flex-shrink: 0;
+        height: 36px;
+      }
+      .admin-btn-secondary {
+        padding-left: 10px;
+        padding-right: 10px;
+      }
+      .admin-btn-ghost {
+        padding-left: 8px;
+        padding-right: 8px;
+      }
+    }
       .admin-subbar-inner { padding: 8px 14px; }
       .tasks-main { padding: 16px 14px 48px; }
     }
