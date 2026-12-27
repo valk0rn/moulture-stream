@@ -93,7 +93,7 @@
       background: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(0, 117, 88, 0.08), transparent 65%);
     }
 
-    button, input, textarea, select {
+    button, select {
       font-family: var(--font-body);
     }
 
@@ -435,9 +435,10 @@
       border: 1px solid var(--border-strong);
       border-radius: 9px;
       color: var(--text);
-      font-size: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14.5px;
       font-weight: 400;
-      line-height: 1.5;
+      line-height: 1.55;
       padding: 10px 12px;
       outline: none;
       transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease), background-color 160ms var(--ease);
@@ -680,6 +681,8 @@
     .hist-item:last-child { margin-bottom: 0; }
 
     .hist-text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-weight: 400;
       color: var(--text);
       margin: 4px 0 8px;
       white-space: pre-line;
@@ -743,6 +746,59 @@
     .srv-url-row.open { display: flex; }
   
     
+    
+    .wysiwyg-editor {
+      width: 100%;
+      min-height: 165px;
+      max-height: 520px;
+      overflow-y: auto;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14.5px;
+      font-weight: 400;
+      line-height: 1.55;
+      padding: 10px 12px;
+      outline: none;
+      white-space: pre-wrap;
+      word-break: break-word;
+      transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease), background-color 160ms var(--ease);
+    }
+    .wysiwyg-editor:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .wysiwyg-editor:empty::before {
+      content: attr(data-placeholder);
+      color: var(--muted);
+      opacity: 0.72;
+      pointer-events: none;
+    }
+    .wysiwyg-editor b, .wysiwyg-editor strong { font-weight: 700; }
+    .wysiwyg-editor i, .wysiwyg-editor em { font-style: italic; }
+    .wysiwyg-editor s, .wysiwyg-editor del, .wysiwyg-editor strike { text-decoration: line-through; }
+    .wysiwyg-editor u { text-decoration: underline; }
+    .wysiwyg-editor a {
+      color: var(--emerald);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .wysiwyg-editor blockquote {
+      margin: 6px 0;
+      padding: 4px 10px;
+      border-left: 3px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 0 6px 6px 0;
+    }
+    .fmt-spacer { flex: 1 1 auto; }
+    .btn.is-active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
     .vk-video-box {
       display: none;
       margin-top: 12px;
@@ -928,15 +984,19 @@
           </div>
 
           <div>
-            <label class="field-label" for="baseText">Общий текст (поддерживает HTML для телеграма и MAX; для ВК и X теги очистятся сами)</label>
+            <label class="field-label" for="baseTextEditor">Общий текст (визуальный редактор → в телеграм и MAX уходит HTML, в ВК и X — чистый текст)</label>
             <div class="fmt-bar">
-              <button type="button" class="btn btn-sm" data-wrap="b"><b>B</b></button>
-              <button type="button" class="btn btn-sm" data-wrap="i"><i>I</i></button>
-              <button type="button" class="btn btn-sm" data-wrap="s"><s>S</s></button>
-              <button type="button" class="btn btn-sm" data-wrap="blockquote">Цитата</button>
-              <button type="button" class="btn btn-sm" id="insertLinkBtn">Ссылка &lt;a&gt;</button>
+              <button type="button" class="btn btn-sm" data-cmd="bold" title="Жирный (Ctrl+B)"><b>B</b></button>
+              <button type="button" class="btn btn-sm" data-cmd="italic" title="Курсив (Ctrl+I)"><i>I</i></button>
+              <button type="button" class="btn btn-sm" data-cmd="strikeThrough" title="Зачёркнутый"><s>S</s></button>
+              <button type="button" class="btn btn-sm" data-cmd="blockquote" title="Цитата">Цитата</button>
+              <button type="button" class="btn btn-sm" id="insertLinkBtn" title="Вставить ссылку (Ctrl+K)">Ссылка</button>
+              <button type="button" class="btn btn-sm" id="clearFmtBtn" title="Убрать форматирование с выделенного текста">Очистить стиль</button>
+              <span class="fmt-spacer"></span>
+              <button type="button" class="btn btn-sm" id="toggleHtmlModeBtn" title="Показать или править сырой HTML">HTML</button>
             </div>
-            <textarea id="baseText" placeholder="Текст новости..."></textarea>
+            <div id="baseTextEditor" class="wysiwyg-editor" contenteditable="true" spellcheck="true" data-placeholder="Набери или вставь текст новости... Можно вставлять и готовый HTML — он сразу отобразится красиво."></div>
+            <textarea id="baseText" placeholder="Текст новости (HTML)..." style="display:none;"></textarea>
           </div>
 
           <div style="margin-top:14px;">
@@ -948,19 +1008,19 @@
             <label class="field-label">Медиафайлы (фото до 12 шт. или видео .mp4 / .mov — загружаются на диск один раз)</label>
             <div id="dropzone" class="dropzone">
               <div>Перетащи сюда фото или видео .mp4 либо нажми для выбора файла</div>
-              <div class="muted" style="margin-top:4px;">Telegram до 2 ГБ · X до 512 МБ · MAX до 250 МБ · ВК Видео</div>
+              <div class="muted" style="margin-top:4px;">Telegram до 2 ГБ · X до 512 МБ · MAX до 250 МБ · VK Видео</div>
               <input type="file" id="fileInput" multiple accept="image/*,video/mp4,video/quicktime,.mp4,.mov,.mkv,.webm" style="display:none;" />
             </div>
             <div id="mediaList" class="media-list"></div>
           <div id="vkVideoBox" class="vk-video-box">
-            <label class="field-label" for="vkVideoTitle">Заголовок для ВК Видео (сначала ролик сохранится в ВК Видео с этим названием, затем ссылка пойдёт на стену и в канал ВК)</label>
+            <label class="field-label" for="vkVideoTitle">Заголовок для VK Видео (сначала ролик сохранится в VK Видео с этим названием, затем ссылка пойдёт на стену и в канал VK)</label>
             <input type="text" id="vkVideoTitle" maxlength="120" placeholder="Например: Аниме «Название» — трейлер [Рус. субтитры]" />
             <div class="vk-video-row">
-              <button type="button" id="uploadVkVideoBtn" class="btn btn-sm btn-primary">1. Сначала залить в ВК Видео</button>
+              <button type="button" id="uploadVkVideoBtn" class="btn btn-sm btn-primary">1. Сначала залить в VK Видео</button>
               <span id="vkVideoHint" class="muted">Можно залить заранее и проверить ссылку, либо просто нажать «Опубликовать» — сервер сделает это по шагам сам.</span>
             </div>
             <div id="vkVideoReady" class="vk-video-ready">
-              <span>Сохранено в ВК Видео: <a id="vkVideoLink" href="#" target="_blank" rel="noopener"></a></span>
+              <span>Сохранено в VK Видео: <a id="vkVideoLink" href="#" target="_blank" rel="noopener"></a></span>
               <button type="button" id="copyVkVideoBtn" class="btn btn-sm">Скопировать ссылку</button>
             </div>
           </div>
@@ -995,7 +1055,7 @@
         <section class="card">
           <h2 class="card-title">Статус публикации</h2>
           <div id="currentResults" class="res-list">
-            <div class="muted">Здесь появятся статусы, ссылки на вышедшие посты, ссылка на ВК Видео и кнопки «Повторить» для каждой площадки.</div>
+            <div class="muted">Здесь появятся статусы, ссылки на вышедшие посты, ссылка на VK Видео и кнопки «Повторить» для каждой площадки.</div>
           </div>
         </section>
 
@@ -1023,8 +1083,8 @@
 
       const PLATFORMS = [
         { id: 'telegram', label: 'Телеграм-канал', hint: 'MTProto (до 2 ГБ), HTML' },
-        { id: 'vk_wall', label: 'Сообщество ВК + ВК Видео', hint: 'video.save + wall.post' },
-        { id: 'vk_channel', label: 'Канал ВК (фолбэк)', hint: 'Готовый текст + ссылка на ВК Видео' },
+        { id: 'vk_wall', label: 'Сообщество VK + VK Видео', hint: 'video.save + wall.post' },
+        { id: 'vk_channel', label: 'Канал VK (фолбэк)', hint: 'Готовый текст + ссылка на VK Видео' },
         { id: 'max', label: 'MAX', hint: 'MAX Bot API (видео до 250 МБ)' },
         { id: 'x', label: 'X (@otakuru)', hint: 'Один пост: текст + видео/фото' }
       ];
@@ -1186,7 +1246,7 @@
         }
         const upBtn = $('uploadVkVideoBtn');
         if (upBtn) {
-          upBtn.textContent = state.vkVideoUrl ? 'Перезалить в ВК Видео' : '1. Сначала залить в ВК Видео';
+          upBtn.textContent = state.vkVideoUrl ? 'Перезалить в VK Видео' : '1. Сначала залить в VK Видео';
         }
       }
 
@@ -1234,12 +1294,12 @@
             actions.push('<a href="' + esc(r.post_url) + '" target="_blank" rel="noopener">Открыть пост ↗</a>');
           }
           if (pid === 'vk_wall' && post.vk_video_url) {
-            actions.push('<a href="' + esc(post.vk_video_url) + '" target="_blank" rel="noopener">ВК Видео ↗</a>');
-            actions.push('<button type="button" class="btn btn-sm" data-copy-text="' + esc(post.vk_video_url) + '">Скопировать ссылку ВК Видео</button>');
+            actions.push('<a href="' + esc(post.vk_video_url) + '" target="_blank" rel="noopener">VK Видео ↗</a>');
+            actions.push('<button type="button" class="btn btn-sm" data-copy-text="' + esc(post.vk_video_url) + '">Скопировать ссылку VK Видео</button>');
           }
           if (pid === 'vk_channel' && r.extra && r.extra.copy_text) {
             actions.push('<button type="button" class="btn btn-sm btn-primary" data-copy-text="' + esc(r.extra.copy_text) + '">Скопировать текст + видео</button>');
-            if (r.post_url) actions.push('<a href="' + esc(r.post_url) + '" target="_blank" rel="noopener">Открыть канал ВК ↗</a>');
+            if (r.post_url) actions.push('<a href="' + esc(r.post_url) + '" target="_blank" rel="noopener">Открыть канал VK ↗</a>');
             if (r.status !== 'ok') actions.push('<button type="button" class="btn btn-sm" data-vkch-done="' + esc(post.id) + '">Отметить опубликованным</button>');
           }
           if (pid === 'x' && r.status === 'ok' && r.extra && r.extra.manual_reply_source) {
@@ -1255,6 +1315,20 @@
             (actions.length ? '<div class="res-actions">' + actions.join('') + '</div>' : '') +
           '</div>';
         }).join('');
+
+        const bk = results.backup;
+        if (bk) {
+          const bkEx = bk.extra || {};
+          const bkOk = bk.status === 'ok';
+          const bkFiles = (bkEx.files || []).join(', ');
+          box.innerHTML += '<div class="res-card">' +
+            '<div class="res-head"><span>Бэкап на Google Диск</span>' +
+            '<span class="' + (bkOk ? 'st-ok' : 'st-err') + '">' + (bkOk ? 'Сохранено ✓' : 'Ошибка бэкапа') + '</span></div>' +
+            (bkOk
+              ? '<div class="muted" style="margin-top:4px;word-break:break-all;">' + esc(bkEx.folder || '') + (bkFiles ? '<br>Файлы: ' + esc(bkFiles) : '') + '</div>'
+              : '<div class="res-err">' + esc(bk.error || bkEx.note || 'Не удалось сохранить бэкап') + '</div>') +
+          '</div>';
+        }
       }
 
       function renderHistory(items) {
@@ -1279,7 +1353,7 @@
           }).join('');
 
           const vkv = post.vk_video_url
-            ? '<div style="margin-top:6px;"><a href="' + esc(post.vk_video_url) + '" target="_blank" rel="noopener" style="color:var(--accent);font-size:12px;text-decoration:none;">🎬 ВК Видео: ' + esc(post.vk_video_url) + '</a></div>'
+            ? '<div style="margin-top:6px;"><a href="' + esc(post.vk_video_url) + '" target="_blank" rel="noopener" style="color:var(--accent);font-size:12px;text-decoration:none;">🎬 VK Видео: ' + esc(post.vk_video_url) + '</a></div>'
             : '';
 
           return '<div class="hist-item">' +
@@ -1317,13 +1391,13 @@
           }
           const title = ($('vkVideoTitle') ? $('vkVideoTitle').value.trim() : '');
           if (!title) {
-            showToast('Укажи заголовок для ВК Видео');
+            showToast('Укажи заголовок для VK Видео');
             if ($('vkVideoTitle')) $('vkVideoTitle').focus();
             return;
           }
           const btn = $('uploadVkVideoBtn');
           btn.disabled = true;
-          btn.textContent = 'Заливаю в ВК Видео...';
+          btn.textContent = 'Заливаю в VK Видео...';
           try {
             const res = await fetch(state.serverUrl + '/api/vk/upload-video', {
               method: 'POST',
@@ -1335,13 +1409,13 @@
               }),
             });
             const data = await res.json();
-            if (!res.ok || !data.ok) throw new Error(data.detail || 'Ошибка загрузки в ВК Видео');
+            if (!res.ok || !data.ok) throw new Error(data.detail || 'Ошибка загрузки в VK Видео');
             state.vkVideoUrl = data.vk_video_url || '';
             state.vkVideoAttachment = data.vk_video_attachment || '';
             syncVkVideoUI();
-            showToast('Видео сохранено в ВК Видео');
+            showToast('Видео сохранено в VK Видео');
           } catch (err) {
-            showToast('ВК Видео: ' + err.message);
+            showToast('VK Видео: ' + err.message);
           } finally {
             btn.disabled = false;
             syncVkVideoUI();
@@ -1351,7 +1425,7 @@
 
       if ($('copyVkVideoBtn')) {
         $('copyVkVideoBtn').addEventListener('click', () => {
-          if (state.vkVideoUrl) copyText(state.vkVideoUrl, 'Ссылка на ВК Видео скопирована');
+          if (state.vkVideoUrl) copyText(state.vkVideoUrl, 'Ссылка на VK Видео скопирована');
         });
       }
 
@@ -1491,27 +1565,236 @@
         renderPreviewEditor();
       });
 
-      document.querySelectorAll('[data-wrap]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const tag = btn.getAttribute('data-wrap');
+      // === WYSIWYG <-> Clean Telegram/MAX HTML Engine ===
+      let htmlSourceMode = false;
+
+      function escapeHtmlText(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function escapeAttr(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function serializeNodeToCleanHtml(node) {
+        if (node.nodeType === Node.TEXT_NODE) {
+          return escapeHtmlText(node.nodeValue.replace(/\u00a0/g, ' '));
+        }
+        if (node.nodeType !== Node.ELEMENT_NODE) return '';
+
+        const tag = node.tagName.toLowerCase();
+        if (tag === 'br') return '\n';
+
+        let inner = '';
+        for (const ch of node.childNodes) inner += serializeNodeToCleanHtml(ch);
+
+        if (tag === 'b' || tag === 'strong') return inner ? ('<b>' + inner + '</b>') : '';
+        if (tag === 'i' || tag === 'em') return inner ? ('<i>' + inner + '</i>') : '';
+        if (tag === 's' || tag === 'strike' || tag === 'del') return inner ? ('<s>' + inner + '</s>') : '';
+        if (tag === 'u' || tag === 'ins') return inner ? ('<u>' + inner + '</u>') : '';
+        if (tag === 'code') return inner ? ('<code>' + inner + '</code>') : '';
+        if (tag === 'pre') return inner ? ('<pre>' + inner + '</pre>') : '';
+        if (tag === 'blockquote') {
+          const trimmed = inner.replace(/^\n+|\n+$/g, '');
+          return trimmed ? ('\n<blockquote>' + trimmed + '</blockquote>\n') : '';
+        }
+        if (tag === 'a') {
+          const href = (node.getAttribute('href') || '').trim();
+          if (!href) return inner;
+          const label = inner.trim() || escapeHtmlText(href);
+          return '<a href="' + escapeAttr(href) + '">' + label + '</a>';
+        }
+        if (tag === 'div' || tag === 'p' || tag === 'li') {
+          return '\n' + inner.replace(/\n$/, '');
+        }
+        const st = node.style || {};
+        let out = inner;
+        if (st.fontWeight === 'bold' || parseInt(st.fontWeight, 10) >= 600) out = out ? ('<b>' + out + '</b>') : '';
+        if (st.fontStyle === 'italic') out = out ? ('<i>' + out + '</i>') : '';
+        if ((st.textDecoration || '').includes('line-through')) out = out ? ('<s>' + out + '</s>') : '';
+        return out;
+      }
+
+      function editorToCleanHtml(rootEl) {
+        let raw = '';
+        for (const ch of rootEl.childNodes) {
+          raw += serializeNodeToCleanHtml(ch);
+        }
+        return raw
+          .replace(/\r\n/g, '\n')
+          .replace(/^\n+/, '')
+          .replace(/\n{3,}/g, '\n\n')
+          .replace(/[ \t]+\n/g, '\n')
+          .trim();
+      }
+
+      function cleanHtmlToEditorFragment(cleanHtml) {
+        const safe = String(cleanHtml || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+        const tmp = document.createElement('div');
+        tmp.innerHTML = safe.replace(/\n/g, '<br>');
+        const clean = editorToCleanHtml(tmp);
+        return clean.replace(/\n/g, '<br>');
+      }
+
+      function syncFromEditor() {
+        const ed = $('baseTextEditor');
+        $('baseText').value = editorToCleanHtml(ed);
+        recomputeAutoTexts();
+      }
+
+      function syncToEditor(htmlVal) {
+        const ed = $('baseTextEditor');
+        if (ed) ed.innerHTML = cleanHtmlToEditorFragment(htmlVal || '');
+      }
+
+      function applyWysiwygCommand(cmd) {
+        if (htmlSourceMode) {
           const ta = $('baseText');
+          const map = { bold: 'b', italic: 'i', strikeThrough: 's', blockquote: 'blockquote' };
+          const tag = map[cmd] || 'b';
           const s = ta.selectionStart, e = ta.selectionEnd;
           const sel = ta.value.slice(s, e) || 'текст';
           ta.setRangeText('<' + tag + '>' + sel + '</' + tag + '>', s, e, 'end');
           ta.focus();
+          syncToEditor(ta.value);
           recomputeAutoTexts();
-        });
+          return;
+        }
+        const ed = $('baseTextEditor');
+        ed.focus();
+        if (cmd === 'blockquote') {
+          const sel = window.getSelection();
+          if (!sel || !sel.rangeCount) return;
+          let node = sel.anchorNode;
+          let bq = null;
+          while (node && node !== ed) {
+            if (node.nodeType === 1 && node.tagName.toLowerCase() === 'blockquote') { bq = node; break; }
+            node = node.parentNode;
+          }
+          if (bq) {
+            const frag = document.createDocumentFragment();
+            while (bq.firstChild) frag.appendChild(bq.firstChild);
+            bq.parentNode.replaceChild(frag, bq);
+          } else {
+            const range = sel.getRangeAt(0);
+            const selectedText = range.toString();
+            const el = document.createElement('blockquote');
+            if (selectedText) {
+              el.appendChild(range.extractContents());
+            } else {
+              el.textContent = 'Цитата';
+            }
+            range.insertNode(el);
+            const after = document.createTextNode('\n');
+            el.parentNode.insertBefore(after, el.nextSibling);
+          }
+          syncFromEditor();
+          return;
+        }
+        document.execCommand(cmd, false, null);
+        syncFromEditor();
+      }
+
+      document.querySelectorAll('[data-cmd]').forEach(btn => {
+        btn.addEventListener('mousedown', e => e.preventDefault());
+        btn.addEventListener('click', () => applyWysiwygCommand(btn.getAttribute('data-cmd')));
       });
 
+      $('insertLinkBtn').addEventListener('mousedown', e => e.preventDefault());
       $('insertLinkBtn').addEventListener('click', () => {
         const url = prompt('Вставь URL ссылки:', 'https://');
-        if (!url) return;
-        const ta = $('baseText');
-        const s = ta.selectionStart, e = ta.selectionEnd;
-        const sel = ta.value.slice(s, e) || 'ссылка';
-        ta.setRangeText('<a href="' + url.trim() + '">' + sel + '</a>', s, e, 'end');
-        ta.focus();
-        recomputeAutoTexts();
+        if (!url || !url.trim()) return;
+        const cleanUrl = url.trim();
+        if (htmlSourceMode) {
+          const ta = $('baseText');
+          const s = ta.selectionStart, e = ta.selectionEnd;
+          const sel = ta.value.slice(s, e) || 'Видео';
+          ta.setRangeText('<a href="' + cleanUrl + '">' + sel + '</a>', s, e, 'end');
+          ta.focus();
+          syncToEditor(ta.value);
+          recomputeAutoTexts();
+          return;
+        }
+        const ed = $('baseTextEditor');
+        ed.focus();
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount && !sel.isCollapsed) {
+          document.execCommand('createLink', false, cleanUrl);
+        } else {
+          const label = prompt('Текст ссылки:', 'Видео') || cleanUrl;
+          const a = document.createElement('a');
+          a.href = cleanUrl;
+          a.textContent = label;
+          const range = sel && sel.rangeCount ? sel.getRangeAt(0) : null;
+          if (range && ed.contains(range.commonAncestorContainer)) {
+            range.insertNode(a);
+            range.setStartAfter(a);
+            range.collapse(true);
+            sel.removeAllRanges();
+            sel.addRange(range);
+          } else {
+            ed.appendChild(a);
+          }
+        }
+        syncFromEditor();
+      });
+
+      $('clearFmtBtn').addEventListener('mousedown', e => e.preventDefault());
+      $('clearFmtBtn').addEventListener('click', () => {
+        if (htmlSourceMode) return;
+        const ed = $('baseTextEditor');
+        ed.focus();
+        document.execCommand('removeFormat', false, null);
+        document.execCommand('unlink', false, null);
+        syncFromEditor();
+      });
+
+      $('toggleHtmlModeBtn').addEventListener('click', () => {
+        htmlSourceMode = !htmlSourceMode;
+        $('toggleHtmlModeBtn').classList.toggle('is-active', htmlSourceMode);
+        if (htmlSourceMode) {
+          $('baseText').value = editorToCleanHtml($('baseTextEditor'));
+          $('baseTextEditor').style.display = 'none';
+          $('baseText').style.display = 'block';
+          $('baseText').focus();
+        } else {
+          syncToEditor($('baseText').value);
+          $('baseText').style.display = 'none';
+          $('baseTextEditor').style.display = 'block';
+          $('baseTextEditor').focus();
+          syncFromEditor();
+        }
+      });
+
+      $('baseTextEditor').addEventListener('input', syncFromEditor);
+      $('baseTextEditor').addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          $('insertLinkBtn').click();
+        }
+      });
+      $('baseTextEditor').addEventListener('paste', (e) => {
+        e.preventDefault();
+        const cd = e.clipboardData || window.clipboardData;
+        const pastedHtml = cd.getData('text/html');
+        const pastedText = cd.getData('text/plain') || '';
+
+        let cleanHtml = '';
+        if (/<\/?(?:b|strong|i|em|s|u|a|blockquote|code)\b[^>]*>/i.test(pastedText)) {
+          const tmp = document.createElement('div');
+          tmp.innerHTML = pastedText.replace(/\r\n/g, '\n').replace(/\n/g, '<br>');
+          cleanHtml = editorToCleanHtml(tmp);
+        } else if (pastedHtml) {
+          const tmp = document.createElement('div');
+          tmp.innerHTML = pastedHtml;
+          tmp.querySelectorAll('style,script,meta,link').forEach(el => el.remove());
+          cleanHtml = editorToCleanHtml(tmp);
+        } else {
+          cleanHtml = escapeHtmlText(pastedText.replace(/\r\n/g, '\n'));
+        }
+
+        document.execCommand('insertHTML', false, cleanHtml.replace(/\n/g, '<br>'));
+        syncFromEditor();
       });
 
       const dz = $('dropzone');
@@ -1525,6 +1808,7 @@
       $('refreshHistoryBtn').addEventListener('click', loadHistory);
       $('clearFormBtn').addEventListener('click', () => {
         $('baseText').value = '';
+        if ($('baseTextEditor')) $('baseTextEditor').innerHTML = '';
         $('sourceUrl').value = '';
         state.manualTexts = {};
         state.mediaBatchId = '';
@@ -1569,7 +1853,7 @@
           const pid = vkDone.getAttribute('data-vkch-done');
           const res = await fetch(state.serverUrl + '/api/posts/' + encodeURIComponent(pid) + '/vk-channel-done', { method: 'POST' });
           const data = await res.json();
-          if (data.ok && data.post) { state.currentPost = data.post; renderPostResults(data.post); loadHistory(); showToast('Канал ВК отмечен'); }
+          if (data.ok && data.post) { state.currentPost = data.post; renderPostResults(data.post); loadHistory(); showToast('Канал VK отмечен'); }
         }
       });
 
