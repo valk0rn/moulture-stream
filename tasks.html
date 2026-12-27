@@ -954,7 +954,33 @@ html[data-theme="light"] #filterBar{border:1px solid rgba(17,10,56,0.20)}
   .fade-in{transition:none !important;animation:none !important;transform:none !important}
 }
 
-</style>
+
+    .cal-drag-item { cursor: grab; }
+    .cal-drag-ghost {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0.92;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      transform: scale(1.03);
+      border-radius: 6px;
+    }
+    body.cal-is-dragging, body.cal-is-dragging * {
+      cursor: grabbing !important;
+      user-select: none !important;
+    }
+    .cal-drag-item:active { cursor: grabbing; }
+    .cal-drag-item.is-dragging { opacity: 0.4 !important; }
+    .cal-drop-cell.is-drag-over {
+      outline: 2px dashed #10b981 !important;
+      outline-offset: -2px;
+      background-color: rgba(16, 185, 129, 0.16) !important;
+    }
+    html[data-theme="light"] .cal-drop-cell.is-drag-over {
+      outline-color: #059669 !important;
+      background-color: rgba(16, 185, 129, 0.14) !important;
+    }
+  </style>
 </head>
 <body class="min-h-screen text-white antialiased selection:bg-[#008b68]/40 selection:text-[#6ee7b7]">
   <!-- Top Header -->
@@ -3803,7 +3829,7 @@ html[data-theme="light"] #filterBar{border:1px solid rgba(17,10,56,0.20)}
           const dayTasks = isInMonth ? (byDate[dateIso] || []) : [];
 
           cellsHtml +=
-            '<div class="min-h-[108px] p-2 border-r border-b border-white/10 flex flex-col gap-1.5 ' +
+            '<div ' + (isInMonth ? ('data-cal-drop-date="' + dateIso + '" ') : '') + 'class="' + (isInMonth ? 'cal-drop-cell ' : '') + 'min-h-[108px] p-2 border-r border-b border-white/10 flex flex-col gap-1.5 ' +
               (!isInMonth ? 'bg-[#07012b]/70 opacity-40' : (isWeekend ? 'bg-[#0b033b]/80' : 'bg-[#11064a]/85')) +
             '">' +
               '<div class="flex items-center justify-between">' +
@@ -3825,7 +3851,7 @@ html[data-theme="light"] #filterBar{border:1px solid rgba(17,10,56,0.20)}
                     ? (isSel ? 'bg-[#23131a] border-[#6b3042] text-[#c7d2fe]' : 'bg-[#170e13] border-[#331a22] text-[#c7d2fe]/80 hover:border-[#4c2432]')
                     : ((isSel ? 'bg-slate-900 text-[#c7d2fe] ' : (isDone ? 'bg-slate-950/70 text-slate-400 line-through ' : 'bg-slate-950/85 text-[#c7d2fe]/80 ')) + getAuthorBorder(t, isSel))) + opacityCls;
                   return (
-                    '<button type="button" data-select-task="' + esc(t.id) + '" title="' + esc(t.title + ' · ' + t.status + ' · ' + shortAuthor(t.assignee)) + '" class="w-full text-left px-1.5 py-1 rounded-md border text-[11px] leading-tight transition-colors flex items-start gap-1.5 ' + calCls + '">' +
+                    '<button type="button" data-cal-drag-task="' + esc(t.id) + '" data-select-task="' + esc(t.id) + '" title="' + esc(t.title + ' · ' + t.status + ' · ' + shortAuthor(t.assignee) + ' (можно перетащить на другой день)') + '" class="cal-drag-item w-full text-left px-1.5 py-1 rounded-md border text-[11px] leading-tight transition-colors flex items-start gap-1.5 ' + calCls + '">' +
                       '<span class="w-1.5 h-1.5 rounded-full mt-1 shrink-0 ' + (isBlocked ? 'bg-rose-400 animate-pulse' : (overdue ? 'bg-rose-500/70' : cfg.dot)) + '"></span>' +
                       '<span class="line-clamp-2 break-words">' + esc(compactTitle(t.title)) + '</span>' +
                     '</button>'
@@ -3839,7 +3865,7 @@ html[data-theme="light"] #filterBar{border:1px solid rgba(17,10,56,0.20)}
                   const ruleLabel = src.repeat === 'daily' ? 'ежедневно' : (src.repeat === 'weekly' ? 'еженедельно' : 'ежемесячно');
                   const displayTitle = rep.title || src.title;
                   return (
-                    '<button type="button" data-open-repeat="' + esc(src.id) + '" data-repeat-date="' + rep.date + '" title="' + esc('Повтор (' + ruleLabel + '): ' + displayTitle + '. Кликни, чтобы открыть и отредактировать') + '" class="w-full text-left px-1.5 py-1 rounded-md border border-dashed text-[11px] leading-tight transition-colors flex items-start gap-1.5 bg-slate-950/85 text-[#c7d2fe]/80 ' + getAuthorBorder(src, false) + opacityCls + '">' +
+                    '<button type="button" data-cal-drag-repeat="' + esc(src.id) + '" data-cal-drag-repeat-date="' + rep.date + '" data-open-repeat="' + esc(src.id) + '" data-repeat-date="' + rep.date + '" title="' + esc('Повтор (' + ruleLabel + '): ' + displayTitle + '. Кликни или перетащи на другой день') + '" class="cal-drag-item w-full text-left px-1.5 py-1 rounded-md border border-dashed text-[11px] leading-tight transition-colors flex items-start gap-1.5 bg-slate-950/85 text-[#c7d2fe]/80 ' + getAuthorBorder(src, false) + opacityCls + '">' +
                       '<span class="w-1.5 h-1.5 rounded-full mt-1 shrink-0 ' + cfg.dot + '"></span>' +
                       '<span class="line-clamp-2 break-words"><span class="opacity-70 mr-0.5">↻</span>' + esc(compactTitle(displayTitle)) + '</span>' +
                     '</button>'
@@ -3896,7 +3922,7 @@ html[data-theme="light"] #filterBar{border:1px solid rgba(17,10,56,0.20)}
                     const isSel = t.id === state.selectedTaskId;
                     const isOtherAuthor = t.assignee !== 'Оба' && getTaskAuthorKey(t) !== state.actor;
                     const opacityCls = (!isSel && isOtherAuthor) ? ' opacity-[0.15] blur-[0.75px] hover:opacity-100 hover:blur-none' : '';
-                    return '<button type="button" data-select-task="' + esc(t.id) + '" class="px-2.5 py-1.5 rounded-lg border text-xs flex items-center gap-1.5 transition-colors ' +
+                    return '<button type="button" data-cal-drag-task="' + esc(t.id) + '" data-select-task="' + esc(t.id) + '" title="Кликни или перетащи на день календаря" class="cal-drag-item px-2.5 py-1.5 rounded-lg border text-xs flex items-center gap-1.5 transition-colors ' +
                       (isSel ? 'bg-slate-800 text-[#c7d2fe] ' : 'bg-slate-900 text-[#c7d2fe]/80 ') + getAuthorBorder(t, isSel) + opacityCls +
                       '"><span class="w-1.5 h-1.5 rounded-full ' + cfg.dot + '"></span><span>' + esc(compactTitle(t.title)) + '</span></button>';
                   }).join('') +
@@ -5313,6 +5339,186 @@ html[data-theme="light"] #filterBar{border:1px solid rgba(17,10,56,0.20)}
       } else {
         cleanupLegacyPollsOnce();
       }
+
+      // === Перетаскивание задач между днями в календаре (Pointer Events DnD) ===
+      (function initCalendarDragAndDrop() {
+        const vc = document.getElementById('viewContainer');
+        if (!vc) return;
+
+        let pending = null;   // { el, payload, startX, startY, rect, offsetX, offsetY }
+        let dragging = null;  // { el, payload, ghost, offsetX, offsetY }
+        let activeDropCell = null;
+        let suppressClickUntil = 0;
+
+        function clearDropHighlight() {
+          if (activeDropCell) {
+            activeDropCell.classList.remove('is-drag-over');
+            activeDropCell = null;
+          }
+        }
+
+        function cleanupDrag() {
+          if (dragging) {
+            if (dragging.el) dragging.el.classList.remove('is-dragging');
+            if (dragging.ghost && dragging.ghost.parentNode) dragging.ghost.parentNode.removeChild(dragging.ghost);
+            dragging = null;
+          }
+          pending = null;
+          clearDropHighlight();
+          document.body.classList.remove('cal-is-dragging');
+        }
+
+        // Suppress click immediately after a drag drop so inspector doesn't misfire
+        vc.addEventListener('click', e => {
+          if (Date.now() < suppressClickUntil) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }, true);
+
+        vc.addEventListener('pointerdown', e => {
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          const item = e.target.closest('[data-cal-drag-task], [data-cal-drag-repeat]');
+          if (!item) return;
+          const taskId = item.getAttribute('data-cal-drag-task');
+          const repSrcId = item.getAttribute('data-cal-drag-repeat');
+          const repDate = item.getAttribute('data-cal-drag-repeat-date');
+          let payload = null;
+          if (taskId) {
+            payload = { kind: 'task', taskId: taskId };
+          } else if (repSrcId && repDate) {
+            payload = { kind: 'repeat', srcId: repSrcId, repDate: repDate };
+          } else {
+            return;
+          }
+          const rect = item.getBoundingClientRect();
+          pending = {
+            el: item,
+            payload: payload,
+            startX: e.clientX,
+            startY: e.clientY,
+            rect: rect,
+            offsetX: e.clientX - rect.left,
+            offsetY: e.clientY - rect.top
+          };
+        });
+
+        window.addEventListener('pointermove', e => {
+          if (!pending && !dragging) return;
+          if (pending && !dragging) {
+            const dist = Math.hypot(e.clientX - pending.startX, e.clientY - pending.startY);
+            if (dist < 6) return;
+            const ghost = pending.el.cloneNode(true);
+            ghost.classList.add('cal-drag-ghost');
+            ghost.style.width = pending.rect.width + 'px';
+            ghost.style.left = (e.clientX - pending.offsetX) + 'px';
+            ghost.style.top = (e.clientY - pending.offsetY) + 'px';
+            document.body.appendChild(ghost);
+            pending.el.classList.add('is-dragging');
+            document.body.classList.add('cal-is-dragging');
+            dragging = {
+              el: pending.el,
+              payload: pending.payload,
+              ghost: ghost,
+              offsetX: pending.offsetX,
+              offsetY: pending.offsetY
+            };
+            pending = null;
+          }
+          if (!dragging) return;
+          e.preventDefault();
+          dragging.ghost.style.left = (e.clientX - dragging.offsetX) + 'px';
+          dragging.ghost.style.top = (e.clientY - dragging.offsetY) + 'px';
+
+          const under = document.elementFromPoint(e.clientX, e.clientY);
+          const cell = under ? under.closest('[data-cal-drop-date]') : null;
+          if (cell !== activeDropCell) {
+            clearDropHighlight();
+            if (cell) {
+              activeDropCell = cell;
+              cell.classList.add('is-drag-over');
+            }
+          }
+        }, { passive: false });
+
+        window.addEventListener('pointerup', e => {
+          if (!dragging) {
+            pending = null;
+            return;
+          }
+          const payload = dragging.payload;
+          const under = document.elementFromPoint(e.clientX, e.clientY);
+          const cell = (under ? under.closest('[data-cal-drop-date]') : null) || activeDropCell;
+          const targetIso = cell ? cell.getAttribute('data-cal-drop-date') : '';
+          suppressClickUntil = Date.now() + 280;
+          cleanupDrag();
+          if (!targetIso) return;
+
+          if (payload.kind === 'task') {
+            const task = state.tasks.find(t => t.id === payload.taskId);
+            if (!task || task.date === targetIso) return;
+            updateTaskField(task.id, 'date', targetIso);
+            if (typeof showToast === 'function') {
+              showToast('Перенесено на ' + formatRuDate(targetIso));
+            }
+          } else if (payload.kind === 'repeat') {
+            if (payload.repDate === targetIso) return;
+            const src = state.tasks.find(t => t.id === payload.srcId);
+            if (!src) return;
+            const newId = 't_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+            const freshChecklist = (src.checklist || []).map((c, idx) => ({
+              id: 'c_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1000),
+              text: c.text,
+              done: false,
+              assignee: resolveChecklistItemAssignee(c.text, c.assignee || src.assignee || state.actor),
+              updatedBy: '',
+              updatedAt: ''
+            }));
+            const newTask = {
+              id: newId,
+              title: buildRepeatedTitle(src, payload.repDate),
+              type: src.type,
+              date: targetIso,
+              time: src.time || '',
+              assignee: src.assignee || 'Оба',
+              status: 'В планах',
+              priority: src.priority || 'Средний',
+              notes: '',
+              checklist: freshChecklist,
+              archived: false,
+              createdBy: src.createdBy || state.actor,
+              updatedBy: state.actor,
+              updatedAt: new Date().toISOString(),
+              repeat: '',
+              repeatSourceId: src.id,
+              originalRepeatDate: payload.repDate,
+              isRepeatInstance: true,
+              manuallyEdited: true
+            };
+            markMovedRepeatSlot(src.id, payload.repDate, newId);
+            state.tasks.push(newTask);
+            let syncedPoll = null;
+            if (newTask.type === 'main_stream') {
+              syncedPoll = syncLinkedPollWithStream(newTask, payload.repDate, newTask.title);
+            }
+            saveLocal();
+            renderAll();
+            postToSheet({ action: 'upsert_task', task: newTask, actor: state.actor }, true);
+            if (syncedPoll) {
+              postToSheet({ action: 'upsert_task', task: syncedPoll, actor: state.actor }, true);
+            }
+            if (typeof showToast === 'function') {
+              showToast('Перенесено на ' + formatRuDate(targetIso));
+            }
+          }
+        });
+
+        window.addEventListener('pointercancel', cleanupDrag);
+        window.addEventListener('keydown', e => {
+          if (e.key === 'Escape' && dragging) cleanupDrag();
+        });
+      })();
+
     })();
   </script>
 
