@@ -921,7 +921,31 @@
       }
     }
 
-  </style>
+  
+    /* mobile-termux-polish */
+    @media (max-width: 640px) {
+      .wysiwyg-editor, .field textarea, .field input[type="text"], .field input[type="url"] {
+        font-size: 16px !important;
+      }
+      .fmt-toolbar {
+        gap: 6px;
+      }
+      .fmt-btn {
+        min-height: 36px;
+        padding: 6px 11px;
+        font-size: 13px;
+      }
+      .actions-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .actions-bar .btn {
+        width: 100%;
+        justify-content: center;
+        min-height: 44px;
+      }
+    }
+</style>
 </head>
 <body>
   <header class="site-header">
@@ -1326,7 +1350,7 @@
             '<div class="res-head"><span>Бэкап на Google Диск</span>' +
             '<span class="' + (bkOk ? 'st-ok' : 'st-err') + '">' + (bkOk ? 'Сохранено ✓' : 'Ошибка бэкапа') + '</span></div>' +
             (bkOk
-              ? '<div class="muted" style="margin-top:4px;word-break:break-all;">' + esc(bkEx.folder || '') + (bkFiles ? '<br>Файлы: ' + esc(bkFiles) : '') + '</div>'
+              ? '<div class="muted" style="margin-top:4px;word-break:break-all;">' + esc(bkEx.folder || '') + (bkFiles ? '<br>Файлы: ' + esc(bkFiles) : '') + (bkEx.rclone_status === 'ok' ? '<br><span class="st-ok">Google Диск (rclone): загружено ✓ (' + esc(bkEx.rclone_remote || '') + ')</span>' : (bkEx.rclone_status === 'error' ? '<br><span class="st-err">rclone: ' + esc(bkEx.rclone_error || 'ошибка синхронизации') + '</span>' : '')) + '</div>'
               : '<div class="res-err">' + esc(bk.error || bkEx.note || 'Не удалось сохранить бэкап') + '</div>') +
           '</div>';
         }
@@ -1396,53 +1420,7 @@
           } else if (xBtn) {
             xBtn.style.display = 'none';
           }
-          if ($('uploadVkVideoBtn')) {
-        $('uploadVkVideoBtn').addEventListener('click', async () => {
-          if (!state.mediaBatchId || !state.mediaFiles.some(f => f.kind === 'video')) {
-            showToast('Сначала прикрепи видеофайл');
-            return;
-          }
-          const title = ($('vkVideoTitle') ? $('vkVideoTitle').value.trim() : '');
-          if (!title) {
-            showToast('Укажи заголовок для VK Видео');
-            if ($('vkVideoTitle')) $('vkVideoTitle').focus();
-            return;
-          }
-          const btn = $('uploadVkVideoBtn');
-          btn.disabled = true;
-          btn.textContent = 'Заливаю в VK Видео...';
-          try {
-            const res = await fetch(state.serverUrl + '/api/vk/upload-video', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                media_batch_id: state.mediaBatchId,
-                title,
-                description: state.platformTexts.vk_wall || $('baseText').value || '',
-              }),
-            });
-            const data = await res.json();
-            if (!res.ok || !data.ok) throw new Error(data.detail || 'Ошибка загрузки в VK Видео');
-            state.vkVideoUrl = data.vk_video_url || '';
-            state.vkVideoAttachment = data.vk_video_attachment || '';
-            syncVkVideoUI();
-            showToast('Видео сохранено в VK Видео');
-          } catch (err) {
-            showToast('VK Видео: ' + err.message);
-          } finally {
-            btn.disabled = false;
-            syncVkVideoUI();
-          }
-        });
-      }
-
-      if ($('copyVkVideoBtn')) {
-        $('copyVkVideoBtn').addEventListener('click', () => {
-          if (state.vkVideoUrl) copyText(state.vkVideoUrl, 'Ссылка на VK Видео скопирована');
-        });
-      }
-
-      renderPlatformsGrid();
+          renderPlatformsGrid();
           loadHistory();
         } catch (e) {
           state.serverOnline = false;
@@ -1869,6 +1847,54 @@
           if (data.ok && data.post) { state.currentPost = data.post; renderPostResults(data.post); loadHistory(); showToast('Канал VK отмечен'); }
         }
       });
+
+      if ($('uploadVkVideoBtn')) {
+        $('uploadVkVideoBtn').addEventListener('click', async () => {
+          if (!state.mediaBatchId || !state.mediaFiles.some(f => f.kind === 'video')) {
+            showToast('Сначала прикрепи видеофайл');
+            return;
+          }
+          const title = ($('vkVideoTitle') ? $('vkVideoTitle').value.trim() : '');
+          if (!title) {
+            showToast('Укажи заголовок для VK Видео');
+            if ($('vkVideoTitle')) $('vkVideoTitle').focus();
+            return;
+          }
+          const btn = $('uploadVkVideoBtn');
+          btn.disabled = true;
+          btn.textContent = 'Заливаю в VK Видео...';
+          try {
+            recomputeAutoTexts();
+            const desc = getEffectiveText('vk_wall') || ($('baseText') ? $('baseText').value : '') || '';
+            const res = await fetch(state.serverUrl + '/api/vk/upload-video', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                media_batch_id: state.mediaBatchId,
+                title,
+                description: desc,
+              }),
+            });
+            const data = await res.json();
+            if (!res.ok || !data.ok) throw new Error(data.detail || 'Ошибка загрузки в VK Видео');
+            state.vkVideoUrl = data.vk_video_url || '';
+            state.vkVideoAttachment = data.vk_video_attachment || '';
+            syncVkVideoUI();
+            showToast('Видео сохранено в VK Видео');
+          } catch (err) {
+            showToast('VK Видео: ' + err.message);
+          } finally {
+            btn.disabled = false;
+            syncVkVideoUI();
+          }
+        });
+      }
+
+      if ($('copyVkVideoBtn')) {
+        $('copyVkVideoBtn').addEventListener('click', () => {
+          if (state.vkVideoUrl) copyText(state.vkVideoUrl, 'Ссылка на VK Видео скопирована');
+        });
+      }
 
       renderPlatformsGrid();
       recomputeAutoTexts();
