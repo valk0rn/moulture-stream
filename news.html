@@ -741,6 +741,45 @@
     }
     .srv-url-row.open { display: flex; }
   
+    
+    .vk-video-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+    }
+    .vk-video-box.visible { display: block; }
+    .vk-video-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .vk-video-ready {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      font-size: 12.5px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .vk-video-ready.visible { display: flex; }
+    .vk-video-ready a {
+      color: var(--emerald);
+      font-weight: 700;
+      text-decoration: none;
+      word-break: break-all;
+    }
+    .vk-video-ready a:hover { text-decoration: underline; }
+
     /* === MOULTURE UNIFIED PIXEL-LOCKED HEADER & SCROLLBAR === */
     html {
       overflow-y: scroll !important;
@@ -912,6 +951,18 @@
               <input type="file" id="fileInput" multiple accept="image/*,video/mp4,video/quicktime,.mp4,.mov,.mkv,.webm" style="display:none;" />
             </div>
             <div id="mediaList" class="media-list"></div>
+          <div id="vkVideoBox" class="vk-video-box">
+            <label class="field-label" for="vkVideoTitle">Заголовок для ВК Видео (сначала ролик сохранится в ВК Видео с этим названием, затем ссылка пойдёт на стену и в канал ВК)</label>
+            <input type="text" id="vkVideoTitle" maxlength="120" placeholder="Например: Аниме «Название» — трейлер [Рус. субтитры]" />
+            <div class="vk-video-row">
+              <button type="button" id="uploadVkVideoBtn" class="btn btn-sm btn-primary">1. Сначала залить в ВК Видео</button>
+              <span id="vkVideoHint" class="muted">Можно залить заранее и проверить ссылку, либо просто нажать «Опубликовать» — сервер сделает это по шагам сам.</span>
+            </div>
+            <div id="vkVideoReady" class="vk-video-ready">
+              <span>Сохранено в ВК Видео: <a id="vkVideoLink" href="#" target="_blank" rel="noopener"></a></span>
+              <button type="button" id="copyVkVideoBtn" class="btn btn-sm">Скопировать ссылку</button>
+            </div>
+          </div>
           </div>
         </section>
 
@@ -987,6 +1038,8 @@
         autoTexts: { telegram: '', vk_wall: '', vk_channel: '', max: '', x: '' },
         mediaBatchId: '',
         mediaFiles: [],
+        vkVideoUrl: '',
+        vkVideoAttachment: '',
         currentPost: null
       };
 
@@ -1069,7 +1122,28 @@
         $('previewHint').textContent = (p ? p.label : pid) + (isMod ? ' — отредактировано вручную' : ' — автоконвертация из общего текста');
       }
 
+      function syncVkVideoUI() {
+        const hasVideo = state.mediaFiles.some(f => f.kind === 'video');
+        const box = $('vkVideoBox');
+        if (box) box.classList.toggle('visible', hasVideo);
+        const ready = $('vkVideoReady');
+        const link = $('vkVideoLink');
+        if (ready && link) {
+          const ok = Boolean(hasVideo && state.vkVideoUrl);
+          ready.classList.toggle('visible', ok);
+          if (ok) {
+            link.href = state.vkVideoUrl;
+            link.textContent = state.vkVideoUrl;
+          }
+        }
+        const upBtn = $('uploadVkVideoBtn');
+        if (upBtn) {
+          upBtn.textContent = state.vkVideoUrl ? 'Перезалить в ВК Видео' : '1. Сначала залить в ВК Видео';
+        }
+      }
+
       function renderMediaList() {
+        syncVkVideoUI();
         const wrap = $('mediaList');
         if (!state.mediaFiles.length) {
           wrap.innerHTML = '';
@@ -1187,7 +1261,53 @@
           } else if (xBtn) {
             xBtn.style.display = 'none';
           }
-          renderPlatformsGrid();
+          if ($('uploadVkVideoBtn')) {
+        $('uploadVkVideoBtn').addEventListener('click', async () => {
+          if (!state.mediaBatchId || !state.mediaFiles.some(f => f.kind === 'video')) {
+            showToast('Сначала прикрепи видеофайл');
+            return;
+          }
+          const title = ($('vkVideoTitle') ? $('vkVideoTitle').value.trim() : '');
+          if (!title) {
+            showToast('Укажи заголовок для ВК Видео');
+            if ($('vkVideoTitle')) $('vkVideoTitle').focus();
+            return;
+          }
+          const btn = $('uploadVkVideoBtn');
+          btn.disabled = true;
+          btn.textContent = 'Заливаю в ВК Видео...';
+          try {
+            const res = await fetch(state.serverUrl + '/api/vk/upload-video', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                media_batch_id: state.mediaBatchId,
+                title,
+                description: state.platformTexts.vk_wall || $('baseText').value || '',
+              }),
+            });
+            const data = await res.json();
+            if (!res.ok || !data.ok) throw new Error(data.detail || 'Ошибка загрузки в ВК Видео');
+            state.vkVideoUrl = data.vk_video_url || '';
+            state.vkVideoAttachment = data.vk_video_attachment || '';
+            syncVkVideoUI();
+            showToast('Видео сохранено в ВК Видео');
+          } catch (err) {
+            showToast('ВК Видео: ' + err.message);
+          } finally {
+            btn.disabled = false;
+            syncVkVideoUI();
+          }
+        });
+      }
+
+      if ($('copyVkVideoBtn')) {
+        $('copyVkVideoBtn').addEventListener('click', () => {
+          if (state.vkVideoUrl) copyText(state.vkVideoUrl, 'Ссылка на ВК Видео скопирована');
+        });
+      }
+
+      renderPlatformsGrid();
           loadHistory();
         } catch (e) {
           state.serverOnline = false;
@@ -1222,6 +1342,8 @@
           if (!res.ok || !data.ok) throw new Error(data.detail || 'Ошибка загрузки');
           state.mediaBatchId = data.batch_id;
           state.mediaFiles = data.files || [];
+          state.vkVideoUrl = '';
+          state.vkVideoAttachment = '';
           renderMediaList();
           showToast('Файлы готовы к отправке');
         } catch (e) {
@@ -1256,7 +1378,10 @@
               media_batch_id: state.mediaBatchId,
               platforms: platforms,
               platform_texts: platformTexts,
-              x_auto_reply_link: $('xAutoReplyCb').checked
+              x_auto_reply_link: $('xAutoReplyCb').checked,
+              vk_video_title: ($('vkVideoTitle') ? $('vkVideoTitle').value.trim() : ''),
+              vk_video_url: state.vkVideoUrl || '',
+              vk_video_attachment: state.vkVideoAttachment || ''
             })
           });
           const data = await res.json();
@@ -1356,6 +1481,9 @@
         state.manualTexts = {};
         state.mediaBatchId = '';
         state.mediaFiles = [];
+        state.vkVideoUrl = '';
+        state.vkVideoAttachment = '';
+        if ($('vkVideoTitle')) $('vkVideoTitle').value = '';
         $('fileInput').value = '';
         renderMediaList();
         recomputeAutoTexts();
