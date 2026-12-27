@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="darkreader-lock" />
+  <title>Новость — Мультур</title>
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="favicon-192x192.png" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('moulture_admin_theme_v1');
+        var theme = saved === 'light' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #0c0d12;
+      --surface: #151720;
+      --surface-2: #1c1f2b;
+      --border: rgba(255, 255, 255, 0.11);
+      --text: #eef0f6;
+      --muted: #9aa0b4;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --err: #f87171;
+      --radius: 14px;
+    }
+    html[data-theme="light"] {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #f0f3f9;
+      --border: rgba(15, 23, 42, 0.12);
+      --text: #0f172a;
+      --muted: #556078;
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --ok: #059669;
+      --warn: #d97706;
+      --err: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(12, 13, 18, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    html[data-theme="light"] .site-header { background: rgba(255, 255, 255, 0.9); }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .header-left { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .brand-mark img { height: 22px; display: block; }
+    html[data-theme="light"] .brand-mark img { filter: invert(1); }
+    .site-nav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .nav-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      transition: background .15s, color .15s;
+    }
+    .nav-link:hover { color: var(--text); background: rgba(255,255,255,0.06); }
+    .nav-link.current { color: var(--text); background: rgba(56,189,248,0.16); }
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .srv-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dot.ok { background: var(--ok); box-shadow: 0 0 8px rgba(52,211,153,.7); }
+    .dot.err { background: var(--err); box-shadow: 0 0 8px rgba(248,113,113,.7); }
+    .dot.warn { background: var(--warn); }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background .15s, border-color .15s, opacity .15s;
+    }
+    .btn:hover { border-color: rgba(255,255,255,0.28); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      border-color: transparent;
+      color: #fff;
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-sm { font-size: 12px; padding: 5px 10px; border-radius: 8px; }
+    .wrap {
+      max-width: 1120px;
+      margin: 22px auto 60px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 920px) { .wrap { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+    .card + .card { margin-top: 16px; }
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .muted { color: var(--muted); font-size: 12.5px; }
+    label.field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    textarea, input[type="text"], input[type="url"] {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      padding: 10px 12px;
+      outline: none;
+    }
+    textarea:focus, input:focus { border-color: var(--accent); }
+    textarea { min-height: 150px; resize: vertical; }
+    .fmt-bar { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+    .dropzone {
+      border: 1.5px dashed rgba(56,189,248,0.4);
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+      background: rgba(56,189,248,0.04);
+      cursor: pointer;
+      transition: background .15s, border-color .15s;
+    }
+    .dropzone.dragover { background: rgba(56,189,248,0.12); border-color: var(--accent); }
+    .media-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .media-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .warn-box {
+      margin-top: 6px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: rgba(251,191,36,0.12);
+      border: 1px solid rgba(251,191,36,0.3);
+      color: var(--warn);
+      font-size: 12px;
+    }
+    .platforms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .plat-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .plat-check input { margin-top: 3px; accent-color: var(--accent); }
+    .plat-name { font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .plat-hint { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .tab-btn.active { color: var(--text); border-color: var(--accent); background: rgba(56,189,248,0.14); }
+    .badge-mod { font-size: 10.5px; color: var(--warn); margin-left: 4px; }
+    .res-list { display: flex; flex-direction: column; gap: 10px; }
+    .res-card {
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 13px;
+    }
+    .res-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 700; }
+    .st-ok { color: var(--ok); }
+    .st-err { color: var(--err); }
+    .st-manual { color: var(--accent); }
+    .res-err {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--err);
+      word-break: break-word;
+      background: rgba(248,113,113,0.09);
+      padding: 7px 9px;
+      border-radius: 8px;
+    }
+    .res-actions { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .res-actions a { color: var(--accent); font-size: 12.5px; font-weight: 600; text-decoration: none; }
+    .res-actions a:hover { text-decoration: underline; }
+    .hist-item {
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      margin-bottom: 10px;
+      font-size: 12.5px;
+    }
+    .hist-text { color: var(--text); margin: 4px 0 8px; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .hist-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      text-decoration: none;
+      color: var(--text);
+    }
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: #111827;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.16);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity .18s, transform .18s;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .srv-url-row {
+      display: none;
+      margin-top: 8px;
+      gap: 6px;
+      align-items: center;
+    }
+    .srv-url-row.open { display: flex; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <div class="brand-mark">
+          <img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4NCjwhLS0gR2VuZXJhdG9yOiBBZG9iZSBJbGx1c3RyYXRvciAyNi4wLjMsIFNWRyBFeHBvcnQgUGx1Zy1JbiAuIFNWRyBWZXJzaW9uOiA2LjAwIEJ1aWxkIDApICAtLT4NCjxzdmcgdmVyc2lvbj0iMS4xIiBpZD0iTGF5ZXJfMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgeD0iMHB4IiB5PSIwcHgiDQoJIHZpZXdCb3g9IjAgMCAzODEuNzggNTEuMTEiIHN0eWxlPSJlbmFibGUtYmFja2dyb3VuZDpuZXcgMCAwIDM4MS43OCA1MS4xMTsiIHhtbDpzcGFjZT0icHJlc2VydmUiPg0KPHN0eWxlIHR5cGU9InRleHQvY3NzIj4NCgkuc3Qwe2ZpbGw6I0ZGRkZGRjt9DQo8L3N0eWxlPg0KPGc+DQoJPHBhdGggY2xhc3M9InN0MCIgZD0iTTI2LjIzLDM2LjYzbC01LjMyLDExLjJIMi42N0wyNC4wOSwzLjE1aDEuNDFsMTEuMjYsMTYuNzFMNDcuMjksMy4xNWgxLjQxbDIwLjc1LDQ0LjY4SDQ4LjYzbC01LjI2LTExLjI2DQoJCWwtNy45LDExLjg3aC0xLjI5TDI2LjIzLDM2LjYzeiIvPg0KCTxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik02OCwyNS44NkM2OCwxMy4zNyw3Ny42LDMuMTUsOTAuNzYsMy4xNWMxMy4xLDAsMjIuNzcsMTAuMjIsMjIuNzcsMjIuNzFjMCwxMi41NS05LjY3LDIyLjc3LTIyLjc3LDIyLjc3DQoJCUM3Ny42LDQ4LjYzLDY4LDM4LjQxLDY4LDI1Ljg2eiBNOTYuMDMsMjUuODZjMC0yLjg4LTEuOTYtNS4yNi01LjI2LTUuMjZjLTMuMzEsMC01LjI2LDIuMzktNS4yNiw1LjI2YzAsMi44OCwxLjk2LDUuMjYsNS4yNiw1LjI2DQoJCUM5NC4wNywzMS4xMiw5Ni4wMywyOC43NCw5Ni4wMywyNS44NnoiLz4NCgk8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMTE5LjA0LDMuNzZoMTYuNTJ2MjUuMjJjMCwzLjQ5LDEuMjksNC40NywzLjA2LDQuNDdjMS45NiwwLDIuODgtMC45OCwyLjg4LTQuNDdWMy43NmgxNy43NXYyMy42OQ0KCQljMCwxMy41My01Ljk0LDIwLjk5LTIwLjUsMjAuOTljLTEzLjQsMC0xOS43MS03LjIyLTE5LjcxLTIwLjk5VjMuNzZ6Ii8+DQoJPHBhdGggY2xhc3M9InN0MCIgZD0iTTE4My40MywzLjc2aDE3LjJsLTE2LjM0LDI5LjA3aDE2LjM0djE0Ljk5aC00MS45OUwxODMuNDMsMy43NnoiLz4NCgk8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMjAwLjg1LDMuNzZoNDUuNDF2MTVoLTEzLjgzdjI5LjA3aC0xNy43NVYxOC43NmgtMTMuODNWMy43NnoiLz4NCgk8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMjUyLjU1LDMuNzZoMTYuNTN2MjUuMjJjMCwzLjQ5LDEuMjksNC40NywzLjA2LDQuNDdjMS45NiwwLDIuODgtMC45OCwyLjg4LTQuNDdWMy43NmgxNy43NXYyMy42OQ0KCQljMCwxMy41My01Ljk0LDIwLjk5LTIwLjUsMjAuOTljLTEzLjQsMC0xOS43MS03LjIyLTE5LjcxLTIwLjk5VjMuNzZ6Ii8+DQoJPHBhdGggY2xhc3M9InN0MCIgZD0iTTMxNy40Nyw0Ny44M2gtMTcuNzVWMy43NmgxOS40NmMxNC42OSwwLDIxLjExLDYuNTUsMjEuMTEsMTYuMjJjMCwzLjkyLTEuNDEsNy4yOC0zLjkyLDkuOTFsNi4zLDE3LjkzaC0xOS42NQ0KCQlsLTUuNTctMTkuMTZWNDcuODN6IE0zMTcuOTYsMTguMTVoLTAuNDl2OWgwLjU1YzMsMCw0LjUzLTEuODQsNC41My00LjUzQzMyMi41NSwxOS45OCwzMjEuMDIsMTguMTUsMzE3Ljk2LDE4LjE1eiIvPg0KCTxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik0zNzgsMy43NnYxNWgtMTIuMzZ2MTQuMDhIMzc4djE0Ljk5aC0zMC4xMVYzLjc2SDM3OHogTTM2Ni42MSwyNS43NGMwLTIuNTcsMi4xNC00LjY1LDQuNjUtNC42NQ0KCQljMi42MywwLDQuNzEsMi4wOCw0LjcxLDQuNjVjMCwyLjYzLTIuMDgsNC43MS00LjcxLDQuNzFDMzY4Ljc1LDMwLjQ1LDM2Ni42MSwyOC4zNywzNjYuNjEsMjUuNzR6Ii8+DQo8L2c+DQo8L3N2Zz4NCg==" alt="Мультур" />
+        </div>
+        <nav class="site-nav" aria-label="Разделы сайта">
+          <a class="nav-link" href="tasks.html">Задачи</a>
+          <a class="nav-link" href="plan.html">Эфир</a>
+          <button type="button" class="nav-link current" aria-current="page" onclick="window.scrollTo({top:0,behavior:'smooth'})">Новость</button>
+          <a class="nav-link" href="panel-742.html#quiz">Викторина</a>
+          <a class="nav-link" href="panel-742.html#gamequiz">Игроквиз</a>
+          <a class="nav-link" href="panel-742.html#credits">Титры</a>
+          <a class="nav-link" href="panel-742.html#finance">Финансы</a>
+          <a class="nav-link" href="panel-742.html#analytics">Аналитика</a>
+        </nav>
+      </div>
+      <div class="header-right">
+        <button type="button" id="srvStatusBtn" class="srv-pill" title="Нажми, чтобы проверить связь или изменить адрес локального сервера">
+          <span id="srvDot" class="dot err"></span>
+          <span id="srvText">Кросспостер: проверка...</span>
+        </button>
+        <a id="xAuthBtn" href="#" target="_blank" rel="noopener" class="btn btn-sm btn-primary" style="display:none;text-decoration:none;">Подключить X</a>
+        <button type="button" id="themeBtn" class="btn btn-sm" title="Переключить тему">Тема</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Левая колонка: редактор поста -->
+    <div>
+      <section class="card">
+        <h2 class="card-title">
+          <span>Новая публикация</span>
+          <button type="button" id="clearFormBtn" class="btn btn-sm">Очистить</button>
+        </h2>
+
+        <div id="srvUrlRow" class="srv-url-row">
+          <input type="url" id="srvUrlInput" placeholder="http://127.0.0.1:8770" />
+          <button type="button" id="srvSaveBtn" class="btn btn-sm btn-primary">Подключить</button>
+        </div>
+
+        <div style="margin-top:8px;">
+          <label class="field-label" for="baseText">Общий текст (поддерживает HTML для телеграма; для ВК, MAX и X теги очистятся сами)</label>
+          <div class="fmt-bar">
+            <button type="button" class="btn btn-sm" data-wrap="b"><b>B</b></button>
+            <button type="button" class="btn btn-sm" data-wrap="i"><i>I</i></button>
+            <button type="button" class="btn btn-sm" data-wrap="s"><s>S</s></button>
+            <button type="button" class="btn btn-sm" data-wrap="blockquote">Цитата</button>
+            <button type="button" class="btn btn-sm" id="insertLinkBtn">Ссылка &lt;a&gt;</button>
+          </div>
+          <textarea id="baseText" placeholder="Текст новости..."></textarea>
+        </div>
+
+        <div style="margin-top:12px;">
+          <label class="field-label" for="sourceUrl">Ссылка на источник (подставится в ВК и MAX; в X по умолчанию не уходит — экономия $0.20)</label>
+          <input type="url" id="sourceUrl" placeholder="https://..." />
+        </div>
+
+        <div style="margin-top:14px;">
+          <label class="field-label">Медиафайлы (фото до 12 шт. или видео .mp4 / .mov — загружаются на диск один раз)</label>
+          <div id="dropzone" class="dropzone">
+            <div>Перетащи сюда фото или видео <b>.mp4</b> либо нажми для выбора файла</div>
+            <div class="muted" style="margin-top:4px;">Telegram до 2 ГБ · X до 512 МБ · MAX до 250 МБ · ВК Видео</div>
+            <input type="file" id="fileInput" multiple accept="image/*,video/mp4,video/quicktime,.mp4,.mov,.mkv,.webm" style="display:none;" />
+          </div>
+          <div id="mediaList" class="media-list"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Площадки и точечный предпросмотр</h2>
+        <div id="platformsGrid" class="platforms-grid"></div>
+
+        <label style="display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin-bottom:12px;cursor:pointer;">
+          <input type="checkbox" id="xAutoReplyCb" />
+          <span>X (@otakuru): отправлять ссылку на источник отдельным первым реплаем (в X API 2026 это +$0.20; без галочки — только основной пост за $0.015)</span>
+        </label>
+
+        <div class="tabs" id="previewTabs"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span id="previewHint" class="muted"></span>
+          <button type="button" id="resetTabTextBtn" class="btn btn-sm">Сбросить к общему</button>
+        </div>
+        <textarea id="platformPreviewText" style="min-height:125px;"></textarea>
+
+        <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <button type="button" id="publishBtn" class="btn btn-primary" style="padding:10px 20px;font-size:14px;">Опубликовать на выбранных площадках</button>
+          <span id="publishMeta" class="muted"></span>
+        </div>
+      </section>
+    </div>
+
+    <!-- Правая колонка: статусы текущего поста + история -->
+    <div>
+      <section class="card">
+        <h2 class="card-title">Статус публикации</h2>
+        <div id="currentResults" class="res-list">
+          <div class="muted">Здесь появятся статусы, ссылки на вышедшие посты, ссылка на ВК Видео и кнопки «Повторить» для каждой площадки.</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">
+          <span>История публикаций</span>
+          <button type="button" id="refreshHistoryBtn" class="btn btn-sm">Обновить</button>
+        </h2>
+        <div id="historyList">
+          <div class="muted">Подключи локальный сервер, чтобы увидеть историю.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      const SRV_KEY = 'moulture_crossposter_url_v1';
+      const DEFAULT_SRV = (location.hostname === '127.0.0.1' || location.hostname === 'localhost') && location.port === '8770'
+        ? location.origin
+        : 'http://127.0.0.1:8770';
+
+      const PLATFORMS = [
+        { id: 'telegram', label: 'Телеграм-канал', hint: 'MTProto (до 2 ГБ), HTML' },
+        { id: 'vk_wall', label: 'Сообщество ВК + ВК Видео', hint: 'video.save + wall.post' },
+        { id: 'vk_channel', label: 'Канал ВК (фолбэк)', hint: 'Готовый текст + ссылка на ВК Видео' },
+        { id: 'max', label: 'MAX', hint: 'MAX Bot API (видео до 250 МБ)' },
+        { id: 'x', label: 'X (@otakuru)', hint: 'Один пост: текст + видео/фото' }
+      ];
+
+      const state = {
+        serverUrl: (localStorage.getItem(SRV_KEY) || DEFAULT_SRV).replace(/\/+$/, ''),
+        serverOnline: false,
+        platformInfo: {},
+        selected: { telegram: true, vk_wall: true, vk_channel: true, max: true, x: true },
+        activeTab: 'telegram',
+        manualTexts: {},
+        autoTexts: { telegram: '', vk_wall: '', vk_channel: '', max: '', x: '' },
+        mediaBatchId: '',
+        mediaFiles: [],
+        currentPost: null
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function esc(s) {
+        return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      }
+
+      function copyText(txt, label) {
+        navigator.clipboard.writeText(txt).then(() => showToast(label || 'Скопировано')).catch(() => showToast('Не удалось скопировать'));
+      }
+
+      function htmlToPlainClient(raw, keepLinks) {
+        let s = String(raw || '').replace(/\r\n/g, '\n').replace(/<br\s*\/?>/gi, '\n');
+        s = s.replace(/<a\s+[^>]*href=["']([^"']+)["'][^>]*>(.*?)<\/a>/gi, (_, href, lbl) => {
+          const cleanLbl = lbl.replace(/<[^>]+>/g, '').trim();
+          if (!keepLinks) return cleanLbl;
+          return (!cleanLbl || cleanLbl === href) ? href : (cleanLbl + ' (' + href + ')');
+        });
+        s = s.replace(/<[^>]+>/g, '');
+        const ta = document.createElement('textarea');
+        ta.innerHTML = s;
+        return ta.value.replace(/\n{3,}/g, '\n\n').trim();
+      }
+
+      function recomputeAutoTexts() {
+        const base = $('baseText').value || '';
+        const src = ($('sourceUrl').value || '').trim();
+        const plain = htmlToPlainClient(base, true);
+        const plainNoLinks = htmlToPlainClient(base, false);
+
+        state.autoTexts.telegram = base.trim();
+        state.autoTexts.vk_wall = (src && !plain.includes(src)) ? (plain + '\n\nИсточник: ' + src).trim() : plain;
+        state.autoTexts.vk_channel = (src && !plain.includes(src)) ? (plain + '\n\n' + src).trim() : plain;
+        state.autoTexts.max = (src && !plain.includes(src)) ? (plain + '\n\n' + src).trim() : plain;
+        state.autoTexts.x = plainNoLinks;
+
+        renderPreviewEditor();
+      }
+
+      function getEffectiveText(pid) {
+        return (state.manualTexts[pid] !== undefined) ? state.manualTexts[pid] : (state.autoTexts[pid] || '');
+      }
+
+      function renderPlatformsGrid() {
+        const grid = $('platformsGrid');
+        grid.innerHTML = PLATFORMS.map(p => {
+          const info = state.platformInfo[p.id];
+          const cfgDot = !state.serverOnline ? '' : (info && info.configured ? '<span class="dot ok" title="Настроено в .env"></span>' : '<span class="dot warn" title="Не заполнено в .env"></span>');
+          return '<label class="plat-check">' +
+            '<input type="checkbox" data-plat="' + p.id + '"' + (state.selected[p.id] ? ' checked' : '') + ' />' +
+            '<div><div class="plat-name">' + cfgDot + '<span>' + esc(p.label) + '</span></div>' +
+            '<div class="plat-hint">' + esc((info && info.hint) || p.hint) + '</div></div>' +
+          '</label>';
+        }).join('');
+      }
+
+      function renderPreviewTabs() {
+        $('previewTabs').innerHTML = PLATFORMS.map(p => {
+          const mod = state.manualTexts[p.id] !== undefined ? '<span class="badge-mod">●</span>' : '';
+          return '<button type="button" class="tab-btn' + (state.activeTab === p.id ? ' active' : '') + '" data-tab="' + p.id + '">' + esc(p.label) + mod + '</button>';
+        }).join('');
+      }
+
+      function renderPreviewEditor() {
+        renderPreviewTabs();
+        const pid = state.activeTab;
+        const p = PLATFORMS.find(x => x.id === pid);
+        $('platformPreviewText').value = getEffectiveText(pid);
+        const isMod = state.manualTexts[pid] !== undefined;
+        $('previewHint').textContent = (p ? p.label : pid) + (isMod ? ' — отредактировано вручную' : ' — автоконвертация из общего текста');
+      }
+
+      function renderMediaList() {
+        const wrap = $('mediaList');
+        if (!state.mediaFiles.length) {
+          wrap.innerHTML = '';
+          return;
+        }
+        wrap.innerHTML = state.mediaFiles.map((f, idx) => {
+          const vm = f.video_meta;
+          const metaStr = vm
+            ? (f.size_mb + ' МБ · ' + vm.duration_sec + ' с · ' + vm.width + '×' + vm.height + ' · ' + (vm.video_codec || '?') + '/' + (vm.pix_fmt || '?') + '/' + (vm.audio_codec || '?'))
+            : (f.size_mb + ' МБ · ' + f.kind);
+          const warns = (f.warnings || []).map(w => '<div class="warn-box">⚠ ' + esc(w) + '</div>').join('');
+          return '<div class="media-item">' +
+            '<div style="min-width:0;flex:1;">' +
+              '<div><b>' + esc(f.filename) + '</b> <span class="muted">(' + esc(metaStr) + ')</span></div>' +
+              warns +
+            '</div>' +
+            (idx === 0 ? '<button type="button" class="btn btn-sm" id="clearMediaBtn">Убрать</button>' : '') +
+          '</div>';
+        }).join('');
+        const clr = $('clearMediaBtn');
+        if (clr) clr.onclick = () => { state.mediaBatchId = ''; state.mediaFiles = []; $('fileInput').value = ''; renderMediaList(); };
+      }
+
+      function renderPostResults(post) {
+        const box = $('currentResults');
+        if (!post) return;
+        const order = post.selected_platforms || Object.keys(post.results || {});
+        box.innerHTML = order.map(pid => {
+          const p = PLATFORMS.find(x => x.id === pid);
+          const r = (post.results || {})[pid] || { status: 'pending' };
+          const stHtml = r.status === 'ok'
+            ? '<span class="st-ok">● Опубликовано</span>'
+            : (r.status === 'manual' ? '<span class="st-manual">● Готово к копированию</span>' : '<span class="st-err">● Ошибка</span>');
+
+          let bodyHtml = '';
+          if (r.error) bodyHtml += '<div class="res-err">' + esc(r.error) + '</div>';
+
+          const actions = [];
+          if (r.post_url && r.status === 'ok') {
+            actions.push('<a href="' + esc(r.post_url) + '" target="_blank" rel="noopener">Открыть пост ↗</a>');
+          }
+          if (pid === 'vk_wall' && post.vk_video_url) {
+            actions.push('<a href="' + esc(post.vk_video_url) + '" target="_blank" rel="noopener">ВК Видео ↗</a>');
+            actions.push('<button type="button" class="btn btn-sm" data-copy-text="' + esc(post.vk_video_url) + '">Скопировать ссылку ВК Видео</button>');
+          }
+          if (pid === 'vk_channel' && r.extra && r.extra.copy_text) {
+            actions.push('<button type="button" class="btn btn-sm btn-primary" data-copy-text="' + esc(r.extra.copy_text) + '">Скопировать текст + видео</button>');
+            if (r.post_url) actions.push('<a href="' + esc(r.post_url) + '" target="_blank" rel="noopener">Открыть канал ВК ↗</a>');
+            if (r.status !== 'ok') actions.push('<button type="button" class="btn btn-sm" data-vkch-done="' + esc(post.id) + '">Отметить опубликованным</button>');
+          }
+          if (pid === 'x' && r.status === 'ok' && r.extra && r.extra.manual_reply_source) {
+            actions.push('<button type="button" class="btn btn-sm" data-copy-text="' + esc(r.extra.manual_reply_source) + '">Скопировать ссылку для реплая</button>');
+          }
+          if (r.status === 'error') {
+            actions.push('<button type="button" class="btn btn-sm btn-primary" data-retry-post="' + esc(post.id) + '" data-retry-plat="' + esc(pid) + '">Повторить</button>');
+          }
+
+          return '<div class="res-card">' +
+            '<div class="res-head"><span>' + esc(p ? p.label : pid) + '</span>' + stHtml + '</div>' +
+            bodyHtml +
+            (actions.length ? '<div class="res-actions">' + actions.join('') + '</div>' : '') +
+          '</div>';
+        }).join('');
+      }
+
+      function renderHistory(items) {
+        const wrap = $('historyList');
+        if (!items || !items.length) {
+          wrap.innerHTML = '<div class="muted">История пока пустая.</div>';
+          return;
+        }
+        wrap.innerHTML = items.map(post => {
+          const dt = new Date(post.created_at).toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
+          const pills = (post.selected_platforms || []).map(pid => {
+            const r = (post.results || {})[pid] || {};
+            const p = PLATFORMS.find(x => x.id === pid);
+            const dotCls = r.status === 'ok' ? 'ok' : (r.status === 'manual' ? 'warn' : 'err');
+            if (r.post_url && r.status === 'ok') {
+              return '<a class="pill" href="' + esc(r.post_url) + '" target="_blank" rel="noopener"><span class="dot ' + dotCls + '"></span>' + esc(p ? p.label : pid) + '</a>';
+            }
+            if (r.status === 'error') {
+              return '<button type="button" class="pill" style="cursor:pointer;" data-retry-post="' + esc(post.id) + '" data-retry-plat="' + esc(pid) + '" title="' + esc(r.error || 'Повторить') + '"><span class="dot err"></span>' + esc(p ? p.label : pid) + ' ↻</button>';
+            }
+            return '<span class="pill"><span class="dot ' + dotCls + '"></span>' + esc(p ? p.label : pid) + '</span>';
+          }).join('');
+
+          const vkv = post.vk_video_url
+            ? '<div style="margin-top:6px;"><a href="' + esc(post.vk_video_url) + '" target="_blank" rel="noopener" style="color:var(--accent);font-size:12px;text-decoration:none;">🎬 ВК Видео: ' + esc(post.vk_video_url) + '</a></div>'
+            : '';
+
+          return '<div class="hist-item">' +
+            '<div class="muted">' + esc(dt) + '</div>' +
+            '<div class="hist-text">' + esc(htmlToPlainClient(post.base_text, false) || '(без текста)') + '</div>' +
+            '<div class="hist-pills">' + pills + '</div>' +
+            vkv +
+          '</div>';
+        }).join('');
+      }
+
+      async function checkHealth() {
+        $('srvUrlInput').value = state.serverUrl;
+        try {
+          const res = await fetch(state.serverUrl + '/api/health');
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          state.serverOnline = true;
+          state.platformInfo = data.platforms || {};
+          $('srvDot').className = 'dot ok';
+          $('srvText').textContent = 'Кросспостер: онлайн';
+          const xInfo = state.platformInfo.x;
+          const xBtn = $('xAuthBtn');
+          if (xBtn && xInfo && xInfo.has_client && !xInfo.authorized) {
+            xBtn.href = state.serverUrl + '/api/x/auth-start';
+            xBtn.style.display = 'inline-block';
+          } else if (xBtn) {
+            xBtn.style.display = 'none';
+          }
+          renderPlatformsGrid();
+          loadHistory();
+        } catch (e) {
+          state.serverOnline = false;
+          $('srvDot').className = 'dot err';
+          $('srvText').textContent = 'Кросспостер: не запущен';
+          renderPlatformsGrid();
+        }
+      }
+
+      async function loadHistory() {
+        if (!state.serverOnline) return;
+        try {
+          const res = await fetch(state.serverUrl + '/api/history?limit=20');
+          const data = await res.json();
+          if (data.ok) renderHistory(data.items || []);
+        } catch (_) {}
+      }
+
+      async function uploadFiles(fileList) {
+        if (!fileList || !fileList.length) return;
+        if (!state.serverOnline) {
+          showToast('Сначала запусти run_crossposter.bat');
+          return;
+        }
+        const fd = new FormData();
+        Array.from(fileList).forEach(f => fd.append('files', f));
+        $('dropzone').style.opacity = '0.6';
+        showToast('Загружаю медиа на локальный сервер...');
+        try {
+          const res = await fetch(state.serverUrl + '/api/media/upload', { method: 'POST', body: fd });
+          const data = await res.json();
+          if (!res.ok || !data.ok) throw new Error(data.detail || 'Ошибка загрузки');
+          state.mediaBatchId = data.batch_id;
+          state.mediaFiles = data.files || [];
+          renderMediaList();
+          showToast('Файлы готовы к отправке');
+        } catch (e) {
+          showToast('Ошибка: ' + e.message);
+        } finally {
+          $('dropzone').style.opacity = '1';
+        }
+      }
+
+      async function publishAll() {
+        if (!state.serverOnline) {
+          showToast('Локальный кросспостер не запущен (run_crossposter.bat)');
+          return;
+        }
+        const platforms = PLATFORMS.filter(p => state.selected[p.id]).map(p => p.id);
+        if (!platforms.length) {
+          showToast('Выбери хотя бы одну площадку');
+          return;
+        }
+        const platformTexts = {};
+        PLATFORMS.forEach(p => { platformTexts[p.id] = getEffectiveText(p.id); });
+
+        $('publishBtn').disabled = true;
+        $('publishMeta').textContent = 'Публикую... (тяжёлые видео могут заливаться 15–60 сек)';
+        try {
+          const res = await fetch(state.serverUrl + '/api/publish', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              base_text: $('baseText').value,
+              source_url: $('sourceUrl').value.trim(),
+              media_batch_id: state.mediaBatchId,
+              platforms: platforms,
+              platform_texts: platformTexts,
+              x_auto_reply_link: $('xAutoReplyCb').checked
+            })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) throw new Error(data.detail || 'Ошибка публикации');
+          state.currentPost = data.post;
+          renderPostResults(data.post);
+          loadHistory();
+          showToast('Отправка завершена');
+        } catch (e) {
+          showToast('Ошибка: ' + e.message);
+        } finally {
+          $('publishBtn').disabled = false;
+          $('publishMeta').textContent = '';
+        }
+      }
+
+      async function retryPlatform(postId, platform) {
+        showToast('Повторяю отправку: ' + platform + '...');
+        try {
+          const res = await fetch(state.serverUrl + '/api/posts/' + encodeURIComponent(postId) + '/retry/' + encodeURIComponent(platform), { method: 'POST' });
+          const data = await res.json();
+          if (data.ok && data.post) {
+            if (state.currentPost && state.currentPost.id === postId) {
+              state.currentPost = data.post;
+              renderPostResults(data.post);
+            }
+            loadHistory();
+            showToast('Повтор завершён');
+          }
+        } catch (e) {
+          showToast('Ошибка повтора: ' + e.message);
+        }
+      }
+
+      // Events
+      $('baseText').addEventListener('input', recomputeAutoTexts);
+      $('sourceUrl').addEventListener('input', recomputeAutoTexts);
+
+      $('platformPreviewText').addEventListener('input', (e) => {
+        state.manualTexts[state.activeTab] = e.target.value;
+        renderPreviewTabs();
+      });
+
+      $('resetTabTextBtn').addEventListener('click', () => {
+        delete state.manualTexts[state.activeTab];
+        renderPreviewEditor();
+      });
+
+      $('platformsGrid').addEventListener('change', (e) => {
+        const cb = e.target.closest('input[data-plat]');
+        if (!cb) return;
+        state.selected[cb.getAttribute('data-plat')] = cb.checked;
+      });
+
+      $('previewTabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-tab]');
+        if (!btn) return;
+        state.activeTab = btn.getAttribute('data-tab');
+        renderPreviewEditor();
+      });
+
+      document.querySelectorAll('[data-wrap]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tag = btn.getAttribute('data-wrap');
+          const ta = $('baseText');
+          const s = ta.selectionStart, e = ta.selectionEnd;
+          const sel = ta.value.slice(s, e) || 'текст';
+          ta.setRangeText('<' + tag + '>' + sel + '</' + tag + '>', s, e, 'end');
+          ta.focus();
+          recomputeAutoTexts();
+        });
+      });
+
+      $('insertLinkBtn').addEventListener('click', () => {
+        const url = prompt('Вставь URL ссылки:', 'https://');
+        if (!url) return;
+        const ta = $('baseText');
+        const s = ta.selectionStart, e = ta.selectionEnd;
+        const sel = ta.value.slice(s, e) || 'ссылка';
+        ta.setRangeText('<a href="' + url.trim() + '">' + sel + '</a>', s, e, 'end');
+        ta.focus();
+        recomputeAutoTexts();
+      });
+
+      const dz = $('dropzone');
+      dz.addEventListener('click', () => $('fileInput').click());
+      $('fileInput').addEventListener('change', (e) => uploadFiles(e.target.files));
+      dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+      dz.addEventListener('drop', (e) => { e.preventDefault(); dz.classList.remove('dragover'); uploadFiles(e.dataTransfer.files); });
+
+      $('publishBtn').addEventListener('click', publishAll);
+      $('refreshHistoryBtn').addEventListener('click', loadHistory);
+      $('clearFormBtn').addEventListener('click', () => {
+        $('baseText').value = '';
+        $('sourceUrl').value = '';
+        state.manualTexts = {};
+        state.mediaBatchId = '';
+        state.mediaFiles = [];
+        $('fileInput').value = '';
+        renderMediaList();
+        recomputeAutoTexts();
+      });
+
+      $('srvStatusBtn').addEventListener('click', () => {
+        $('srvUrlRow').classList.toggle('open');
+        checkHealth();
+      });
+      $('srvSaveBtn').addEventListener('click', () => {
+        const v = ($('srvUrlInput').value || '').trim().replace(/\/+$/, '');
+        if (!v) return;
+        state.serverUrl = v;
+        localStorage.setItem(SRV_KEY, v);
+        $('srvUrlRow').classList.remove('open');
+        checkHealth();
+      });
+
+      $('themeBtn').addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+        document.documentElement.dataset.theme = next;
+        document.documentElement.style.colorScheme = next;
+        localStorage.setItem('moulture_admin_theme_v1', next);
+      });
+
+      document.addEventListener('click', async (e) => {
+        const cp = e.target.closest('[data-copy-text]');
+        if (cp) { copyText(cp.getAttribute('data-copy-text'), 'Скопировано в буфер'); return; }
+        const rt = e.target.closest('[data-retry-post]');
+        if (rt) { retryPlatform(rt.getAttribute('data-retry-post'), rt.getAttribute('data-retry-plat')); return; }
+        const vkDone = e.target.closest('[data-vkch-done]');
+        if (vkDone) {
+          const pid = vkDone.getAttribute('data-vkch-done');
+          const res = await fetch(state.serverUrl + '/api/posts/' + encodeURIComponent(pid) + '/vk-channel-done', { method: 'POST' });
+          const data = await res.json();
+          if (data.ok && data.post) { state.currentPost = data.post; renderPostResults(data.post); loadHistory(); showToast('Канал ВК отмечен'); }
+        }
+      });
+
+      renderPlatformsGrid();
+      recomputeAutoTexts();
+      checkHealth();
+    })();
+  </script>
+</body>
+</html>
