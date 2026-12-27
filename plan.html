@@ -626,25 +626,39 @@ html[data-theme="light"] .tl-modal {
           <div class="plan-block-body">
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:10px; padding-top:12px;">
               <label style="display:flex; flex-direction:column; gap:4px; font-size:0.8rem; color:var(--muted);">
-                <span>YouTube</span>
+                <span style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                  <span>YouTube</span>
+                  <span data-tc-check="tcUrlYoutube" aria-hidden="true" style="display:none; align-items:center; gap:3px; color:#22c55e; font-weight:700; font-size:0.82rem; pointer-events:none; user-select:none;">✓</span>
+                </span>
                 <input type="url" id="tcUrlYoutube" class="sp-input" data-block-input="tc_url_youtube" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" />
               </label>
               <label style="display:flex; flex-direction:column; gap:4px; font-size:0.8rem; color:var(--muted);">
-                <span>VK Видео</span>
+                <span style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                  <span>VK Видео</span>
+                  <span data-tc-check="tcUrlVk" aria-hidden="true" style="display:none; align-items:center; gap:3px; color:#22c55e; font-weight:700; font-size:0.82rem; pointer-events:none; user-select:none;">✓</span>
+                </span>
                 <input type="url" id="tcUrlVk" class="sp-input" data-block-input="tc_url_vk" placeholder="https://vkvideo.ru/video-..." autocomplete="off" />
               </label>
               <label style="display:flex; flex-direction:column; gap:4px; font-size:0.8rem; color:var(--muted);">
-                <span>Rutube</span>
+                <span style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                  <span>Rutube</span>
+                  <span data-tc-check="tcUrlRutube" aria-hidden="true" style="display:none; align-items:center; gap:3px; color:#22c55e; font-weight:700; font-size:0.82rem; pointer-events:none; user-select:none;">✓</span>
+                </span>
                 <input type="url" id="tcUrlRutube" class="sp-input" data-block-input="tc_url_rutube" placeholder="https://rutube.ru/video/..." autocomplete="off" />
               </label>
               <label style="display:flex; flex-direction:column; gap:4px; font-size:0.8rem; color:var(--muted);">
-                <span>Дзен</span>
+                <span style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                  <span>Дзен</span>
+                  <span data-tc-check="tcUrlDzen" aria-hidden="true" style="display:none; align-items:center; gap:3px; color:#22c55e; font-weight:700; font-size:0.82rem; pointer-events:none; user-select:none;">✓</span>
+                </span>
                 <input type="url" id="tcUrlDzen" class="sp-input" data-block-input="tc_url_dzen" placeholder="https://dzen.ru/video/watch/..." autocomplete="off" />
               </label>
             </div>
             <div class="stream-desc-actions" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid rgba(199,210,254,0.10);">
-              <button type="button" class="btn btn-primary" id="btnCopyTcTgMaxVk" data-tc-format="tg_max_vk">Для TG, Max и канала в VK</button>
-              <button type="button" class="btn" id="btnCopyTcVkTwitter" data-tc-format="vk_twitter">Для страницы VK и твиттера</button>
+              <button type="button" class="btn btn-primary" id="btnCopyTcTg" data-tc-format="tg">Для TG</button>
+              <button type="button" class="btn" id="btnCopyTcVkPage" data-tc-format="vk_page">Для страницы VK</button>
+              <button type="button" class="btn" id="btnCopyTcVkMaxCh" data-tc-format="vk_max_ch">Для каналов в VK и Max</button>
+              <button type="button" class="btn" id="btnCopyTcTwitter" data-tc-format="twitter">Для твиттера</button>
             </div>
           </div>
         </article>
@@ -4141,6 +4155,7 @@ html[data-theme="light"] .tl-modal {
           const el = document.getElementById(elId);
           if (el) el.value = String((ep.texts && ep.texts[key]) || '');
         });
+        if (typeof window.__updateTcUrlChecks === 'function') window.__updateTcUrlChecks();
         const tcBadge = document.getElementById('tcEpisodeBadge');
         if (tcBadge) {
           const mainTask = state.upcoming && state.upcoming.main;
@@ -5056,6 +5071,22 @@ html[data-theme="light"] .tl-modal {
 
       // === Пост про тайм-коды: копирование шаблонов для TG/Max/VK и VK/Twitter ===
       (function initTimecodesPostCopy() {
+        function updateTcUrlChecks() {
+          ['tcUrlYoutube', 'tcUrlVk', 'tcUrlRutube', 'tcUrlDzen'].forEach(elId => {
+            const inp = document.getElementById(elId);
+            const badge = document.querySelector('[data-tc-check="' + elId + '"]');
+            const filled = Boolean(inp && inp.value.trim());
+            if (badge) badge.style.display = filled ? 'inline-flex' : 'none';
+            if (inp) inp.style.borderColor = filled ? 'rgba(34, 197, 94, 0.55)' : '';
+          });
+        }
+        window.__updateTcUrlChecks = updateTcUrlChecks;
+        ['tcUrlYoutube', 'tcUrlVk', 'tcUrlRutube', 'tcUrlDzen'].forEach(elId => {
+          const inp = document.getElementById(elId);
+          if (inp) inp.addEventListener('input', updateTcUrlChecks);
+        });
+        updateTcUrlChecks();
+
         function getCurrentEpNumForTc() {
           const mainTask = state.upcoming && state.upcoming.main;
           const num = mainTask
@@ -5066,19 +5097,62 @@ html[data-theme="light"] .tl-modal {
 
         function buildTimecodesPost(fmt) {
           const epNum = getCurrentEpNumForTc();
-          const platforms = [
-            { label: 'YouTube', url: (document.getElementById('tcUrlYoutube')?.value || '').trim() },
-            { label: 'VK Видео', url: (document.getElementById('tcUrlVk')?.value || '').trim() },
-            { label: 'Rutube', url: (document.getElementById('tcUrlRutube')?.value || '').trim() },
-            { label: 'Дзен', url: (document.getElementById('tcUrlDzen')?.value || '').trim() }
-          ];
-          const hasAny = platforms.some(p => p.url);
-          const active = hasAny ? platforms.filter(p => p.url) : platforms.map(p => ({ label: p.label, url: 'ЖЖЖ' }));
-          const header = 'Мы добавили тайм-коды к ' + epNum + '-му эфиру:';
-          if (fmt === 'vk_twitter') {
-            return header + '\n\n' + active.map(p => '▸ ' + p.label + ' ' + p.url).join('\n\n');
+          const yt = (document.getElementById('tcUrlYoutube')?.value || '').trim();
+          const vk = (document.getElementById('tcUrlVk')?.value || '').trim();
+          const rt = (document.getElementById('tcUrlRutube')?.value || '').trim();
+          const dz = (document.getElementById('tcUrlDzen')?.value || '').trim();
+          const hasAny = Boolean(yt || vk || rt || dz);
+          const header = 'Мы добавили тайм-коды ко вчерашнему ' + epNum + '-му эфиру:';
+
+          const pick = (list) => {
+            if (!hasAny) return list.map(p => ({ label: p.label, url: 'ЖЖЖ' }));
+            return list.filter(p => p.url);
+          };
+
+          if (fmt === 'tg') {
+            const list = pick([
+              { label: 'YouTube', url: yt },
+              { label: 'VK Видео', url: vk },
+              { label: 'Rutube', url: rt },
+              { label: 'Дзен', url: dz }
+            ]);
+            return header + '\n\n' + list.map(p => '▸ ' + p.label + ' ' + p.url).join(' | ');
           }
-          return header + '\n\n' + active.map(p => p.label + ' ' + p.url).join(' | ');
+
+          if (fmt === 'vk_max_ch') {
+            const list = pick([
+              { label: 'VK Видео', url: vk },
+              { label: 'YouTube', url: yt },
+              { label: 'Rutube', url: rt },
+              { label: 'Дзен', url: dz }
+            ]);
+            return header + '\n\n' + list.map(p => '▸ ' + p.label + ' ' + p.url).join(' | ');
+          }
+
+          if (fmt === 'vk_page') {
+            const parts = [header];
+            const vkLine = vk || (!hasAny ? 'ЖЖЖ' : '');
+            if (vkLine) parts.push(vkLine);
+            const alts = pick([
+              { label: 'YouTube', url: yt },
+              { label: 'Rutube', url: rt },
+              { label: 'Дзен', url: dz }
+            ]);
+            if (alts.length) {
+              parts.push('Альтернативные площадки:');
+              alts.forEach(p => parts.push('▸ ' + p.label + ' ' + p.url));
+            }
+            return parts.join('\n\n');
+          }
+
+          // twitter
+          const list = pick([
+            { label: 'YouTube', url: yt },
+            { label: 'VK Видео', url: vk },
+            { label: 'Rutube', url: rt },
+            { label: 'Дзен', url: dz }
+          ]);
+          return header + '\n\n' + list.map(p => '▸ ' + p.label + ' ' + p.url).join('\n\n');
         }
 
         async function copyTcText(text) {
@@ -5101,8 +5175,10 @@ html[data-theme="light"] .tl-modal {
         }
 
         const LABELS = {
-          tg_max_vk: 'TG, Max и канала в VK',
-          vk_twitter: 'страницы VK и твиттера'
+          tg: 'TG',
+          vk_page: 'страницы VK',
+          vk_max_ch: 'каналов в VK и Max',
+          twitter: 'твиттера'
         };
 
         document.querySelectorAll('#numberedTimecodesCard [data-tc-format]').forEach(btn => {
