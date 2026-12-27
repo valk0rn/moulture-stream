@@ -928,7 +928,7 @@
           </div>
 
           <div>
-            <label class="field-label" for="baseText">Общий текст (поддерживает HTML для телеграма; для ВК, MAX и X теги очистятся сами)</label>
+            <label class="field-label" for="baseText">Общий текст (поддерживает HTML для телеграма и MAX; для ВК и X теги очистятся сами)</label>
             <div class="fmt-bar">
               <button type="button" class="btn btn-sm" data-wrap="b"><b>B</b></button>
               <button type="button" class="btn btn-sm" data-wrap="i"><i>I</i></button>
@@ -1117,10 +1117,21 @@
         const plain = htmlToPlainClient(base, { keepLinks: true, stripFooter: true, dropLinkLines: false });
         const xPlain = htmlToPlainClient(base, { keepLinks: false, stripFooter: true, dropLinkLines: true });
 
+        const footerReMax = /^\s*субтитры\s*:.*@moulture\b.*$/i;
+        const maxHtml = String(base || '')
+          .replace(/\r\n/g, '\n')
+          .replace(/\r/g, '\n')
+          .split('\n')
+          .filter(line => !footerReMax.test(stripTagsClient(line).trim()))
+          .join('\n')
+          .replace(/<\/?tg-spoiler>/gi, '')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+
         state.autoTexts.telegram = base.trim();
         state.autoTexts.vk_wall = (src && !plain.includes(src)) ? (plain + '\n\nИсточник: ' + src).trim() : plain;
         state.autoTexts.vk_channel = (src && !plain.includes(src)) ? (plain + '\n\n' + src).trim() : plain;
-        state.autoTexts.max = (src && !plain.includes(src)) ? (plain + '\n\n' + src).trim() : plain;
+        state.autoTexts.max = (src && !maxHtml.includes(src)) ? (maxHtml + '\n\n' + src).trim() : maxHtml;
         state.autoTexts.x = xPlain;
 
         renderPreviewEditor();
