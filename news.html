@@ -1264,7 +1264,17 @@
         const p = PLATFORMS.find(x => x.id === pid);
         $('platformPreviewText').value = getEffectiveText(pid);
         const isMod = state.manualTexts[pid] !== undefined;
-        $('previewHint').textContent = (p ? p.label : pid) + (isMod ? ' — отредактировано вручную' : ' — автоконвертация из общего текста');
+        let hintText = (p ? p.label : pid) + (isMod ? ' — отредактировано вручную' : ' — автоконвертация из общего текста');
+        const hintEl = $('previewHint');
+        if (pid === 'telegram' && state.mediaFiles.length > 0) {
+          const capLimit = (state.platformInfo.telegram && state.platformInfo.telegram.caption_limit) || 1024;
+          const visLen = stripTagsClient(getEffectiveText('telegram')).length;
+          hintText += ' · подпись к медиа: ' + visLen + ' / ' + capLimit + (visLen > capLimit ? ' (разобьётся на 2 поста!)' : '');
+          hintEl.style.color = visLen > capLimit ? '#f59e0b' : '';
+        } else {
+          hintEl.style.color = '';
+        }
+        hintEl.textContent = hintText;
       }
 
       function syncVkVideoUI() {
