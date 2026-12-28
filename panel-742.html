@@ -3380,19 +3380,11 @@
           if (pb.activePaidCount > 0) metaParts.push(`${pb.activePaidCount} подп.`);
           if (pb.mrrUsd > 0) metaParts.push(`~${fmtUsd(pb.mrrUsd)}/мес`);
           metaParts.push('вывод на паузе');
-          const estNote = pb.estimatedNewMonthNetUsd > 0
-            ? ` · +${fmtUsd(pb.estimatedNewMonthNetUsd)} оценка за ${pb.estimatedNewMonth}`
-            : '';
           return `
             <div class="plat-row plat-row-usd">
               <div class="plat-head">
                 <span>Patreon <span class="plat-meta">(${metaParts.join(' · ')})</span><span class="plat-usd-badge">USD · вне итога ₽</span></span>
-                <span style="color:#fb923c; font-weight:600;">${pb.hasAnchor ? fmtUsd(balUsd) : fmtUsd(pb.mrrUsd) + '/мес'}</span>
-              </div>
-              <div style="font-size:12px; color:var(--muted); margin-top:4px;">
-                ${pb.hasAnchor
-                  ? `Накоплено на балансе Patreon (с авг. 2026${pb.lastMonth ? `, финал. по ${pb.lastMonth}` : ''}${estNote})`
-                  : 'Открой «Выводы средств» и нажми «Обновить из Аналитики», чтобы подтянуть баланс'}
+                <span>${pb.hasAnchor ? fmtUsd(balUsd) : fmtUsd(pb.mrrUsd) + '/мес'}</span>
               </div>
             </div>
           `;
