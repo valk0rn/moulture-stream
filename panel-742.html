@@ -220,6 +220,23 @@
       font-weight: 500;
       font-size: 11.5px;
     }
+
+    .plat-row-usd {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+    .plat-usd-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      vertical-align: middle;
+    }
   </style>
 </head>
 <body>
@@ -800,6 +817,53 @@
           </div>
 
           <div id="finVkPayLogWrap" class="vkpay-log-wrap hidden"></div>
+        </div>
+
+        <!-- PATREON (USD) WALLET PANEL -->
+        <div id="finPatreonPanel" class="panel" style="margin-bottom:20px;">
+          <div class="panel-head" style="flex-wrap:wrap; gap:10px;">
+            <div>
+              <h2 style="margin:0;">Кошелёк Patreon (USD) <span class="plat-usd-badge">не входит в рублёвые итоги</span></h2>
+              <div style="font-size:12.5px; color:var(--muted); margin-top:2px;">Накопленный баланс в долларах · вывод временно на паузе</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="finPatreonRefreshBtn" type="button" class="btn btn-sm">Обновить из Аналитики</button>
+            </div>
+          </div>
+
+          <div class="vkpay-wallet-metrics">
+            <div class="vkpay-metric">
+              <div class="vkpay-metric-label">Баланс Patreon</div>
+              <div id="finPatreonBal" class="vkpay-metric-val" style="color:#fb923c;">—</div>
+              <div id="finPatreonBalSub" class="vkpay-metric-sub">Ждём данные из таблицы Аналитики</div>
+            </div>
+            <div class="vkpay-metric">
+              <div class="vkpay-metric-label">Последний месяц (чистыми)</div>
+              <div id="finPatreonLastDelta" class="vkpay-metric-val">—</div>
+              <div id="finPatreonLastMonth" class="vkpay-metric-sub">Финализированный доход</div>
+            </div>
+            <div class="vkpay-metric">
+              <div class="vkpay-metric-label">Текущий MRR по API</div>
+              <div id="finPatreonMrr" class="vkpay-metric-val">—</div>
+              <div id="finPatreonPatrons" class="vkpay-metric-sub">Активных патронов</div>
+            </div>
+          </div>
+
+          <div class="vkpay-reconcile-row">
+            <div>
+              <label for="finPatreonBalanceInput">Уточнить баланс Patreon ($)</label>
+              <input id="finPatreonBalanceInput" type="text" placeholder="напр. 203.19" autocomplete="off" />
+            </div>
+            <div>
+              <label for="finPatreonNoteInput">Комментарий</label>
+              <input id="finPatreonNoteInput" type="text" placeholder="напр. финализированный доход за январь" autocomplete="off" />
+            </div>
+            <div>
+              <button id="finPatreonSaveBalBtn" type="button" class="btn btn-sm">Зафиксировать баланс $</button>
+            </div>
+          </div>
+
+          <div id="finPatreonLogWrap" class="vkpay-log-wrap hidden"></div>
         </div>
 
         <div class="panel" style="margin-bottom:20px;">
@@ -2312,6 +2376,37 @@
         return null;
       }
 
+      function getPatreonBalanceInfo() {
+        try {
+          if (window.__moultureAnalytics && typeof window.__moultureAnalytics.getPatreonBalance === 'function') {
+            const live = window.__moultureAnalytics.getPatreonBalance();
+            if (live) return live;
+          }
+        } catch (_) {}
+        try {
+          const cached = JSON.parse(localStorage.getItem('moulture_analytics_cache_v1') || 'null');
+          if (cached && cached.patreonBalance) return cached.patreonBalance;
+          if (cached && Array.isArray(cached.platforms)) {
+            const p = cached.platforms.find(x => x && x.name === 'Patreon');
+            if (p) {
+              return {
+                hasAnchor: false,
+                estimatedBalanceUsd: 0,
+                mrrUsd: Number(p.income || 0) || 0,
+                activePaidCount: Number(p.audience || 0) || 0,
+                rows: []
+              };
+            }
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      function fmtUsd(val) {
+        const n = Number(val || 0);
+        return '$' + n.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
       function isJapanDonation(d) {
         if (!d) return false;
         const japanGoal = (state.goals || []).find(g => g && (g.id === 'japan' || /япон|japan/i.test(String(g.name || ''))));
@@ -3277,7 +3372,31 @@
               <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${p.color};"></div></div>
             </div>
           `;
-        }).join('');
+        }).join('') + (() => {
+          const pb = getPatreonBalanceInfo();
+          if (!pb || (!pb.hasAnchor && !pb.mrrUsd && !pb.activePaidCount)) return '';
+          const balUsd = pb.hasAnchor ? pb.estimatedBalanceUsd : 0;
+          const metaParts = [];
+          if (pb.activePaidCount > 0) metaParts.push(`${pb.activePaidCount} подп.`);
+          if (pb.mrrUsd > 0) metaParts.push(`~${fmtUsd(pb.mrrUsd)}/мес`);
+          metaParts.push('вывод на паузе');
+          const estNote = pb.estimatedNewMonthNetUsd > 0
+            ? ` · +${fmtUsd(pb.estimatedNewMonthNetUsd)} оценка за ${pb.estimatedNewMonth}`
+            : '';
+          return `
+            <div class="plat-row plat-row-usd">
+              <div class="plat-head">
+                <span>Patreon <span class="plat-meta">(${metaParts.join(' · ')})</span><span class="plat-usd-badge">USD · вне итога ₽</span></span>
+                <span style="color:#fb923c; font-weight:600;">${pb.hasAnchor ? fmtUsd(balUsd) : fmtUsd(pb.mrrUsd) + '/мес'}</span>
+              </div>
+              <div style="font-size:12px; color:var(--muted); margin-top:4px;">
+                ${pb.hasAnchor
+                  ? `Накоплено на балансе Patreon (с авг. 2026${pb.lastMonth ? `, финал. по ${pb.lastMonth}` : ''}${estNote})`
+                  : 'Открой «Выводы средств» и нажми «Обновить из Аналитики», чтобы подтянуть баланс'}
+              </div>
+            </div>
+          `;
+        })();
 
         const top = Object.values(byAuthor).sort((a, b) => b.sum - a.sum).slice(0, 10);
         document.getElementById('topDonorsBody').innerHTML = top.length ? top.map((a, i) => `
@@ -3649,8 +3768,73 @@
         }
       }
 
+      function renderPatreonFinanceCard() {
+        const balEl = document.getElementById('finPatreonBal');
+        const balSubEl = document.getElementById('finPatreonBalSub');
+        const deltaEl = document.getElementById('finPatreonLastDelta');
+        const monthEl = document.getElementById('finPatreonLastMonth');
+        const mrrEl = document.getElementById('finPatreonMrr');
+        const patEl = document.getElementById('finPatreonPatrons');
+        const logWrap = document.getElementById('finPatreonLogWrap');
+        if (!balEl) return;
+
+        const pb = getPatreonBalanceInfo();
+        if (!pb) {
+          balEl.textContent = '—';
+          if (balSubEl) balSubEl.textContent = 'Нажми «Обновить из Аналитики»';
+          if (deltaEl) deltaEl.textContent = '—';
+          if (mrrEl) mrrEl.textContent = '—';
+          if (logWrap) logWrap.classList.add('hidden');
+          return;
+        }
+
+        if (pb.hasAnchor) {
+          balEl.textContent = fmtUsd(pb.estimatedBalanceUsd || 0);
+          if (balSubEl) {
+            const parts = [];
+            if (pb.lastMonth) parts.push('Финализировано по ' + pb.lastMonth);
+            if (pb.estimatedNewMonthNetUsd > 0) parts.push('+' + fmtUsd(pb.estimatedNewMonthNetUsd) + ' оценка за ' + pb.estimatedNewMonth);
+            balSubEl.textContent = parts.length ? parts.join(' · ') : 'Чистыми на балансе Patreon';
+          }
+        } else {
+          balEl.textContent = 'не задан';
+          if (balSubEl) balSubEl.textContent = 'Зафиксируй текущий баланс ниже';
+        }
+
+        if (deltaEl) {
+          deltaEl.textContent = pb.lastDeltaUsd ? ((pb.lastDeltaUsd > 0 ? '+' : '') + fmtUsd(pb.lastDeltaUsd)) : '—';
+        }
+        if (monthEl) {
+          monthEl.textContent = pb.lastMonth ? ('За ' + pb.lastMonth + ' (чистыми)') : 'Финализированный доход';
+        }
+        if (mrrEl) mrrEl.textContent = pb.mrrUsd > 0 ? fmtUsd(pb.mrrUsd) : '—';
+        if (patEl) patEl.textContent = pb.activePaidCount > 0 ? (`Активных патронов: ${pb.activePaidCount}`) : 'Активных патронов';
+
+        if (logWrap) {
+          if (Array.isArray(pb.rows) && pb.rows.length) {
+            const slice = pb.rows.slice(0, 12);
+            logWrap.innerHTML =
+              '<div style="font-size:12px; color:var(--muted); margin-bottom:6px;">История баланса Patreon (лист «Patreon (баланс)» в Аналитике)</div>' +
+              '<div class="table-wrap"><table><thead><tr><th>Месяц</th><th>Операция</th><th>Было</th><th>Изменение</th><th>Баланс</th><th>Комментарий</th></tr></thead><tbody>' +
+              slice.map(r => `<tr>
+                <td style="white-space:nowrap; color:var(--muted);">${esc(r.month || '—')}</td>
+                <td>${esc(r.operation || '—')}</td>
+                <td class="num">${r.startBalanceUsd !== null && r.startBalanceUsd !== undefined ? fmtUsd(r.startBalanceUsd) : '—'}</td>
+                <td class="num" style="color:${r.deltaUsd >= 0 ? 'var(--emerald)' : '#fda4af'};">${r.deltaUsd ? ((r.deltaUsd > 0 ? '+' : '') + fmtUsd(r.deltaUsd)) : '—'}</td>
+                <td class="num" style="color:#fb923c; font-weight:600;">${r.endBalanceUsd !== null && r.endBalanceUsd !== undefined ? fmtUsd(r.endBalanceUsd) : '—'}</td>
+                <td style="color:var(--muted);">${esc(r.note || '—')}</td>
+              </tr>`).join('') +
+              '</tbody></table></div>';
+            logWrap.classList.remove('hidden');
+          } else {
+            logWrap.classList.add('hidden');
+          }
+        }
+      }
+
       function renderWithdrawalsTable() {
         renderVkPayFinanceCard();
+        renderPatreonFinanceCard();
         const tbody = document.getElementById('withdrawalsTableBody');
         if (!state.withdrawals.length) {
           tbody.innerHTML = '<tr><td colspan="7" style="color:var(--muted);">Выводов пока нет</td></tr>';
@@ -4150,6 +4334,7 @@
         renderSummary();
         renderSplitTab();
         renderVkPayFinanceCard();
+        renderPatreonFinanceCard();
       });
       window.addEventListener('moulture:vk-donut-updated', () => {
         renderSummary();
@@ -4581,6 +4766,64 @@
           } finally {
             finVkPaySaveBalBtn.disabled = false;
             finVkPaySaveBalBtn.textContent = 'Зафиксировать остаток';
+          }
+        });
+      }
+
+      const finPatreonRefreshBtn = document.getElementById('finPatreonRefreshBtn');
+      if (finPatreonRefreshBtn) {
+        finPatreonRefreshBtn.addEventListener('click', async () => {
+          if (typeof window.__moultureRefreshAnalytics === 'function') {
+            finPatreonRefreshBtn.disabled = true;
+            finPatreonRefreshBtn.textContent = 'Обновляю...';
+            try {
+              const res = await window.__moultureRefreshAnalytics();
+              renderSummary();
+              renderPatreonFinanceCard();
+              if (res) toast('Данные Patreon обновлены из Аналитики');
+              else toast('Проверь URL подключения в разделе «Аналитика»', true);
+            } catch (_) {
+              toast('Не удалось обновить данные Patreon', true);
+            } finally {
+              finPatreonRefreshBtn.disabled = false;
+              finPatreonRefreshBtn.textContent = 'Обновить из Аналитики';
+            }
+          }
+        });
+      }
+
+      const finPatreonSaveBalBtn = document.getElementById('finPatreonSaveBalBtn');
+      if (finPatreonSaveBalBtn) {
+        finPatreonSaveBalBtn.addEventListener('click', async () => {
+          const inp = document.getElementById('finPatreonBalanceInput');
+          const noteInp = document.getElementById('finPatreonNoteInput');
+          const raw = (inp && inp.value || '').replace(/\s+/g, '').replace('$', '').replace(',', '.');
+          const balVal = Number(raw);
+          if (!raw || isNaN(balVal) || balVal < 0) {
+            toast('Укажи корректный баланс Patreon в долларах ($)', true);
+            return;
+          }
+          if (!window.__moultureAnalytics || typeof window.__moultureAnalytics.savePatreonBalance !== 'function') {
+            toast('Модуль Аналитики недоступен', true);
+            return;
+          }
+          finPatreonSaveBalBtn.disabled = true;
+          finPatreonSaveBalBtn.textContent = 'Сохраняю...';
+          try {
+            await window.__moultureAnalytics.savePatreonBalance({
+              balanceUsd: balVal,
+              note: (noteInp && noteInp.value || '').trim()
+            });
+            if (inp) inp.value = '';
+            if (noteInp) noteInp.value = '';
+            renderSummary();
+            renderPatreonFinanceCard();
+            toast(`Баланс Patreon зафиксирован: ${fmtUsd(balVal)}`);
+          } catch (ex) {
+            toast('Ошибка Patreon: ' + ex.message, true);
+          } finally {
+            finPatreonSaveBalBtn.disabled = false;
+            finPatreonSaveBalBtn.textContent = 'Зафиксировать баланс $';
           }
         });
       }
@@ -7813,11 +8056,37 @@
       saveCache(data);
       renderAll();
       return data.vkPay || null;
+    },
+    getPatreonBalance() {
+      if (anData && anData.patreonBalance) return anData.patreonBalance;
+      const cached = loadCache();
+      return (cached && cached.patreonBalance) || null;
+    },
+    async savePatreonBalance(payload) {
+      const url = getApiUrl();
+      if (!url) {
+        throw new Error('Сначала укажи URL веб-приложения в разделе «Аналитика»');
+      }
+      const body = Object.assign({ action: 'savePatreonBalance' }, payload || {});
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body),
+        redirect: 'follow'
+      });
+      const data = await resp.json();
+      if (!data || !data.ok) {
+        throw new Error((data && data.error) || 'Не удалось сохранить баланс Patreon');
+      }
+      anData = data;
+      saveCache(data);
+      renderAll();
+      return data.patreonBalance || null;
     }
   };
   window.__moultureRefreshAnalytics = () => fetchAnalytics(false);
   const __initAnCache = loadCache();
-  if (getApiUrl() && (!__initAnCache || !__initAnCache.vkPay)) { fetchAnalytics(false).catch(() => {}); }
+  if (getApiUrl() && (!__initAnCache || !__initAnCache.vkPay || !__initAnCache.patreonBalance)) { fetchAnalytics(false).catch(() => {}); }
 })();
 </script>
 
