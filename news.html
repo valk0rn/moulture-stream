@@ -1281,22 +1281,66 @@
           wrap.innerHTML = '';
           return;
         }
-        wrap.innerHTML = state.mediaFiles.map((f, idx) => {
+        const itemsHtml = state.mediaFiles.map((f, idx) => {
           const vm = f.video_meta;
           const metaStr = vm
             ? (f.size_mb + ' МБ · ' + vm.duration_sec + ' с · ' + vm.width + '×' + vm.height + ' · ' + (vm.video_codec || '?') + '/' + (vm.pix_fmt || '?') + '/' + (vm.audio_codec || '?'))
             : (f.size_mb + ' МБ · ' + f.kind);
           const warns = (f.warnings || []).map(w => '<div class="warn-box">⚠ ' + esc(w) + '</div>').join('');
+          const thumbHtml = (f.kind === 'image' && f.preview_url)
+            ? '<img src="' + esc(state.serverUrl + f.preview_url) + '" alt="" style="width:42px;height:42px;object-fit:cover;border-radius:6px;flex-shrink:0;border:1px solid var(--border);" />'
+            : '';
           return '<div class="media-item">' +
+            thumbHtml +
             '<div style="min-width:0;flex:1;">' +
               '<div><b>' + esc(f.filename) + '</b> <span class="muted">(' + esc(metaStr) + ')</span></div>' +
               warns +
             '</div>' +
-            (idx === 0 ? '<button type="button" class="btn btn-sm" id="clearMediaBtn">Убрать</button>' : '') +
+            '<button type="button" class="btn btn-sm" data-remove-media="' + idx + '" title="Убрать этот файл">✕</button>' +
           '</div>';
         }).join('');
+        const clearAllHtml = state.mediaFiles.length > 1
+          ? '<div style="display:flex;justify-content:flex-end;margin-top:6px;"><button type="button" class="btn btn-sm" id="clearMediaBtn">Очистить все (' + state.mediaFiles.length + ')</button></div>'
+          : '';
+        wrap.innerHTML = itemsHtml + clearAllHtml;
+        wrap.querySelectorAll('[data-remove-media]').forEach(btn => {
+          btn.onclick = async () => {
+            const idx = Number(btn.getAttribute('data-remove-media'));
+            const removed = state.mediaFiles[idx];
+            if (state.mediaBatchId && state.serverOnline) {
+              try {
+                const res = await fetch(state.serverUrl + '/api/media/' + encodeURIComponent(state.mediaBatchId) + '/' + idx, { method: 'DELETE' });
+                const data = await res.json();
+                if (res.ok && data.ok) {
+                  state.mediaBatchId = data.batch_id || '';
+                  state.mediaFiles = data.files || [];
+                } else {
+                  state.mediaFiles.splice(idx, 1);
+                }
+              } catch (_) {
+                state.mediaFiles.splice(idx, 1);
+              }
+            } else {
+              state.mediaFiles.splice(idx, 1);
+            }
+            if (!state.mediaFiles.length) state.mediaBatchId = '';
+            if (removed && removed.kind === 'video') {
+              state.vkVideoUrl = '';
+              state.vkVideoAttachment = '';
+            }
+            $('fileInput').value = '';
+            renderMediaList();
+          };
+        });
         const clr = $('clearMediaBtn');
-        if (clr) clr.onclick = () => { state.mediaBatchId = ''; state.mediaFiles = []; $('fileInput').value = ''; renderMediaList(); };
+        if (clr) clr.onclick = () => {
+          state.mediaBatchId = '';
+          state.mediaFiles = [];
+          state.vkVideoUrl = '';
+          state.vkVideoAttachment = '';
+          $('fileInput').value = '';
+          renderMediaList();
+        };
       }
 
       function renderPostResults(post) {
@@ -1445,8 +1489,11 @@
           showToast('Сначала запусти run_crossposter.bat');
           return;
         }
+        const incomingArr = Array.from(fileList);
+        const hasNewVideo = incomingArr.some(f => (f.type || '').startsWith('video/') || /\.(mp4|mov|mkv|webm)$/i.test(f.name || ''));
         const fd = new FormData();
-        Array.from(fileList).forEach(f => fd.append('files', f));
+        if (state.mediaBatchId) fd.append('batch_id', state.mediaBatchId);
+        incomingArr.forEach(f => fd.append('files', f));
         $('dropzone').style.opacity = '0.6';
         showToast('Загружаю медиа на локальный сервер...');
         try {
@@ -1455,14 +1502,17 @@
           if (!res.ok || !data.ok) throw new Error(data.detail || 'Ошибка загрузки');
           state.mediaBatchId = data.batch_id;
           state.mediaFiles = data.files || [];
-          state.vkVideoUrl = '';
-          state.vkVideoAttachment = '';
+          if (hasNewVideo) {
+            state.vkVideoUrl = '';
+            state.vkVideoAttachment = '';
+          }
           renderMediaList();
-          showToast('Файлы готовы к отправке');
+          showToast('Прикреплено файлов: ' + state.mediaFiles.length);
         } catch (e) {
           showToast('Ошибка: ' + e.message);
         } finally {
           $('dropzone').style.opacity = '1';
+          if ($('fileInput')) $('fileInput').value = '';
         }
       }
 
