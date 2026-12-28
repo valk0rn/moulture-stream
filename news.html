@@ -1195,11 +1195,24 @@
         return outLines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
       }
 
+      function stripHeadlineForX(xPlain, hasVideo) {
+        if (hasVideo || !xPlain) return xPlain;
+        const m = xPlain.trim().match(/^([^\n]+)\n\s*\n([\s\S]+)$/);
+        if (!m) return xPlain;
+        const firstLine = m[1].trim();
+        const rest = m[2].trim();
+        if (!rest || firstLine.length > 120) return xPlain;
+        if (/[.!?]\s+\S/.test(firstLine)) return xPlain;
+        return rest;
+      }
+
       function recomputeAutoTexts() {
         const base = $('baseText').value || '';
         const src = ($('sourceUrl').value || '').trim();
+        const hasVideo = state.mediaFiles.some(f => f.kind === 'video');
         const plain = htmlToPlainClient(base, { keepLinks: true, stripFooter: true, dropLinkLines: false });
-        const xPlain = htmlToPlainClient(base, { keepLinks: false, stripFooter: true, dropLinkLines: true });
+        const xPlainRaw = htmlToPlainClient(base, { keepLinks: false, stripFooter: true, dropLinkLines: true });
+        const xPlain = stripHeadlineForX(xPlainRaw, hasVideo);
 
         const footerReMax = /^\s*субтитры\s*:.*@moulture\b.*$/i;
         const maxHtml = String(base || '')
@@ -1276,6 +1289,7 @@
 
       function renderMediaList() {
         syncVkVideoUI();
+        recomputeAutoTexts();
         const wrap = $('mediaList');
         if (!state.mediaFiles.length) {
           wrap.innerHTML = '';
