@@ -4,6 +4,12 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Мультур · Новость (Кросспостер)</title>
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon-64x64.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="favicon-192x192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="favicon-192x192.png" />
   <script>
     (function () {
       try {
@@ -679,6 +685,82 @@
       font-size: 12.5px;
     }
     .hist-item:last-child { margin-bottom: 0; }
+    .hist-item.is-archived { opacity: 0.82; border-style: dashed; }
+    .hist-item.is-expanded .hist-text { -webkit-line-clamp: unset; overflow: visible; }
+    .hist-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .hist-meta { display: inline-flex; align-items: center; gap: 6px; }
+    .hist-actions { display: inline-flex; align-items: center; gap: 4px; }
+    .hist-mini-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: border-color .15s, color .15s;
+    }
+    .hist-mini-btn:hover { border-color: var(--accent); color: var(--text); }
+    .hist-arch-badge {
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--muted);
+    }
+    .hist-toolbar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .hist-search-wrap { position: relative; display: flex; align-items: center; }
+    .hist-search-wrap input {
+      width: 100%;
+      padding: 7px 30px 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 12.5px;
+      outline: none;
+    }
+    .hist-search-wrap input:focus { border-color: var(--accent); }
+    .hist-search-clear {
+      position: absolute;
+      right: 6px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 13px;
+      padding: 2px 5px;
+      display: none;
+    }
+    .hist-tabs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .hist-tab {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .hist-tab.active {
+      border-color: var(--accent);
+      color: var(--text);
+      background: rgba(255, 114, 159, 0.14);
+    }
+    .hist-extra {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed var(--border);
+      display: none;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+    }
+    .hist-item.is-expanded .hist-extra { display: flex; }
+    .hist-more-wrap { margin-top: 10px; text-align: center; }
 
     .hist-text {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -1086,10 +1168,27 @@
         <section class="card">
           <h2 class="card-title">
             <span>История публикаций</span>
-            <button type="button" id="refreshHistoryBtn" class="btn btn-sm">Обновить</button>
+            <span style="display:inline-flex;gap:6px;align-items:center;">
+              <button type="button" id="archiveOldBtn" class="btn btn-sm" title="Убрать в архив все публикации старше 7 дней">В архив &gt;7 дн.</button>
+              <button type="button" id="refreshHistoryBtn" class="btn btn-sm">Обновить</button>
+            </span>
           </h2>
+          <div class="hist-toolbar">
+            <div class="hist-search-wrap">
+              <input type="text" id="historySearchInput" placeholder="Поиск по тексту, ссылке, дате..." autocomplete="off" />
+              <button type="button" id="historySearchClear" class="hist-search-clear" title="Очистить поиск">✕</button>
+            </div>
+            <div class="hist-tabs" id="historyTabs">
+              <button type="button" class="hist-tab active" data-hist-scope="active">Свежие <span id="histCountActive"></span></button>
+              <button type="button" class="hist-tab" data-hist-scope="archived">Архив <span id="histCountArchived"></span></button>
+              <button type="button" class="hist-tab" data-hist-errors="1">С ошибками</button>
+            </div>
+          </div>
           <div id="historyList">
             <div class="muted">Подключи локальный сервер, чтобы увидеть историю.</div>
+          </div>
+          <div id="historyMoreWrap" class="hist-more-wrap" style="display:none;">
+            <button type="button" id="historyMoreBtn" class="btn btn-sm">Показать ещё</button>
           </div>
         </section>
       </div>
@@ -1125,6 +1224,12 @@
         mediaFiles: [],
         vkVideoUrl: '',
         vkVideoAttachment: '',
+        historyScope: 'active',
+        historyOnlyErrors: false,
+        historyQuery: '',
+        historyLimit: 15,
+        historyItems: [],
+        historyHasMore: false,
         currentPost: null
       };
 
@@ -1438,12 +1543,19 @@
 
       function renderHistory(items) {
         const wrap = $('historyList');
+        const moreWrap = $('historyMoreWrap');
+        if (moreWrap) moreWrap.style.display = state.historyHasMore ? 'block' : 'none';
         if (!items || !items.length) {
-          wrap.innerHTML = '<div class="muted">История пока пустая.</div>';
+          const emptyMsg = state.historyQuery
+            ? 'По запросу «' + esc(state.historyQuery) + '» ничего не найдено.'
+            : (state.historyOnlyErrors
+                ? 'Постов с ошибками нет.'
+                : (state.historyScope === 'archived' ? 'Архив пока пустой.' : 'Свежих публикаций нет.'));
+          wrap.innerHTML = '<div class="muted">' + emptyMsg + '</div>';
           return;
         }
         wrap.innerHTML = items.map(post => {
-          const dt = new Date(post.created_at).toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
+          const dt = new Date(post.created_at).toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', year:'2-digit', hour:'2-digit', minute:'2-digit' });
           const pills = (post.selected_platforms || []).map(pid => {
             const r = (post.results || {})[pid] || {};
             const p = PLATFORMS.find(x => x.id === pid);
@@ -1461,11 +1573,30 @@
             ? '<div style="margin-top:6px;"><a href="' + esc(post.vk_video_url) + '" target="_blank" rel="noopener" style="color:var(--accent);font-size:12px;text-decoration:none;">🎬 VK Видео: ' + esc(post.vk_video_url) + '</a></div>'
             : '';
 
-          return '<div class="hist-item">' +
-            '<div class="muted">' + esc(dt) + '</div>' +
-            '<div class="hist-text">' + esc(htmlToPlainClient(post.base_text, false) || '(без текста)') + '</div>' +
+          const isArch = !!post.archived;
+          const archBadge = isArch ? '<span class="hist-arch-badge">Архив</span>' : '';
+          const archBtn = isArch
+            ? '<button type="button" class="hist-mini-btn" data-arch-post="' + esc(post.id) + '" data-arch-val="0" title="Вернуть из архива">Вернуть</button>'
+            : '<button type="button" class="hist-mini-btn" data-arch-post="' + esc(post.id) + '" data-arch-val="1" title="Убрать в архив">В архив</button>';
+          const srcLink = post.source_url
+            ? '<a href="' + esc(post.source_url) + '" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;word-break:break-all;">Источник ↗</a>'
+            : '<span class="muted">Без ссылки-источника</span>';
+
+          return '<div class="hist-item' + (isArch ? ' is-archived' : '') + '" data-hist-card="' + esc(post.id) + '">' +
+            '<div class="hist-head">' +
+              '<span class="hist-meta"><span class="muted">' + esc(dt) + '</span>' + archBadge + '</span>' +
+              '<span class="hist-actions">' +
+                '<button type="button" class="hist-mini-btn" data-hist-toggle="' + esc(post.id) + '">Подробнее</button>' +
+                archBtn +
+              '</span>' +
+            '</div>' +
+            '<div class="hist-text" style="cursor:pointer;" data-hist-toggle="' + esc(post.id) + '">' + esc(htmlToPlainClient(post.base_text, false) || '(без текста)') + '</div>' +
             '<div class="hist-pills">' + pills + '</div>' +
             vkv +
+            '<div class="hist-extra">' +
+              srcLink +
+              '<button type="button" class="hist-mini-btn" data-hist-load="' + esc(post.id) + '" title="Загрузить текст и ссылку в редактор">В редактор</button>' +
+            '</div>' +
           '</div>';
         }).join('');
       }
@@ -1498,13 +1629,64 @@
         }
       }
 
-      async function loadHistory() {
+      async function loadHistory(append) {
         if (!state.serverOnline) return;
         try {
-          const res = await fetch(state.serverUrl + '/api/history?limit=20');
+          const offset = append ? state.historyItems.length : 0;
+          const params = new URLSearchParams({
+            limit: String(state.historyLimit),
+            offset: String(offset),
+            scope: state.historyScope,
+            only_errors: state.historyOnlyErrors ? '1' : '0',
+          });
+          if (state.historyQuery) params.set('q', state.historyQuery);
+          const res = await fetch(state.serverUrl + '/api/history?' + params.toString());
           const data = await res.json();
-          if (data.ok) renderHistory(data.items || []);
+          if (data.ok) {
+            const incoming = data.items || [];
+            state.historyItems = append ? state.historyItems.concat(incoming) : incoming;
+            state.historyHasMore = !!data.has_more;
+            if ($('histCountActive')) $('histCountActive').textContent = typeof data.active_count === 'number' ? '(' + data.active_count + ')' : '';
+            if ($('histCountArchived')) $('histCountArchived').textContent = typeof data.archived_count === 'number' ? '(' + data.archived_count + ')' : '';
+            renderHistory(state.historyItems);
+          }
         } catch (_) {}
+      }
+
+      async function toggleArchivePost(postId, archived) {
+        try {
+          const res = await fetch(state.serverUrl + '/api/posts/' + encodeURIComponent(postId) + '/archive', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ archived: !!archived }),
+          });
+          const data = await res.json();
+          if (data.ok) {
+            showToast(archived ? 'Убрано в архив' : 'Возвращено из архива');
+            loadHistory(false);
+          }
+        } catch (_) {
+          showToast('Не удалось обновить статус архива');
+        }
+      }
+
+      async function archiveOldHistory() {
+        if (!state.serverOnline) return;
+        try {
+          const res = await fetch(state.serverUrl + '/api/history/archive-old', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ days: 7 }),
+          });
+          const data = await res.json();
+          if (data.ok) {
+            const n = data.archived_count || 0;
+            showToast(n > 0 ? 'В архив перенесено публикаций: ' + n : 'Публикаций старше 7 дней нет');
+            loadHistory(false);
+          }
+        } catch (_) {
+          showToast('Ошибка архивации');
+        }
       }
 
       async function uploadFiles(fileList) {
@@ -1870,7 +2052,42 @@
       dz.addEventListener('drop', (e) => { e.preventDefault(); dz.classList.remove('dragover'); uploadFiles(e.dataTransfer.files); });
 
       $('publishBtn').addEventListener('click', publishAll);
-      $('refreshHistoryBtn').addEventListener('click', loadHistory);
+      $('refreshHistoryBtn').addEventListener('click', () => loadHistory(false));
+      if ($('archiveOldBtn')) $('archiveOldBtn').addEventListener('click', archiveOldHistory);
+      if ($('historyMoreBtn')) $('historyMoreBtn').addEventListener('click', () => loadHistory(true));
+      let histSearchTimer = null;
+      if ($('historySearchInput')) {
+        $('historySearchInput').addEventListener('input', (e) => {
+          const val = (e.target.value || '').trim();
+          state.historyQuery = val;
+          if ($('historySearchClear')) $('historySearchClear').style.display = val ? 'block' : 'none';
+          clearTimeout(histSearchTimer);
+          histSearchTimer = setTimeout(() => loadHistory(false), 240);
+        });
+      }
+      if ($('historySearchClear')) {
+        $('historySearchClear').addEventListener('click', () => {
+          if ($('historySearchInput')) $('historySearchInput').value = '';
+          state.historyQuery = '';
+          $('historySearchClear').style.display = 'none';
+          loadHistory(false);
+        });
+      }
+      if ($('historyTabs')) {
+        $('historyTabs').addEventListener('click', (e) => {
+          const btn = e.target.closest('.hist-tab');
+          if (!btn) return;
+          if (btn.hasAttribute('data-hist-errors')) {
+            state.historyOnlyErrors = !state.historyOnlyErrors;
+            btn.classList.toggle('active', state.historyOnlyErrors);
+          } else {
+            const sc = btn.getAttribute('data-hist-scope') || 'active';
+            state.historyScope = sc;
+            $('historyTabs').querySelectorAll('[data-hist-scope]').forEach(b => b.classList.toggle('active', b === btn));
+          }
+          loadHistory(false);
+        });
+      }
       $('clearFormBtn').addEventListener('click', () => {
         $('baseText').value = '';
         if ($('baseTextEditor')) $('baseTextEditor').innerHTML = '';
@@ -1913,6 +2130,32 @@
         if (cp) { copyText(cp.getAttribute('data-copy-text'), 'Скопировано в буфер'); return; }
         const rt = e.target.closest('[data-retry-post]');
         if (rt) { retryPlatform(rt.getAttribute('data-retry-post'), rt.getAttribute('data-retry-plat')); return; }
+        const archBtn = e.target.closest('[data-arch-post]');
+        if (archBtn) {
+          toggleArchivePost(archBtn.getAttribute('data-arch-post'), archBtn.getAttribute('data-arch-val') === '1');
+          return;
+        }
+        const togBtn = e.target.closest('[data-hist-toggle]');
+        if (togBtn) {
+          const card = togBtn.closest('.hist-item');
+          if (card) card.classList.toggle('is-expanded');
+          return;
+        }
+        const loadBtn = e.target.closest('[data-hist-load]');
+        if (loadBtn) {
+          const pid = loadBtn.getAttribute('data-hist-load');
+          const post = (state.historyItems || []).find(x => x.id === pid);
+          if (post) {
+            $('baseText').value = post.base_text || '';
+            if ($('baseTextEditor')) $('baseTextEditor').innerHTML = post.base_text || '';
+            $('sourceUrl').value = post.source_url || '';
+            state.manualTexts = {};
+            recomputeAutoTexts();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast('Текст и ссылка загружены в редактор');
+          }
+          return;
+        }
         const vkDone = e.target.closest('[data-vkch-done]');
         if (vkDone) {
           const pid = vkDone.getAttribute('data-vkch-done');
