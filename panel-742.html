@@ -899,6 +899,14 @@
                 </select>
               </div>
               <div>
+                <label for="wdType">Тип вывода</label>
+                <select id="wdType">
+                  <option value="">Донаты / общий</option>
+                  <option value="Подписки">Подписки (Boosty / VK Donut)</option>
+                  <option value="Сверка">Сверка комиссий</option>
+                </select>
+              </div>
+              <div>
                 <label for="wdComment">Комментарий</label>
                 <input id="wdComment" type="text" placeholder="На карту или счёт" />
               </div>
@@ -2496,6 +2504,15 @@
         const bf = loadBoostyFactMap();
         const vkLoc = loadVkDonutLocalRaw();
         if (vkLoc) bf._vkDonut = vkLoc;
+        const csvMap = loadBoostyPayoutCsvMap();
+        const csvKeys = Object.keys(csvMap).sort().slice(-12);
+        if (csvKeys.length) {
+          const compactCsv = {};
+          for (const k of csvKeys) compactCsv[k] = csvMap[k];
+          bf._payoutCsv = compactCsv;
+        }
+        const dpMap = loadDpFactMap();
+        if (Object.keys(dpMap).length) bf._dpFact = dpMap;
         return {
           cards: loadBankCards(),
           fees: loadSplitFees(),
@@ -2523,9 +2540,17 @@
             if (prefs.boostyFacts._vkDonut && Number(prefs.boostyFacts._vkDonut.rub) > 0) {
               localStorage.setItem('moulture_vk_donut_local_v1', JSON.stringify(prefs.boostyFacts._vkDonut));
             }
+            if (prefs.boostyFacts._payoutCsv && typeof prefs.boostyFacts._payoutCsv === 'object') {
+              const localCsv = loadBoostyPayoutCsvMap();
+              const mergedCsv = Object.assign({}, localCsv, prefs.boostyFacts._payoutCsv);
+              localStorage.setItem(SPLIT_BOOSTY_CSV_KEY, JSON.stringify(mergedCsv));
+            }
+            if (prefs.boostyFacts._dpFact && typeof prefs.boostyFacts._dpFact === 'object') {
+              localStorage.setItem(SPLIT_DP_FACT_KEY, JSON.stringify(prefs.boostyFacts._dpFact));
+            }
             const cleanBf = {};
             for (const k of Object.keys(prefs.boostyFacts)) {
-              if (k !== '_vkDonut') cleanBf[k] = prefs.boostyFacts[k];
+              if (k !== '_vkDonut' && k !== '_payoutCsv' && k !== '_dpFact') cleanBf[k] = prefs.boostyFacts[k];
             }
             localStorage.setItem(SPLIT_BOOSTY_FACT_KEY, JSON.stringify(cleanBf));
           }
@@ -2682,6 +2707,126 @@
         }
         try {
           localStorage.setItem(SPLIT_BOOSTY_FACT_KEY, JSON.stringify(map));
+        } catch (e) {}
+      }
+
+      const SPLIT_BOOSTY_CSV_KEY = 'moulture_boosty_payouts_csv_v1';
+      const SPLIT_DP_FACT_KEY = 'moulture_split_dp_fact_v1';
+
+      function loadBoostyPayoutCsvMap() {
+        try {
+          const raw = localStorage.getItem(SPLIT_BOOSTY_CSV_KEY);
+          const parsed = raw ? JSON.parse(raw) : {};
+          return (parsed && typeof parsed === 'object') ? parsed : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function getBoostyPayoutCsvForMonth(ym) {
+        const map = loadBoostyPayoutCsvMap();
+        const rec = map && map[ym];
+        if (!rec || typeof rec !== 'object' || !(Number(rec.net) > 0)) return null;
+        return rec;
+      }
+
+      function clearBoostyPayoutCsvForMonth(ym) {
+        const map = loadBoostyPayoutCsvMap();
+        delete map[ym];
+        try {
+          localStorage.setItem(SPLIT_BOOSTY_CSV_KEY, JSON.stringify(map));
+        } catch (e) {}
+      }
+
+      function parseBoostyPayoutsCsvText(text) {
+        const clean = String(text || '').replace(/^\uFEFF/, '');
+        const lines = clean.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (lines.length < 2) throw new Error('Файл CSV пуст');
+        const delim = (lines[0].split(';').length >= lines[0].split(',').length) ? ';' : ',';
+        const splitCsvLine = (line) => {
+          const out = [];
+          let cur = '';
+          let inQ = false;
+          for (let i = 0; i < line.length; i++) {
+            const ch = line[i];
+            if (ch === '"') { inQ = !inQ; continue; }
+            if (ch === delim && !inQ) { out.push(cur.trim()); cur = ''; continue; }
+            cur += ch;
+          }
+          out.push(cur.trim());
+          return out;
+        };
+        const header = splitCsvLine(lines[0]).map(h => h.toLowerCase());
+        const idxAmt = header.indexOf('amount');
+        const idxNet = header.indexOf('amount_without_fee');
+        const idxCur = header.indexOf('currency');
+        const idxStatus = header.indexOf('status');
+        const idxTime = header.indexOf('time');
+        if (idxAmt === -1 || idxNet === -1 || idxTime === -1) {
+          throw new Error('Не найдены колонки amount, amount_without_fee и time (нужен stat-payouts.csv из Boosty)');
+        }
+        const byMonth = {};
+        let totalRows = 0;
+        for (let i = 1; i < lines.length; i++) {
+          const cols = splitCsvLine(lines[i]);
+          if (cols.length <= Math.max(idxAmt, idxNet, idxTime)) continue;
+          const status = idxStatus >= 0 ? String(cols[idxStatus] || '').toLowerCase() : 'success';
+          if (status && status !== 'success') continue;
+          const cur = idxCur >= 0 ? String(cols[idxCur] || 'RUB').toUpperCase() : 'RUB';
+          if (cur !== 'RUB') continue;
+          const timeStr = String(cols[idxTime] || '').replace(/^"+|"+$/g, '').trim();
+          const m = timeStr.match(/^(\d{4}-\d{2})-(\d{2})/);
+          if (!m) continue;
+          const ym = m[1];
+          const day = m[2];
+          const gross = parseFloat(String(cols[idxAmt] || '0').replace(/\s+/g, '').replace(',', '.')) || 0;
+          const net = parseFloat(String(cols[idxNet] || '0').replace(/\s+/g, '').replace(',', '.')) || 0;
+          if (gross <= 0 && net <= 0) continue;
+          if (!byMonth[ym]) {
+            byMonth[ym] = { gross: 0, net: 0, fee: 0, count: 0, firstDay: day, lastDay: day };
+          }
+          const rec = byMonth[ym];
+          rec.gross += gross;
+          rec.net += net;
+          rec.count += 1;
+          if (day < rec.firstDay) rec.firstDay = day;
+          if (day > rec.lastDay) rec.lastDay = day;
+          totalRows += 1;
+        }
+        for (const ym of Object.keys(byMonth)) {
+          const r = byMonth[ym];
+          r.gross = Math.round(r.gross * 100) / 100;
+          r.net = Math.round(r.net * 100) / 100;
+          r.fee = Math.max(0, Math.round((r.gross - r.net) * 100) / 100);
+        }
+        return { byMonth, totalRows };
+      }
+
+      function loadDpFactMap() {
+        try {
+          const raw = localStorage.getItem(SPLIT_DP_FACT_KEY);
+          const parsed = raw ? JSON.parse(raw) : {};
+          return (parsed && typeof parsed === 'object') ? parsed : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function getDpFactForMonth(ym) {
+        const map = loadDpFactMap();
+        const v = Number(map[ym]);
+        return (Number.isFinite(v) && v > 0) ? v : 0;
+      }
+
+      function setDpFactForMonth(ym, val) {
+        const map = loadDpFactMap();
+        if (Number.isFinite(val) && val > 0) {
+          map[ym] = Math.round(val * 100) / 100;
+        } else {
+          delete map[ym];
+        }
+        try {
+          localStorage.setItem(SPLIT_DP_FACT_KEY, JSON.stringify(map));
         } catch (e) {}
       }
 
@@ -2896,27 +3041,42 @@
         }
 
         // 1. Boosty + DonationAlerts (shared daily SBP auto-withdrawal)
+        const boostyCsvMonth = getBoostyPayoutCsvForMonth(sel.ym);
+        const useBoostyCsv = Boolean(boostyCsvMonth);
+        const boostyCsvFeePct = useBoostyCsv && boostyCsvMonth.gross > 0
+          ? ((boostyCsvMonth.fee / boostyCsvMonth.gross) * 100).toFixed(2)
+          : '0.00';
+
         const boostySub = getBoostyPaidSubInfo();
         const boostySubGross = boostySub.rub;
         const boostyTotalGross = boostySubGross + boostyDonMonth;
-        const boostyTotalCalc = useBoostyFact
-          ? applyFee(boostyFactAfterService, fees.boostyWithdraw)
-          : applyFee(boostyTotalGross, fees.boosty);
+        const boostyTotalCalc = useBoostyCsv
+          ? { gross: boostyCsvMonth.gross, fee: boostyCsvMonth.fee, net: boostyCsvMonth.net }
+          : (useBoostyFact
+            ? applyFee(boostyFactAfterService, fees.boostyWithdraw)
+            : applyFee(boostyTotalGross, fees.boosty));
         const boostyJapanCalc = applyFee(boostyJapanMonth, fees.boosty);
 
         const daCalc = applyFee(daMonth, fees.da);
         const daJapanCalc = applyFee(daJapanMonth, fees.da);
         const daToWithdraw = daCalc.gross > 0 ? Math.min(daCalc.gross, Math.round((daCalc.net / 0.981) * 100) / 100) : 0;
 
-        const boostyDaNet = Math.round((boostyTotalCalc.net + daCalc.net) * 100) / 100;
+        // Если загружен stat-payouts.csv — выплаты DonationAlerts уже включены в ежедневные переводы СБП Boosty (не дублируем их!)
+        const boostyDaNet = useBoostyCsv
+          ? boostyCsvMonth.net
+          : Math.round((boostyTotalCalc.net + daCalc.net) * 100) / 100;
         const boostyDaJapanNet = Math.round((boostyJapanCalc.net + daJapanCalc.net) * 100) / 100;
         const boostyDaJapanGross = boostyJapanCalc.gross + daJapanCalc.gross;
         const boostyDaSplittableNet = Math.max(0, Math.round((boostyDaNet - boostyDaJapanNet) * 100) / 100);
 
-        const boostyBalanceBeforeWithdraw = useBoostyFact
-          ? boostyFactAfterService
-          : Math.round((boostyTotalCalc.net / Math.max(0.5, 1 - fees.boostyWithdraw / 100)) * 100) / 100;
-        const boostyDaBalanceBeforeWithdraw = Math.round((boostyBalanceBeforeWithdraw + daToWithdraw) * 100) / 100;
+        const boostyBalanceBeforeWithdraw = useBoostyCsv
+          ? boostyCsvMonth.gross
+          : (useBoostyFact
+            ? boostyFactAfterService
+            : Math.round((boostyTotalCalc.net / Math.max(0.5, 1 - fees.boostyWithdraw / 100)) * 100) / 100);
+        const boostyDaBalanceBeforeWithdraw = useBoostyCsv
+          ? boostyCsvMonth.gross
+          : Math.round((boostyBalanceBeforeWithdraw + daToWithdraw) * 100) / 100;
         const boostyJapanBeforeWithdraw = boostyJapanCalc.gross > 0
           ? Math.round((boostyJapanCalc.net / Math.max(0.5, 1 - fees.boostyWithdraw / 100)) * 100) / 100
           : 0;
@@ -2926,8 +3086,13 @@
         const boostyDaJapanBeforeWithdraw = Math.round((boostyJapanBeforeWithdraw + daJapanBeforeWithdraw) * 100) / 100;
         const boostyDaSplittableBeforeWithdraw = Math.max(0, Math.round((boostyDaBalanceBeforeWithdraw - boostyDaJapanBeforeWithdraw) * 100) / 100);
 
-        // 2. DonatePay (standalone manual withdrawal)
-        const dpCalc = applyFee(dpMonth, fees.dp);
+        // 2. DonatePay (standalone manual withdrawal; supports actual cabinet balance override)
+        const dpFactBalance = getDpFactForMonth(sel.ym);
+        const useDpFact = dpFactBalance > 0;
+        const dpCalcEst = applyFee(dpMonth, fees.dp);
+        const dpCalc = useDpFact
+          ? { gross: dpFactBalance, fee: Math.round(dpFactBalance * 0.02 * 100) / 100, net: Math.round(dpFactBalance * 0.98 * 100) / 100 }
+          : dpCalcEst;
 
         // 3. VK (VK Donut + VK donations)
         // Аналитика хранит чистый доход VK Donut (amount_without_fee / остаток VK Pay),
@@ -2960,7 +3125,31 @@
         const tributeMissing = Math.max(0, Math.round((3000 - tributeCheckBalanceNet) * 100) / 100);
 
         // Pre-withdrawal amounts (what you actually enter in manual withdrawal forms before payout fee)
-        const dpToWithdraw = dpCalc.gross > 0 ? Math.min(dpCalc.gross, Math.round((dpCalc.net / 0.98) * 100) / 100) : 0;
+        const dpToWithdraw = useDpFact
+          ? dpFactBalance
+          : (dpCalc.gross > 0 ? Math.min(dpCalc.gross, Math.round((dpCalc.net / 0.98) * 100) / 100) : 0);
+
+        // Текущие расчетные остатки в базе (без подписок) для блока быстрой сверки в конце месяца
+        const dbDonRubByPlat = { Boosty: 0, DonatePay: 0, DonationAlerts: 0 };
+        for (const d of (state.donations || [])) {
+          if (!d || (d.currency || 'RUB').toUpperCase() !== 'RUB') continue;
+          const p = String(d.platform || '').trim();
+          if (Object.prototype.hasOwnProperty.call(dbDonRubByPlat, p)) {
+            dbDonRubByPlat[p] += (Number(d.amount) || 0);
+          }
+        }
+        const dbWdRubByPlat = { Boosty: 0, DonatePay: 0, DonationAlerts: 0 };
+        for (const w of (state.withdrawals || [])) {
+          if (!w || (w.currency || 'RUB').toUpperCase() !== 'RUB') continue;
+          if (String(w.type || '').trim() === 'Подписки') continue;
+          const p = String(w.platform || '').trim();
+          if (Object.prototype.hasOwnProperty.call(dbWdRubByPlat, p)) {
+            dbWdRubByPlat[p] += (Number(w.amount) || 0);
+          }
+        }
+        const dbBalBoosty = Math.round((dbDonRubByPlat.Boosty - dbWdRubByPlat.Boosty) * 100) / 100;
+        const dbBalDp = Math.round((dbDonRubByPlat.DonatePay - dbWdRubByPlat.DonatePay) * 100) / 100;
+        const dbBalDa = Math.round((dbDonRubByPlat.DonationAlerts - dbWdRubByPlat.DonationAlerts) * 100) / 100;
         const vkToWithdraw = vkCalc.gross; // VK Donut deducts 10% on payout/settlement
 
         const tributeJapanPayableNet = tributeCanWithdraw ? tributeJapanCalc.net : 0;
@@ -3017,14 +3206,29 @@
           <div class="split-card">
             <div class="split-card-head">
               <h3 class="split-card-title">1. Boosty + DonationAlerts</h3>
-              <span class="split-card-meta">${useBoostyFact ? ('Фактическая сумма Boosty · вывод СБП ' + fees.boostyWithdraw + '% · DA −' + fees.da + '%') : (esc(boostySourceNote) + ' · автовывод СБП · Boosty −' + fees.boosty + '%, DA −' + fees.da + '%')}</span>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="split-card-meta">${useBoostyCsv
+                  ? (`CSV stat-payouts: ${boostyCsvMonth.count} выпл. (${boostyCsvMonth.firstDay}–${boostyCsvMonth.lastDay}) · факт. СБП ${boostyCsvFeePct}% · DA внутри CSV`)
+                  : (useBoostyFact
+                    ? ('Фактическая сумма Boosty · вывод СБП ' + fees.boostyWithdraw + '% · DA −' + fees.da + '%')
+                    : (esc(boostySourceNote) + ' · автовывод СБП · Boosty −' + fees.boosty + '%, DA −' + fees.da + '%'))}</span>
+                <label class="btn btn-sm" style="cursor:pointer; margin:0;">
+                  ${useBoostyCsv ? 'Обновить stat-payouts.csv' : 'Загрузить stat-payouts.csv'}
+                  <input id="splitBoostyCsvInput" type="file" accept=".csv,.txt" style="display:none;" />
+                </label>
+                ${useBoostyCsv ? '<button id="splitBoostyCsvClearBtn" type="button" class="btn btn-ghost btn-sm">Сбросить CSV</button>' : ''}
+              </div>
             </div>
             <div class="split-metrics-row">
               <div class="split-metric">
-                <div class="split-metric-label">${useBoostyFact ? 'Поступило на карту (Boosty + DA, факт)' : 'Поступило на карту (Boosty + DA, чистыми)'}</div>
+                <div class="split-metric-label">${useBoostyCsv ? 'Поступило на карту по CSV (Boosty + DA, точно)' : (useBoostyFact ? 'Поступило на карту (Boosty + DA, факт)' : 'Поступило на карту (Boosty + DA, чистыми)')}</div>
                 <div class="split-metric-val">${fmtRubExact(boostyDaNet)}</div>
-                <div class="split-metric-sub">Boosty: ${fmtRubExact(boostyTotalCalc.net)} · DonationAlerts: ${fmtRubExact(daCalc.net)} (из ${fmtCur(daCalc.gross, 'RUB')})</div>
-                <div class="split-gross-note">${useBoostyFact ? ('По статистике Boosty: ' + fmtRubExact(boostyFactAfterService) + ' · MRR для справки: ' + fmtCur(boostySubGross, 'RUB')) : ('Boosty грязными: ' + fmtCur(boostyTotalCalc.gross, 'RUB') + ' (MRR ' + fmtCur(boostySubGross, 'RUB') + ' + донаты ' + fmtCur(boostyDonMonth, 'RUB') + ')')}</div>
+                <div class="split-metric-sub">${useBoostyCsv
+                  ? (`Списано Boosty: ${fmtRubExact(boostyCsvMonth.gross)} · комиссия СБП −${fmtRubExact(boostyCsvMonth.fee)} · DA уже включен`)
+                  : (`Boosty: ${fmtRubExact(boostyTotalCalc.net)} · DonationAlerts: ${fmtRubExact(daCalc.net)} (из ${fmtCur(daCalc.gross, 'RUB')})`)}</div>
+                <div class="split-gross-note">${useBoostyCsv
+                  ? (`Выплаты ${boostyCsvMonth.firstDay}.${String(sel.monthIdx + 1).padStart(2, '0')}–${boostyCsvMonth.lastDay}.${String(sel.monthIdx + 1).padStart(2, '0')} (${boostyCsvMonth.count} СБП) · Донаты в базе: Boosty ${fmtCur(boostyDonMonth, 'RUB')}, DA ${fmtCur(daMonth, 'RUB')}`)
+                  : (useBoostyFact ? ('По статистике Boosty: ' + fmtRubExact(boostyFactAfterService) + ' · MRR для справки: ' + fmtCur(boostySubGross, 'RUB')) : ('Boosty грязными: ' + fmtCur(boostyTotalCalc.gross, 'RUB') + ' (MRR ' + fmtCur(boostySubGross, 'RUB') + ' + донаты ' + fmtCur(boostyDonMonth, 'RUB') + ')'))}</div>
               </div>
               <div class="split-metric split-metric--japan">
                 <div class="split-metric-label">На Японию (Алексу)</div>
@@ -3066,18 +3270,22 @@
           <div class="split-card">
             <div class="split-card-head">
               <h3 class="split-card-title">2. DonatePay</h3>
-              <span class="split-card-meta">Ручной вывод на карту · комиссия ${fees.dp}% (~6.5% ввод + 2% вывод)</span>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="split-card-meta">${useDpFact ? 'Точный баланс из кабинета DonatePay · вывод на карту −2%' : ('Ручной вывод на карту · комиссия ' + fees.dp + '% (~6.5% ввод + 2% вывод)')}</span>
+                <input id="splitDpFactInput" type="number" step="0.01" min="0" value="${useDpFact ? dpFactBalance : ''}" placeholder="Баланс в кабинете, ₽" aria-label="Фактический баланс в кабинете DonatePay" style="width:170px; padding:5px 9px; font-size:12.5px;" />
+                ${useDpFact ? '<button id="splitDpFactClearBtn" type="button" class="btn btn-ghost btn-sm">Сбросить</button>' : ''}
+              </div>
             </div>
             <div class="split-metrics-row">
               <div class="split-metric split-metric--accent">
-                <div class="split-metric-label">Итого DonatePay за месяц (чистыми)</div>
+                <div class="split-metric-label">${useDpFact ? 'На руки с DonatePay (точно, −2%)' : 'Итого DonatePay за месяц (чистыми)'}</div>
                 <div class="split-metric-val">${fmtRubExact(dpCalc.net)}</div>
-                <div class="split-metric-sub">Грязными: ${fmtCur(dpCalc.gross, 'RUB')} · комиссия −${fmtRubExact(dpCalc.fee)}</div>
+                <div class="split-metric-sub">${useDpFact ? ('Баланс в кабинете: ' + fmtRubExact(dpFactBalance) + ' · вывод −' + fmtRubExact(dpCalc.fee) + ' · донаты в базе: ' + fmtCur(dpMonth, 'RUB')) : ('Грязными: ' + fmtCur(dpCalc.gross, 'RUB') + ' · комиссия −' + fmtRubExact(dpCalc.fee))}</div>
               </div>
               <div class="split-metric">
                 <div class="split-metric-label">На балансе DonatePay к выводу</div>
                 <div class="split-metric-val split-val-violet">${fmtRubExact(dpToWithdraw)}</div>
-                <div class="split-metric-sub">Сумма до вычета 2% при выводе на карту РФ</div>
+                <div class="split-metric-sub">${useDpFact ? 'Вписано вручную по кабинету DonatePay (автоимпорт выводов отключен)' : 'Сумма до вычета 2% при выводе на карту РФ'}</div>
               </div>
             </div>
             <div class="split-halves">
@@ -3201,6 +3409,34 @@
                 : ('⏳ Вывод пока невозможен: чистыми в Tribute сейчас ' + fmtRubExact(tributeCheckBalanceNet) + ' — это меньше 3 000 ₽ (не хватает еще ' + fmtRubExact(tributeMissing) + ').')}
             </div>
           </div>
+
+          <!-- 5. ЗАКРЫТИЕ МЕСЯЦА И СВЕРКА ОСТАТКОВ В ТАБЛИЦЕ -->
+          <div class="split-card">
+            <div class="split-card-head">
+              <h3 class="split-card-title">5. Закрытие месяца и сверка остатков в «Сводке»</h3>
+              <span class="split-card-meta">Нажимай в конце месяца после внесения выводов, чтобы списать входящие комиссии в 0 ₽</span>
+            </div>
+            <div class="split-metrics-row">
+              <div class="split-metric">
+                <div class="split-metric-label">Хвост Boosty в «Сводке»</div>
+                <div class="split-metric-val">${fmtRubExact(dbBalBoosty)}</div>
+                <div class="split-metric-sub">${dbBalBoosty > 0.01 ? 'Входящие комиссии и донаты в общих выплатах' : 'Баланс сведен в ноль'}</div>
+                ${dbBalBoosty > 0.01 ? `<button type="button" class="btn btn-sm split-reconcile-btn" data-plat="Boosty" data-amt="${dbBalBoosty}" style="margin-top:10px;">Закрыть хвост Boosty (${fmtRubExact(dbBalBoosty)})</button>` : ''}
+              </div>
+              <div class="split-metric">
+                <div class="split-metric-label">Хвост DonatePay в «Сводке»</div>
+                <div class="split-metric-val">${fmtRubExact(dbBalDp)}</div>
+                <div class="split-metric-sub">${dbBalDp > 0.01 ? 'Входящая комиссия ~6.4% (при остатке 0 ₽ в кабинете)' : 'Баланс сведен в ноль'}</div>
+                ${dbBalDp > 0.01 ? `<button type="button" class="btn btn-sm split-reconcile-btn" data-plat="DonatePay" data-amt="${dbBalDp}" style="margin-top:10px;">Закрыть хвост DonatePay (${fmtRubExact(dbBalDp)})</button>` : ''}
+              </div>
+              <div class="split-metric">
+                <div class="split-metric-label">Хвост DonationAlerts в «Сводке»</div>
+                <div class="split-metric-val">${fmtRubExact(dbBalDa)}</div>
+                <div class="split-metric-sub">${dbBalDa > 0.01 ? 'Выплачивается внутри переводов Boosty' : 'Баланс сведен в ноль'}</div>
+                ${dbBalDa > 0.01 ? `<button type="button" class="btn btn-sm split-reconcile-btn" data-plat="DonationAlerts" data-amt="${dbBalDa}" style="margin-top:10px;">Перенести DA в Boosty (${fmtRubExact(dbBalDa)})</button>` : ''}
+              </div>
+            </div>
+          </div>
         `;
       }
 
@@ -3254,6 +3490,7 @@
 
         const withdrawnByPlat = {};
         for (const w of rubWithdrawals) {
+          if (String(w.type || '').trim() === 'Подписки') continue;
           const p = String(w.platform || '').trim();
           withdrawnByPlat[p] = (withdrawnByPlat[p] || 0) + (Number(w.amount) || 0);
         }
@@ -3274,13 +3511,16 @@
         byPlat.VK.sum += vkDonutTracked;
         const totalRubWithDonut = Math.round((totalRub + vkDonutTracked) * 100) / 100;
 
+        const boostyCsvCur = getBoostyPayoutCsvForMonth(curYm);
         const boostyFactCur = getBoostyFactForMonth(curYm);
         const useBoostyFactCur = boostyFactCur > 0;
 
-        const boostyMonthNet = useBoostyFactCur
-          ? applyFee(boostyFactCur, fees.boostyWithdraw).net
-          : applyFee(boostySub.rub + monthByPlat.Boosty, fees.boosty).net;
-        const daMonthNet = applyFee(monthByPlat.DonationAlerts, fees.da).net;
+        const boostyMonthNet = boostyCsvCur
+          ? boostyCsvCur.net
+          : (useBoostyFactCur
+            ? applyFee(boostyFactCur, fees.boostyWithdraw).net
+            : applyFee(boostySub.rub + monthByPlat.Boosty, fees.boosty).net);
+        const daMonthNet = boostyCsvCur ? 0 : applyFee(monthByPlat.DonationAlerts, fees.da).net;
         const dpMonthNet = applyFee(monthByPlat.DonatePay, fees.dp).net;
         const vkMonthEffectiveRub = vkDonutSub.rub > 0
           ? vkDonutSub.rub
@@ -4236,9 +4476,115 @@
 
             const splitCardsContainerEl = document.getElementById('splitCardsContainer');
       if (splitCardsContainerEl) {
+        splitCardsContainerEl.addEventListener('click', async (e) => {
+          const clearCsvBtn = e.target.closest('#splitBoostyCsvClearBtn');
+          if (clearCsvBtn) {
+            const sel = getSplitMonthSelection();
+            clearBoostyPayoutCsvForMonth(sel.ym);
+            renderSummary();
+            renderSplitTab();
+            scheduleSyncSplitPrefs();
+            toast('CSV выплат Boosty за выбранный месяц сброшен');
+            return;
+          }
+          const clearDpBtn = e.target.closest('#splitDpFactClearBtn');
+          if (clearDpBtn) {
+            const sel = getSplitMonthSelection();
+            setDpFactForMonth(sel.ym, 0);
+            renderSplitTab();
+            scheduleSyncSplitPrefs();
+            toast('Фактический баланс DonatePay сброшен');
+            return;
+          }
+          const recBtn = e.target.closest('.split-reconcile-btn');
+          if (recBtn) {
+            const plat = recBtn.dataset.plat;
+            const curBal = Number(recBtn.dataset.amt) || 0;
+            if (!plat || curBal <= 0.01) return;
+            const sel = getSplitMonthSelection();
+            let actualLeft = 0;
+            if (plat === 'Boosty' || plat === 'DonatePay') {
+              const ans = prompt(`Фактический остаток в кабинете ${plat} сейчас (₽)? Оставь 0, чтобы обнулить весь хвост ${fmtRubExact(curBal)}:`, '0');
+              if (ans === null) return;
+              const parsed = parseFloat(String(ans).replace(/\s+/g, '').replace(',', '.'));
+              actualLeft = (Number.isFinite(parsed) && parsed >= 0) ? parsed : 0;
+            } else {
+              if (!confirm(`Сбросить рублевый остаток DonationAlerts (${fmtRubExact(curBal)}) строкой сверки (учтено в Boosty)?`)) return;
+            }
+            const writeOff = Math.round((curBal - actualLeft) * 100) / 100;
+            if (writeOff <= 0.01) {
+              toast('Списывать нечего — остаток уже меньше или равен фактическому');
+              return;
+            }
+            const comment = plat === 'DonationAlerts'
+              ? `Сверка DonationAlerts за ${sel.ym}: учтено в составе выводов Boosty`
+              : `Сверка ${plat} за ${sel.ym}: входящие комиссии сервиса (факт. остаток ${actualLeft} ₽)`;
+            recBtn.disabled = true;
+            try {
+              await apiPost({
+                action: 'addWithdrawal',
+                platform: plat,
+                amount: writeOff,
+                receivedAmount: 0,
+                currency: 'RUB',
+                comment: comment,
+                type: 'Сверка',
+                source: 'reconciliation'
+              });
+              renderSummary();
+              renderSplitTab();
+              toast(`Сверка ${plat} на ${fmtRubExact(writeOff)} записана в таблицу`);
+            } catch (err) {
+              toast('Ошибка записи сверки: ' + err.message, true);
+              recBtn.disabled = false;
+            }
+            return;
+          }
+        });
+
         splitCardsContainerEl.addEventListener('change', async (e) => {
           const input = e.target;
-          if (!input || input.id !== 'splitVkFileInput' || !input.files || !input.files.length) return;
+          if (!input) return;
+
+          if (input.id === 'splitDpFactInput') {
+            const sel = getSplitMonthSelection();
+            const val = parseFloat(String(input.value || '').replace(',', '.'));
+            setDpFactForMonth(sel.ym, Number.isFinite(val) && val > 0 ? val : 0);
+            renderSplitTab();
+            scheduleSyncSplitPrefs();
+            return;
+          }
+
+          if (input.id === 'splitBoostyCsvInput' && input.files && input.files.length) {
+            try {
+              const text = await input.files[0].text();
+              const { byMonth, totalRows } = parseBoostyPayoutsCsvText(text);
+              const months = Object.keys(byMonth).sort();
+              if (!months.length) {
+                toast('В CSV не найдено успешных рублевых выплат Boosty', true);
+                return;
+              }
+              const merged = Object.assign({}, loadBoostyPayoutCsvMap(), byMonth);
+              localStorage.setItem(SPLIT_BOOSTY_CSV_KEY, JSON.stringify(merged));
+              const sel = getSplitMonthSelection();
+              const curRec = byMonth[sel.ym];
+              renderSummary();
+              renderSplitTab();
+              await pushSplitPrefsToServer(false);
+              if (curRec) {
+                toast(`CSV Boosty загружен (${totalRows} выпл.): за ${sel.ym} на руки ${fmtRubExact(curRec.net)} (${curRec.count} СБП)`);
+              } else {
+                toast(`CSV Boosty загружен (${months.length} мес., ${totalRows} выпл.), но за ${sel.ym} выплат нет`, true);
+              }
+            } catch (err) {
+              toast('Ошибка чтения CSV Boosty: ' + err.message, true);
+            } finally {
+              input.value = '';
+            }
+            return;
+          }
+
+          if (input.id !== 'splitVkFileInput' || !input.files || !input.files.length) return;
           if (typeof XLSX === 'undefined') {
             toast('Библиотека Excel (SheetJS) не загрузилась', true);
             return;
@@ -4647,6 +4993,8 @@
         const receivedAmount = Number(document.getElementById('wdReceived').value);
         const currency = document.getElementById('wdCurrency').value;
         const comment = document.getElementById('wdComment').value.trim();
+        const wdTypeEl = document.getElementById('wdType');
+        const wdType = wdTypeEl ? wdTypeEl.value : '';
         try {
           await apiPost({
             action: 'addWithdrawal',
@@ -4654,7 +5002,8 @@
             amount: amount,
             receivedAmount: receivedAmount,
             currency: currency,
-            comment: comment
+            comment: comment,
+            type: wdType
           });
           let vkPaySynced = false;
           if (plat === 'VK' && currency === 'RUB' && window.__moultureAnalytics && typeof window.__moultureAnalytics.saveVkPay === 'function') {
@@ -4694,6 +5043,8 @@
           const cmtEl = document.getElementById('wdComment');
           if (platEl) platEl.value = 'VK';
           if (curEl) curEl.value = 'RUB';
+          const typeEl = document.getElementById('wdType');
+          if (typeEl) typeEl.value = 'Подписки';
           if (amtEl && bal !== '') amtEl.value = String(bal);
           if (cmtEl && !cmtEl.value.trim()) cmtEl.value = 'Вывод VK Donut из VK Pay на карту';
           updateWdFeePreview();
