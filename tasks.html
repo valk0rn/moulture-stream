@@ -1789,8 +1789,8 @@ html[data-theme="light"] #filterBar{border:1px solid rgba(17,10,56,0.20)}
         apiUrl: detectInitialApiUrl(),
         autoSync: lsGet(AUTOSYNC_KEY, 'false') === 'true',
         view: 'calendar', // calendar | list | people | projects | templates
-        calYear: 2026,
-        calMonth: 11, // 0-indexed (11 = Декабрь)
+        calYear: new Date().getFullYear(),
+        calMonth: new Date().getMonth(), // 0-indexed (всегда текущий месяц)
         search: '',
         categoryFilter: 'all',
         personFilter: 'all',
